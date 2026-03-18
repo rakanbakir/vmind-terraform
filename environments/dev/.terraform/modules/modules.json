@@ -1,0 +1,1 @@
+{"Modules":[{"Key":"","Source":"","Dir":"."},{"Key":"argocd","Source":"../../modules/argocd","Dir":"../../modules/argocd"},{"Key":"cluster","Source":"../../modules/cluster","Dir":"../../modules/cluster"},{"Key":"infra","Source":"../../modules/infra","Dir":"../../modules/infra"},{"Key":"nginx_lb","Source":"../../modules/nginx-lb","Dir":"../../modules/nginx-lb"}]}
