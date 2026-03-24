@@ -1,0 +1,244 @@
+# ============================================================================
+# HashiCorp Vault Helm Values Template
+# Environment: ${environment}
+# Cluster: ${cluster_name}
+# Chart Version: ${vault_chart_version}
+# ============================================================================
+# NOTE: Injector is DISABLED - using External Secrets Operator or CSI driver instead
+
+global:
+  enabled: true
+  tlsDisable: true  # TLS handled by ingress/load balancer
+
+# ============================================================================
+# Vault Injector - DISABLED
+# ============================================================================
+injector:
+  enabled: false
+
+# ============================================================================
+# Vault CSI Provider - Optional
+# ============================================================================
+csi:
+  enabled: false
+
+# ============================================================================
+# Vault Server Configuration
+# ============================================================================
+server:
+  enabled: true
+  
+  # Image configuration
+  image:
+    repository: "hashicorp/vault"
+    tag: "${vault_image_tag}"
+    pullPolicy: IfNotPresent
+  
+  # Update strategy
+  updateStrategyType: "OnDelete"
+  
+  # Service Account configuration for IRSA (AWS KMS auto-unseal)
+  serviceAccount:
+    create: true
+    name: "vault"
+%{ if vault_auto_unseal_enabled && vault_iam_role_arn != "" ~}
+    annotations:
+      eks.amazonaws.com/role-arn: "${vault_iam_role_arn}"
+%{ else ~}
+    annotations: {}
+%{ endif ~}
+  
+  # Extra environment variables
+  extraEnvironmentVars:
+    VAULT_LOG_LEVEL: info
+    VAULT_LOG_FORMAT: json
+%{ if vault_auto_unseal_enabled ~}
+    AWS_REGION: "${aws_region}"
+%{ endif ~}
+  
+  # Resource limits
+  resources:
+    requests:
+      memory: "${vault_memory_request}"
+      cpu: "${vault_cpu_request}"
+    limits:
+      memory: "${vault_memory_limit}"
+      cpu: "${vault_cpu_limit}"
+  
+  # Readiness probe
+  readinessProbe:
+    enabled: true
+    path: "/v1/sys/health?standbyok=true&sealedcode=204&uninitcode=204"
+  
+  # Liveness probe
+  livenessProbe:
+    enabled: true
+    path: "/v1/sys/health?standbyok=true"
+    initialDelaySeconds: 60
+  
+  # Extra labels
+  extraLabels:
+    app.kubernetes.io/name: "vault"
+    app.kubernetes.io/instance: "vault"
+    app.kubernetes.io/component: "server"
+    environment: "${environment}"
+    cluster: "${cluster_name}"
+  
+  # Annotations for pods
+  annotations:
+    prometheus.io/scrape: "true"
+    prometheus.io/port: "8200"
+    prometheus.io/path: "/v1/sys/metrics"
+  
+  # Service configuration
+  service:
+    enabled: true
+    type: ${vault_service_type}
+    port: 8200
+    targetPort: 8200
+    annotations: {}
+  
+  # Data storage
+  dataStorage:
+    enabled: true
+    size: "${vault_storage_size}"
+    storageClass: "${vault_storage_class}"
+    accessMode: ReadWriteOnce
+  
+  # Audit storage (separate from data)
+  auditStorage:
+    enabled: ${vault_audit_enabled}
+    size: "5Gi"
+    storageClass: "${vault_storage_class}"
+    accessMode: ReadWriteOnce
+  
+  # Standalone mode configuration (non-HA)
+  standalone:
+    enabled: ${!vault_ha_enabled}
+    config: |
+      ui = ${vault_ui_enabled}
+      
+      listener "tcp" {
+        tls_disable = 1
+        address = "[::]:8200"
+        cluster_address = "[::]:8201"
+        telemetry {
+          unauthenticated_metrics_access = true
+        }
+      }
+      
+      storage "file" {
+        path = "/vault/data"
+      }
+      
+      telemetry {
+        prometheus_retention_time = "30s"
+        disable_hostname = true
+      }
+      
+%{ if vault_auto_unseal_enabled && vault_kms_key_id != "" ~}
+      seal "awskms" {
+        region     = "${aws_region}"
+        kms_key_id = "${vault_kms_key_id}"
+      }
+%{ endif ~}
+  
+  # HA mode configuration
+  ha:
+    enabled: ${vault_ha_enabled}
+    replicas: ${vault_replicas}
+    
+    # Raft storage for HA
+    raft:
+      enabled: ${vault_ha_enabled}
+      setNodeId: true
+      config: |
+        ui = ${vault_ui_enabled}
+        
+        listener "tcp" {
+          tls_disable = 1
+          address = "[::]:8200"
+          cluster_address = "[::]:8201"
+          telemetry {
+            unauthenticated_metrics_access = true
+          }
+        }
+        
+        storage "raft" {
+          path = "/vault/data"
+          
+          retry_join {
+            leader_api_addr = "http://vault-0.vault-internal:8200"
+          }
+%{ if vault_replicas >= 2 ~}
+          retry_join {
+            leader_api_addr = "http://vault-1.vault-internal:8200"
+          }
+%{ endif ~}
+%{ if vault_replicas >= 3 ~}
+          retry_join {
+            leader_api_addr = "http://vault-2.vault-internal:8200"
+          }
+%{ endif ~}
+        }
+        
+        service_registration "kubernetes" {}
+        
+        telemetry {
+          prometheus_retention_time = "30s"
+          disable_hostname = true
+        }
+        
+%{ if vault_auto_unseal_enabled && vault_kms_key_id != "" ~}
+        seal "awskms" {
+          region     = "${aws_region}"
+          kms_key_id = "${vault_kms_key_id}"
+        }
+%{ endif ~}
+    
+    # Disruption budget for HA
+    disruptionBudget:
+      enabled: ${vault_ha_enabled}
+      maxUnavailable: 1
+
+  ingress:
+    enabled: ${vault_enable_ingress}
+%{ if vault_enable_ingress ~}
+    ingressClassName: "nginx"
+    annotations:
+      cert-manager.io/cluster-issuer: "http-01-${environment}"
+      nginx.ingress.kubernetes.io/ssl-redirect: "true"
+      nginx.ingress.kubernetes.io/force-ssl-redirect: "true"
+    hosts:
+      - host: "${vault_hostname}"
+        paths:
+          - "/"
+    tls:
+      - hosts:
+          - "${vault_hostname}"
+        secretName: vault-${environment}-tls
+%{ endif ~}
+
+  # Network policy
+  networkPolicy:
+    enabled: false
+
+# ============================================================================
+# Vault UI Configuration
+# ============================================================================
+ui:
+  enabled: ${vault_ui_enabled}
+  serviceType: ${vault_service_type}
+  serviceNodePort: null
+  externalPort: 8200
+
+# ============================================================================
+# Service Monitor for Prometheus
+# ============================================================================
+serverTelemetry:
+  serviceMonitor:
+    enabled: true
+    selectors:
+      release: kube-prometheus-stack
+    interval: 30s
+    scrapeTimeout: 10s

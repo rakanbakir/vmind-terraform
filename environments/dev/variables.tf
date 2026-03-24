@@ -149,6 +149,204 @@ variable "acme_email" {
   type        = string
   description = "Email address for ACME certificate registration with Let's Encrypt"
 }
+
+# ============================================================================
+# Keycloak-Opt Variables
+# ============================================================================
+variable "keycloak_opt_namespace" {
+  type        = string
+  description = "Kubernetes namespace for Keycloak-Opt"
+  default     = "keycloak-opt"
+}
+
+variable "keycloak_opt_chart_version" {
+  type        = string
+  description = "Keycloak-Opt Helm chart version"
+  default     = "0.1.0"
+}
+
+variable "keycloak_opt_admin_username" {
+  type        = string
+  description = "Keycloak admin username"
+  default     = "admin"
+}
+
+variable "keycloak_opt_admin_password" {
+  type        = string
+  description = "Keycloak admin password"
+  sensitive   = true
+}
+
+variable "keycloak_opt_production_mode" {
+  type        = bool
+  description = "Enable production mode for Keycloak"
+  default     = false
+}
+
+variable "keycloak_opt_service_type" {
+  type        = string
+  description = "Kubernetes service type for Keycloak"
+  default     = "ClusterIP"
+}
+
+variable "keycloak_opt_enable_ingress" {
+  type        = bool
+  description = "Enable Ingress for Keycloak"
+  default     = true
+}
+
+variable "keycloak_opt_hostname" {
+  type        = string
+  description = "Hostname for Keycloak"
+}
+
+variable "keycloak_opt_cpu_limit" {
+  type        = string
+  description = "CPU limit for Keycloak pods"
+  default     = "1000m"
+}
+
+variable "keycloak_opt_cpu_request" {
+  type        = string
+  description = "CPU request for Keycloak pods"
+  default     = "500m"
+}
+
+variable "keycloak_opt_memory_limit" {
+  type        = string
+  description = "Memory limit for Keycloak pods"
+  default     = "1Gi"
+}
+
+variable "keycloak_opt_memory_request" {
+  type        = string
+  description = "Memory request for Keycloak pods"
+  default     = "512Mi"
+}
+
+variable "keycloak_opt_replicas" {
+  type        = number
+  description = "Number of Keycloak replicas"
+  default     = 1
+}
+
+variable "keycloak_opt_postgres_enabled" {
+  type        = bool
+  description = "Enable PostgreSQL for Keycloak"
+  default     = true
+}
+
+variable "keycloak_opt_postgres_password" {
+  type        = string
+  description = "PostgreSQL password for Keycloak"
+  sensitive   = true
+  default     = ""
+}
+
+variable "keycloak_opt_postgres_storage_size" {
+  type        = string
+  description = "PostgreSQL storage size"
+  default     = "10Gi"
+}
+
+variable "keycloak_opt_persistence_size" {
+  type        = string
+  description = "Keycloak persistence storage size"
+  default     = "10Gi"
+}
+
+variable "keycloak_opt_enable_metrics" {
+  type        = bool
+  description = "Enable metrics endpoint for Keycloak"
+  default     = true
+}
+
+variable "keycloak_opt_enable_servicemonitor" {
+  type        = bool
+  description = "Enable ServiceMonitor for Prometheus (requires Prometheus to be deployed)"
+  default     = false
+}
+
+# ============================================================================
+# Vault Variables
+# ============================================================================
+variable "vault_namespace" {
+  type        = string
+  description = "Kubernetes namespace for Vault"
+  default     = "vault"
+}
+
+variable "vault_chart_version" {
+  type        = string
+  description = "Vault Helm chart version"
+  default     = "0.27.0"
+}
+
+variable "vault_enable_ui" {
+  type        = bool
+  description = "Enable Vault UI"
+  default     = true
+}
+
+variable "vault_storage_size" {
+  type        = string
+  description = "Storage size for Vault data"
+  default     = "10Gi"
+}
+
+variable "vault_cpu_limit" {
+  type        = string
+  description = "CPU limit for Vault pods"
+  default     = "1000m"
+}
+
+variable "vault_cpu_request" {
+  type        = string
+  description = "CPU request for Vault pods"
+  default     = "500m"
+}
+
+variable "vault_memory_limit" {
+  type        = string
+  description = "Memory limit for Vault pods"
+  default     = "1Gi"
+}
+
+variable "vault_memory_request" {
+  type        = string
+  description = "Memory request for Vault pods"
+  default     = "512Mi"
+}
+
+variable "vault_ha_replicas" {
+  type        = number
+  description = "Number of Vault replicas for HA"
+  default     = 3
+}
+
+variable "vault_service_type" {
+  type        = string
+  description = "Kubernetes service type for Vault"
+  default     = "ClusterIP"
+}
+
+variable "vault_enable_servicemonitor" {
+  type        = bool
+  description = "Enable ServiceMonitor for Prometheus (requires Prometheus to be deployed)"
+  default     = false
+}
+
+variable "vault_enable_ingress" {
+  type        = bool
+  description = "Enable Ingress for Vault"
+  default     = false
+}
+
+variable "vault_hostname" {
+  type        = string
+  description = "Hostname for Vault ingress"
+  default     = ""
+}
 #   type        = number
 #   description = "Number of worker nodes in the cluster"
 #   default     = 3

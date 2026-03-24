@@ -74,3 +74,45 @@ output "Cert_Manager_Staging_Issuer" {
   value       = kubernetes_manifest.http_01_dev.manifest.metadata.name
   description = "Name of Let's Encrypt staging ClusterIssuer"
 }
+
+# Keycloak-Opt Outputs
+output "Keycloak_Opt_Namespace" {
+  value       = module.keycloak_opt.namespace
+  description = "Kubernetes namespace where Keycloak-Opt is deployed"
+}
+
+output "Keycloak_Opt_Status" {
+  value       = module.keycloak_opt.status
+  description = "Status of Keycloak-Opt Helm release"
+}
+
+output "Keycloak_Opt_Version" {
+  value       = module.keycloak_opt.version
+  description = "Version of Keycloak-Opt Helm chart deployed"
+}
+
+output "Keycloak_Opt_Hostname" {
+  value       = module.keycloak_opt.hostname
+  description = "Hostname for accessing Keycloak-Opt"
+}
+
+# Vault Outputs
+output "Vault_Namespace" {
+  value       = module.vault.namespace
+  description = "Kubernetes namespace where Vault is deployed"
+}
+
+output "Vault_Status" {
+  value       = module.vault.status
+  description = "Status of Vault Helm release"
+}
+
+output "Vault_Version" {
+  value       = module.vault.version
+  description = "Version of Vault Helm chart deployed"
+}
+
+output "Vault_Service_Endpoint" {
+  value       = module.vault.service_endpoint
+  description = "Vault service endpoint for in-cluster access"
+}
