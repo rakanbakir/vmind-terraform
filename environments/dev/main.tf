@@ -29,6 +29,14 @@ module "nginx_lb" {
 #   values_file = "../../helm_values/argocd-values.yaml"
 # }
 
+# ArgoCD module for GitOps deployments
+module "argocd" {
+  source        = "../../modules/argocd"
+  namespace     = var.argocd_namespace
+  values_file   = "../../helm_values/argocd-values.yaml"
+  argocd_version = var.argocd_chart_version
+}
+
 # Monitoring stack module (Prometheus + Grafana + AlertManager)
 module "monitoring" {
   source                    = "../../modules/monitoring"

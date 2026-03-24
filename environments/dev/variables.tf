@@ -429,6 +429,40 @@ variable "jenkins_storage_size" {
   description = "Storage size for Jenkins data"
   default     = "20Gi"
 }
+
+# ============================================================================
+# ArgoCD Variables
+# ============================================================================
+variable "argocd_namespace" {
+  type        = string
+  description = "Kubernetes namespace for ArgoCD"
+  default     = "argocd"
+}
+
+variable "argocd_enable_deployment" {
+  type        = bool
+  description = "Enable ArgoCD deployment"
+  default     = true
+}
+
+variable "argocd_hostname" {
+  type        = string
+  description = "ArgoCD hostname for ingress"
+  default     = "argocd-dev.workspace.icsdev.net"
+}
+
+variable "argocd_admin_password" {
+  type        = string
+  description = "ArgoCD admin password"
+  default     = "changeme-argocd"
+  sensitive   = true
+}
+
+variable "argocd_chart_version" {
+  type        = string
+  description = "ArgoCD Helm chart version"
+  default     = "7.3.4"
+}
 #   type        = number
 #   description = "Number of worker nodes in the cluster"
 #   default     = 3
