@@ -160,7 +160,25 @@ controller:
 
   # Skip plugin installation to avoid dependency issues
   # Plugins can be installed via JCasC or UI after deployment
-  installPlugins: []
+  installPlugins:
+    - kubernetes:4371.vb_33b_086d54a_1
+    - workflow-aggregator:600.vb_57cdd26fdd7
+    - git:5.8.1
+    - job-dsl:1.87
+    - pipeline-stage-view:2.33
+    - blueocean:1.27.9
+    - docker-workflow:580.vc0c340686b_54
+    - amazon-ecr:1.6
+    - email-ext:2.104
+    - timestamper:1.26
+    - ws-cleanup:0.45
+    - configuration-as-code:2006.v001a_2ca_6b_574
+    - bitbucket:1.1.27
+    - atlassian-jira-software-cloud:2.0.15
+    - role-strategy:840.v206ff7f7312e
+    - prometheus:819.v50953a_c560dd
+    - Office-365-Connector:5.2.0
+    - git-parameter:460.v71e7583a_c099
 
 # Agent configuration
 agent:

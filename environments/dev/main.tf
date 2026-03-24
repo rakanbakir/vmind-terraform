@@ -31,9 +31,9 @@ module "nginx_lb" {
 
 # ArgoCD module for GitOps deployments
 module "argocd" {
-  source        = "../../modules/argocd"
-  namespace     = var.argocd_namespace
-  values_file   = "../../helm_values/argocd-values.yaml"
+  source         = "../../modules/argocd"
+  namespace      = var.argocd_namespace
+  values_file    = "../../helm_values/argocd-values.yaml"
   argocd_version = var.argocd_chart_version
 }
 
@@ -117,40 +117,40 @@ module "vault" {
 
 # Jenkins module for CI/CD
 module "jenkins" {
-  source                  = "../../modules/jenkins"
-  count                   = var.jenkins_enable_deployment ? 1 : 0
-  namespace               = var.jenkins_namespace
-  values_file             = "../../helm_values/jenkins.yaml"
-  jenkins_chart_version   = var.jenkins_chart_version
-  jenkins_service_type    = var.jenkins_service_type
-  jenkins_enable_ingress  = var.jenkins_enable_ingress
-  jenkins_hostname        = var.jenkins_hostname
-  jenkins_admin_username  = var.jenkins_admin_username
-  jenkins_admin_password  = var.jenkins_admin_password
-  jenkins_cpu_limit       = var.jenkins_cpu_limit
-  jenkins_cpu_request     = var.jenkins_cpu_request
-  jenkins_memory_limit    = var.jenkins_memory_limit
-  jenkins_memory_request  = var.jenkins_memory_request
-  storage_class           = var.storage_class
-  storage_size            = var.jenkins_storage_size
-  cert_issuer             = var.cert_issuer
-  ingress_class           = "nginx"
-  environment             = var.environment
+  source                 = "../../modules/jenkins"
+  count                  = var.jenkins_enable_deployment ? 1 : 0
+  namespace              = var.jenkins_namespace
+  values_file            = "../../helm_values/jenkins.yaml"
+  jenkins_chart_version  = var.jenkins_chart_version
+  jenkins_service_type   = var.jenkins_service_type
+  jenkins_enable_ingress = var.jenkins_enable_ingress
+  jenkins_hostname       = var.jenkins_hostname
+  jenkins_admin_username = var.jenkins_admin_username
+  jenkins_admin_password = var.jenkins_admin_password
+  jenkins_cpu_limit      = var.jenkins_cpu_limit
+  jenkins_cpu_request    = var.jenkins_cpu_request
+  jenkins_memory_limit   = var.jenkins_memory_limit
+  jenkins_memory_request = var.jenkins_memory_request
+  storage_class          = var.storage_class
+  storage_size           = var.jenkins_storage_size
+  cert_issuer            = var.cert_issuer
+  ingress_class          = "nginx"
+  environment            = var.environment
 }
 
 # Harbor module for container image registry
 module "harbor" {
-  source            = "../../modules/harbor"
-  count             = var.harbor_enable_deployment ? 1 : 0
-  namespace         = var.harbor_namespace
-  values_file       = "../../helm_values/harbor.yaml"
-  chart_version     = var.harbor_chart_version
-  harbor_hostname   = var.harbor_hostname
-  admin_password    = var.harbor_admin_password
-  environment       = var.environment
-  storage_class     = var.storage_class
-  storage_size      = var.harbor_storage_size
-  cert_issuer       = var.cert_issuer
-  enable_ingress    = var.harbor_enable_ingress
-  ingress_class     = "nginx"
+  source          = "../../modules/harbor"
+  count           = var.harbor_enable_deployment ? 1 : 0
+  namespace       = var.harbor_namespace
+  values_file     = "../../helm_values/harbor.yaml"
+  chart_version   = var.harbor_chart_version
+  harbor_hostname = var.harbor_hostname
+  admin_password  = var.harbor_admin_password
+  environment     = var.environment
+  storage_class   = var.storage_class
+  storage_size    = var.harbor_storage_size
+  cert_issuer     = var.cert_issuer
+  enable_ingress  = var.harbor_enable_ingress
+  ingress_class   = "nginx"
 }
