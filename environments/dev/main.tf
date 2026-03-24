@@ -120,7 +120,7 @@ module "jenkins" {
   source                  = "../../modules/jenkins"
   count                   = var.jenkins_enable_deployment ? 1 : 0
   namespace               = var.jenkins_namespace
-  values_file             = "../../helm_values/jenkins-dev.yaml"
+  values_file             = "../../helm_values/jenkins.yaml"
   jenkins_chart_version   = var.jenkins_chart_version
   jenkins_service_type    = var.jenkins_service_type
   jenkins_enable_ingress  = var.jenkins_enable_ingress
