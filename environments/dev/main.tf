@@ -106,3 +106,26 @@ module "vault" {
   vault_enable_ingress  = var.vault_enable_ingress
   vault_hostname        = var.vault_hostname
 }
+
+# Jenkins module for CI/CD
+module "jenkins" {
+  source                  = "../../modules/jenkins"
+  count                   = var.jenkins_enable_deployment ? 1 : 0
+  namespace               = var.jenkins_namespace
+  values_file             = "../../helm_values/jenkins-dev.yaml"
+  jenkins_chart_version   = var.jenkins_chart_version
+  jenkins_service_type    = var.jenkins_service_type
+  jenkins_enable_ingress  = var.jenkins_enable_ingress
+  jenkins_hostname        = var.jenkins_hostname
+  jenkins_admin_username  = var.jenkins_admin_username
+  jenkins_admin_password  = var.jenkins_admin_password
+  jenkins_cpu_limit       = var.jenkins_cpu_limit
+  jenkins_cpu_request     = var.jenkins_cpu_request
+  jenkins_memory_limit    = var.jenkins_memory_limit
+  jenkins_memory_request  = var.jenkins_memory_request
+  storage_class           = var.storage_class
+  storage_size            = var.jenkins_storage_size
+  cert_issuer             = var.cert_issuer
+  ingress_class           = "nginx"
+  environment             = var.environment
+}

@@ -1,0 +1,172 @@
+# Jenkins Helm Values - VKE Development Environment
+# Simplified configuration for OpenStack VKE cluster
+
+controller:
+  # Admin credentials
+  admin:
+    username: admin
+    password: changeme-jenkins
+
+  # Service account configuration
+  serviceAccount:
+    create: true
+    name: jenkins
+    annotations: {}
+
+  # Service configuration
+  serviceType: ClusterIP
+  servicePort: 8080
+  targetPort: 8080
+  
+  # Ingress configuration
+  ingress:
+    enabled: true
+    apiVersion: "networking.k8s.io/v1"
+    ingressClass: "nginx"
+    hostName: "jenkins-dev.workspace.icsdev.net"
+    annotations:
+      cert-manager.io/cluster-issuer: "http-01-dev"
+      nginx.ingress.kubernetes.io/force-ssl-redirect: "true"
+      nginx.ingress.kubernetes.io/ssl-redirect: "true"
+      nginx.ingress.kubernetes.io/backend-protocol: "HTTP"
+      nginx.ingress.kubernetes.io/proxy-body-size: "1g"
+      kubernetes.io/ingress.allow-http: "false"
+    paths:
+      - path: /
+        pathType: Prefix
+        backend:
+          service:
+            name: jenkins
+            port:
+              number: 8080
+    hosts:
+      - "jenkins-dev.workspace.icsdev.net"
+    tls:
+      - secretName: jenkins-tls
+        hosts:
+          - "jenkins-dev.workspace.icsdev.net"
+
+  # Enable JCasC for configuration as code
+  JCasC:
+    defaultConfig: true
+    configScripts:
+      jenkins-casc: |
+        jenkins:
+          systemMessage: "Jenkins for Development"
+          securityRealm:
+            local:
+              allowsSignup: false
+              enableCaptcha: false
+              users:
+              - id: "admin"
+                name: "Jenkins Admin"
+                password: "changeme-jenkins"
+          authorizationStrategy:
+            roleBased:
+              roles:
+                global:
+                - entries:
+                  - user: "admin"
+                  name: "admin"
+                  pattern: ".*"
+                  permissions:
+                  - "Overall/Administer"
+          crumbIssuer:
+            standard:
+              excludeClientIPFromCrumb: false
+          remotingSecurity:
+            enabled: true
+          
+          # Kubernetes cloud configuration
+          clouds:
+            - kubernetes:
+                name: kubernetes
+                serverUrl: https://kubernetes.default
+                skipTlsVerify: false
+                namespace: jenkins-agents
+                jenkinsUrl: http://jenkins.jenkins.svc.cluster.local:8080
+                jenkinsTunnel: jenkins-agent.jenkins.svc.cluster.local:50000
+                containerCapStr: "10"
+                retentionTimeout: 5
+                connectTimeout: 5
+                readTimeout: 15
+                maxRequestsPerHostStr: "32"
+
+          # Configure security settings
+          unclassified:
+            timestamp:
+              format: "yyyy-MM-dd HH:mm:ss"
+              timezone: "UTC"
+            location:
+              url: https://jenkins-dev.workspace.icsdev.net/
+
+    secretSources:
+      - env
+
+  # Persistence configuration
+  persistence:
+    enabled: true
+    size: "20Gi"
+    storageClass: "csi-cinder-sc-retain"
+    createPVC: true
+    existingClaim: ""
+    annotations: {}
+    labels: {}
+    accessMode: ReadWriteOnce
+
+  # Resources
+  resources:
+    requests:
+      cpu: "500m"
+      memory: "512Mi"
+    limits:
+      cpu: "2000m"
+      memory: "2Gi"
+
+  # Probe configuration
+  healthProbes: true
+  probes:
+    startupProbe:
+      httpGet:
+        path: '/login'
+        port: http
+      periodSeconds: 10
+      timeoutSeconds: 5
+      failureThreshold: 30
+    livenessProbe:
+      httpGet:
+        path: '/login'
+        port: http
+      periodSeconds: 10
+      timeoutSeconds: 5
+      failureThreshold: 5
+      initialDelaySeconds: 180
+    readinessProbe:
+      httpGet:
+        path: '/login'
+        port: http
+      periodSeconds: 10
+      timeoutSeconds: 5
+      failureThreshold: 3
+      initialDelaySeconds: 60
+
+  # Image configuration
+  image: "jenkins/jenkins"
+  tag: "2.492.3-lts"
+  imagePullPolicy: "IfNotPresent"
+
+  # Replicas
+  statefulSetReplicas: 1
+
+  # Skip plugin installation to avoid dependency issues
+  # Plugins can be installed via JCasC or UI after deployment
+  installPlugins: []
+
+# Agent configuration
+agent:
+  enabled: false
+  defaultsProviderTemplate: ""
+
+# Backup configuration (optional)
+backup:
+  enabled: false
