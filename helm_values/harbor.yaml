@@ -1,0 +1,206 @@
+# Harbor Registry Helm Values - VKE Development Environment
+# Open-source registry for Kubernetes container images
+
+expose:
+  type: ingress
+  ingress:
+    hosts:
+      core: registry-dev.workspace.icsdev.net
+    className: nginx
+    annotations:
+      cert-manager.io/cluster-issuer: "http-01-dev"
+      nginx.ingress.kubernetes.io/ssl-redirect: "true"
+      nginx.ingress.kubernetes.io/force-ssl-redirect: "true"
+      nginx.ingress.kubernetes.io/proxy-body-size: "0"
+    tls:
+      enabled: true
+      certSource: cert-manager
+      issuerName: http-01-dev
+  core:
+    serviceType: ClusterIP
+
+externalURL: https://registry-dev.workspace.icsdev.net
+
+internalTLS:
+  enabled: false
+
+harborAdminPassword: changeme-harbor
+
+# Database configuration
+database:
+  type: internal
+  internal:
+    image:
+      repository: goharbor/harbor-db
+      tag: v2.12.0
+    password: changeme-db-password
+    sslmode: disable
+  # Use smaller storage for dev
+  maxIdleConns: 50
+  maxOpenConns: 100
+  persistence:
+    enabled: true
+    resourceName: database
+    size: 5Gi
+    storageClass: csi-cinder-sc-retain
+
+# Redis configuration
+redis:
+  type: internal
+  internal:
+    image:
+      repository: goharbor/redis-photon
+      tag: v2.12.0
+    password: changeme-redis-password
+    persistence:
+      enabled: true
+      storageClass: csi-cinder-sc-retain
+      resourceName: redis
+      size: 2Gi
+
+# Core Harbor service
+core:
+  image:
+    repository: goharbor/harbor-core
+    tag: v2.12.0
+  replicas: 1
+  resources:
+    requests:
+      cpu: 250m
+      memory: 256Mi
+    limits:
+      cpu: 1000m
+      memory: 1Gi
+  livenessProbe:
+    initialDelaySeconds: 300
+    periodSeconds: 10
+  readinessProbe:
+    initialDelaySeconds: 20
+    periodSeconds: 10
+
+# Registry service
+registry:
+  image:
+    repository: goharbor/registry-photon
+    tag: v2.12.0
+  replicas: 1
+  resources:
+    requests:
+      cpu: 250m
+      memory: 256Mi
+    limits:
+      cpu: 1000m
+      memory: 1Gi
+  persistence:
+    enabled: true
+    resourceName: registry
+    size: 10Gi
+    storageClass: csi-cinder-sc-retain
+
+# Jobservice for garbage collection and hooks
+jobservice:
+  image:
+    repository: goharbor/harbor-jobservice
+    tag: v2.12.0
+  replicas: 1
+  resources:
+    requests:
+      cpu: 250m
+      memory: 256Mi
+    limits:
+      cpu: 1000m
+      memory: 1Gi
+  maxJobWorkers: 10
+
+# Trivy image scanner
+trivy:
+  enabled: true
+  image:
+    repository: goharbor/trivy-adapter-photon
+    tag: v2.12.0
+  replicas: 1
+  resources:
+    requests:
+      cpu: 200m
+      memory: 512Mi
+    limits:
+      cpu: 500m
+      memory: 1Gi
+
+# Portal UI
+portal:
+  image:
+    repository: goharbor/harbor-portal
+    tag: v2.12.0
+  replicas: 1
+  resources:
+    requests:
+      cpu: 100m
+      memory: 128Mi
+    limits:
+      cpu: 500m
+      memory: 512Mi
+
+# Harbor components configuration
+harborAdminPassword: changeme-harbor
+secretKey: changeme-secret-key
+
+# Network policies and RBAC
+rbac:
+  create: true
+  automountServiceAccountToken: true
+
+# Service monitoring (for Prometheus)
+metrics:
+  enabled: true
+  core:
+    path: /metrics
+    port: 8001
+  registry:
+    path: /metrics
+    port: 5001
+  exporter:
+    path: /metrics
+    port: 8001
+
+# Persistence enabled by default
+persistence:
+  enabled: true
+  persistencePolicy: ""
+  storageClass: csi-cinder-sc-retain
+
+# Image retention policies
+imageChartStorage:
+  type: filesystem
+  filesystem:
+    rootdirectory: /storage
+  disableredirect: false
+  redirect:
+    disable: false
+  maxthreads: 100
+  movingServiceConfigurations: {}
+
+# Notifications
+notary:
+  enabled: false
+
+# OIDC/OAuth integration (optional, update for Keycloak if needed)
+authentication:
+  mode: db_auth
+
+# Auto purge of audit logs
+logRetentionDays: 7
+
+# Common service account
+commonSecretName: ""
+
+# Security scanning interval
+clair:
+  enabled: false
+
+# Proxy cache
+proxy:
+  enabled: false
+
+# Default policy for project creation
+projectPolicyEngine: 'harbor'

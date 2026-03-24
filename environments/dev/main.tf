@@ -137,3 +137,20 @@ module "jenkins" {
   ingress_class           = "nginx"
   environment             = var.environment
 }
+
+# Harbor module for container image registry
+module "harbor" {
+  source            = "../../modules/harbor"
+  count             = var.harbor_enable_deployment ? 1 : 0
+  namespace         = var.harbor_namespace
+  values_file       = "../../helm_values/harbor.yaml"
+  chart_version     = var.harbor_chart_version
+  harbor_hostname   = var.harbor_hostname
+  admin_password    = var.harbor_admin_password
+  environment       = var.environment
+  storage_class     = var.storage_class
+  storage_size      = var.harbor_storage_size
+  cert_issuer       = var.cert_issuer
+  enable_ingress    = var.harbor_enable_ingress
+  ingress_class     = "nginx"
+}
