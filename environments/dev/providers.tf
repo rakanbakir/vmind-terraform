@@ -1,8 +1,8 @@
 provider "openstack" {
-  user_name        = var.user_name
-  password         = var.password
-  auth_url         = var.auth_url
-  user_domain_name = var.user_domain_name
+  user_name        = local.user_name
+  password         = local.password
+  auth_url         = local.auth_url
+  user_domain_name = local.user_domain_name
 }
 
 provider "kubernetes" {

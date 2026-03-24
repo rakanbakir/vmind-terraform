@@ -32,3 +32,13 @@ variable "k8s_image" {
   default     = "ubuntu-20.04"
   description = "Kubernetes image name or ID"
 }
+
+# variable "node_count" {
+#   type        = number
+#   description = "Number of worker nodes"
+# }
+
+# variable "master_count" {
+#   type        = number
+#   description = "Number of master nodes"
+# }

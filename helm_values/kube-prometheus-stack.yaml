@@ -1,0 +1,1244 @@
+# CRDs configuration
+crds:
+  enabled: true
+  upgradeJob:
+    enabled: true
+  alertmanagerconfigs:
+    enabled: true
+
+# Prometheus configuration
+prometheus:
+  prometheusSpec:
+    retention: "30d"
+    externalLabels:
+      cluster: "${local_cluster_name}"
+    storageSpec:
+      volumeClaimTemplate:
+        spec:
+          storageClassName: "cinder"
+          resources:
+            requests:
+              storage: "${var_kube_prometheus_stack_prometheus_storage_size}"
+    resources:
+      limits:
+        cpu: "800m"
+        memory: "2Gi"
+      requests:
+        # Tuned to actual usage — was 500m/2Gi (caused KubeCPUOvercommit/KubeMemoryOvercommit)
+        cpu: "200m"
+        memory: "1Gi"
+    serviceAccount:
+      annotations: {}
+    # Enable resource metrics scraping for VKE
+    kubeletServiceMonitor:
+      resource: true
+    livenessProbe:
+      initialDelaySeconds: 30
+      timeoutSeconds: 10
+    readinessProbe:
+      initialDelaySeconds: 5
+      timeoutSeconds: 10
+    startupProbe:
+      initialDelaySeconds: 30
+      timeoutSeconds: 10
+      periodSeconds: 15
+      failureThreshold: 60
+
+# Alertmanager configuration
+alertmanager:
+  enabled: true
+  alertmanagerSpec:
+    storage:
+      volumeClaimTemplate:
+        spec:
+          storageClassName: "cinder"
+          resources:
+            requests:
+              storage: "${var_kube_prometheus_stack_alertmanager_storage_size}"
+  config:
+    global:
+      resolve_timeout: 5m
+    inhibit_rules:
+      - source_matchers:
+          - 'severity = critical'
+        target_matchers:
+          - 'severity =~ warning|info'
+        equal: ['namespace', 'alertname']
+      - source_matchers:
+          - 'severity = warning'
+        target_matchers:
+          - 'severity = info'
+        equal: ['namespace', 'alertname']
+      - source_matchers:
+          - 'alertname = InfoInhibitor'
+        target_matchers:
+          - 'severity = info'
+        equal: ['namespace']
+    route:
+      group_by: ['namespace']
+      group_wait: 10s
+      group_interval: 10s
+      repeat_interval: 12h
+      receiver: 'web.hook'
+      routes:
+      - receiver: 'null'
+        matchers:
+          - alertname = "Watchdog"
+      - receiver: teams-alerts
+        matchers:
+          - alertname =~ ".*"
+    receivers:
+      - name: 'web.hook'
+        webhook_configs:
+          - url: 'http://prometheus-msteams.monitoring.svc.cluster.local:2000/alerts'
+            send_resolved: true
+      - name: 'teams-alerts'
+        webhook_configs:
+          - url: 'http://prometheus-msteams.monitoring.svc.cluster.local:2000/alerts'
+            send_resolved: true
+      - name: 'null'
+    templates:
+      - '/etc/alertmanager/config/*.tmpl'
+
+
+# Grafana configuration
+grafana:
+  # Admin password is managed by Vault via External Secrets Operator
+  # Secret: grafana-vault-credentials (created by ExternalSecret in vault-grafana-secrets.tf)
+  # admin:
+  #   existingSecret: "grafana-vault-credentials"
+  #   userKey: "admin-user"
+  #   passwordKey: "admin-password"
+  grafana.ini:
+    server:
+      root_url: "https://${var_kube_prometheus_stack_grafana_hostname}"
+    security:
+      disable_initial_admin_password_change: true
+    rendering:
+      server_url: http://kube-prometheus-stack-grafana-image-renderer:8081/render
+      callback_url: https://${var_kube_prometheus_stack_grafana_hostname}
+  # replicas: 2
+  # redis:
+    # enabled: true
+    # host: "redis-master.redis.svc.cluster.local"
+    # port: 6379
+    # password: "${var_redis_password}"
+    # ssl: false
+  # affinity:
+    # podAntiAffinity:
+      # preferredDuringSchedulingIgnoredDuringExecution:
+      # - weight: 100
+        # podAffinityTerm:
+          # labelSelector:
+            # matchExpressions:
+            # - key: app.kubernetes.io/name
+              # operator: In
+              # values:
+              # - grafana
+          # topologyKey: kubernetes.io/hostname
+  ingress:
+    enabled: true
+    ingressClassName: "nginx"
+    hosts:
+      - "${var_kube_prometheus_stack_grafana_hostname}"
+    tls:
+      - secretName: grafana-tls
+        hosts:
+          - "${var_kube_prometheus_stack_grafana_hostname}"
+    annotations:
+      cert-manager.io/cluster-issuer: "http-01-${var_environment}"
+      nginx.ingress.kubernetes.io/force-ssl-redirect: "true"
+      nginx.ingress.kubernetes.io/ssl-redirect: "true"
+
+
+  # alerting:
+  #   contactpoints.yaml:
+  #     apiVersion: 1
+  #     contactPoints:
+  #       - orgId: 1
+  #         name: Microsoft Teams Alerts
+  #         receivers:
+  #           - uid: settings-teams
+  #             type: teams
+  #             settings:
+  #               url: https://defaultdc466238c581426aa521db08478864.5d.environment.api.powerplatform.com:443/powerautomate/automations/direct/workflows/cf7a205d4b5142299e53d940409d5d55/triggers/manual/paths/invoke?api-version=1&sp=%2Ftriggers%2Fmanual%2Frun&sv=1.0&sig=FR0Hor27Nl-jhBQxyBXEutnL2YM_R_cuy-T47cZAsj0
+  #               title: |
+  #                 🚨 {{ `{{ .Status }}` }} Alert: {{ `{{ len .Alerts.Firing }}` }} alert(s) firing
+  #               message: |
+  #                 **{{ `{{ .Status }}` }} ALERT** 🚨
+                  
+  #                 {{ `{{ range .Alerts.Firing }}
+  #                 🔴 **Alert**: {{ .Labels.alertname }}
+
+  #                 📊 **Severity**: {{ .Labels.severity }}
+
+  #                 ⏰ **Started**: {{ .StartsAt.Format "2006-01-02 15:04:05 UTC" }}
+                  
+  #                 {{ if .Labels.namespace }}📂 **Namespace**: {{ .Labels.namespace }}
+
+  #                 {{ end }}{{ if .Labels.pod }}📋 **Pod**: {{ .Labels.pod }}
+
+  #                 {{ end }}{{ if .Labels.deployment }}🚀 **Deployment**: {{ .Labels.deployment }}
+
+  #                 {{ end }}{{ if .Labels.node }}🖥️ **Node**: {{ .Labels.node }}
+
+  #                 {{ end }}⚠️ **Summary**: {{ .Annotations.summary }}
+                  
+  #                 ═══════════════════════════════════════
+  #                 {{ end }}` }}
+                  
+  #                 **Total**: {{ `{{ len .Alerts.Firing }}` }} firing
+                  
+  #                 🔗 [View in Grafana]({{ `{{ .ExternalURL }}` }})
+  #             disableResolveMessage: false
+
+
+
+  persistence:
+    enabled: ${var_kube_prometheus_stack_grafana_persistence_enabled}
+    type: "${var_kube_prometheus_stack_grafana_persistence_type}"
+    storageClassName: "cinder"
+    accessModes:
+      - ${var_kube_prometheus_stack_grafana_persistence_access_mode}
+    size: "${var_kube_prometheus_stack_grafana_storage_size}"
+    finalizers:
+      - kubernetes.io/pvc-protection
+  defaultDashboardsTimezone: "${var_kube_prometheus_stack_grafana_default_timezone}"
+
+
+  serviceMonitor:
+    enabled: true
+    labels:
+      release: kube-prometheus-stack
+
+  plugins:
+    - yesoreyeram-infinity-datasource
+
+  imageRenderer:
+    enabled: true
+    image:
+      repository: grafana/grafana-image-renderer
+      tag: latest
+    env:
+      HTTP_HOST: "0.0.0.0"
+    service:
+      enabled: true
+      portName: 'http'
+      port: 8081
+      targetPort: 8081
+      appProtocol: http
+
+  
+  
+  # Dashboard providers
+  dashboardProviders:
+    dashboardproviders.yaml:
+      apiVersion: 1
+      providers:
+        - name: argocd
+          orgId: 1
+          folder: ArgoCD
+          type: file
+          disableDeletion: false
+          updateIntervalSeconds: 10
+          allowUiUpdates: true
+          options:
+            path: /var/lib/grafana/dashboards/argocd
+        - name: kubernetes
+          orgId: 1
+          folder: Kubernetes
+          type: file
+          disableDeletion: false
+          updateIntervalSeconds: 10
+          allowUiUpdates: true
+          options:
+            path: /var/lib/grafana/dashboards/kubernetes
+        - name: karpenter
+          orgId: 1
+          folder: Karpenter
+          type: file
+          disableDeletion: false
+          updateIntervalSeconds: 10
+          allowUiUpdates: true
+          options:
+            path: /var/lib/grafana/dashboards/karpenter
+        - name: redis
+          orgId: 1
+          folder: Redis
+          type: file
+          disableDeletion: false
+          updateIntervalSeconds: 10
+          allowUiUpdates: true
+          options:
+            path: /var/lib/grafana/dashboards/redis
+        - name: jenkins
+          orgId: 1
+          folder: Jenkins
+          type: file
+          disableDeletion: false
+          updateIntervalSeconds: 10
+          allowUiUpdates: true
+          options:
+            path: /var/lib/grafana/dashboards/jenkins
+        - name: loki
+          orgId: 1
+          folder: Loki
+          type: file
+          disableDeletion: false
+          updateIntervalSeconds: 10
+          allowUiUpdates: true
+          options:
+            path: /var/lib/grafana/dashboards/loki
+        - name: opentelemetry
+          orgId: 1
+          folder: OpenTelemetry
+          type: file
+          disableDeletion: false
+          updateIntervalSeconds: 10
+          allowUiUpdates: true
+          options:
+            path: /var/lib/grafana/dashboards/opentelemetry
+        - name: pyroscope
+          orgId: 1
+          folder: Pyroscope
+          type: file
+          disableDeletion: false
+          updateIntervalSeconds: 10
+          allowUiUpdates: true
+          options:
+            path: /var/lib/grafana/dashboards/pyroscope
+        - name: applications
+          orgId: 1
+          folder: Applications
+          type: file
+          disableDeletion: false
+          updateIntervalSeconds: 10
+          allowUiUpdates: true
+          options:
+            path: /var/lib/grafana/dashboards/applications
+        - name: vault
+          orgId: 1
+          folder: Vault
+          type: file
+          disableDeletion: false
+          updateIntervalSeconds: 10
+          allowUiUpdates: true
+          options:
+            path: /var/lib/grafana/dashboards/vault
+        - name: alerts
+          orgId: 1
+          folder: Alerts
+          type: file
+          disableDeletion: false
+          updateIntervalSeconds: 10
+          allowUiUpdates: true
+          options:
+            path: /var/lib/grafana/dashboards/alerts
+        - name: hpa
+          orgId: 1
+          folder: HPA
+          type: file
+          disableDeletion: false
+          updateIntervalSeconds: 10
+          allowUiUpdates: true
+          options:
+            path: /var/lib/grafana/dashboards/hpa
+        - name: nginx-ingress
+          orgId: 1
+          folder: nginx-ingress
+          type: file
+          disableDeletion: false
+          updateIntervalSeconds: 10
+          allowUiUpdates: true
+          options:
+            path: /var/lib/grafana/dashboards/nginx-ingress
+        - name: cert-manager
+          orgId: 1
+          folder: cert-manager
+          type: file
+          disableDeletion: false
+          updateIntervalSeconds: 10
+          allowUiUpdates: true
+          options:
+            path: /var/lib/grafana/dashboards/cert-manager
+        - name: blackbox
+          orgId: 1
+          folder: Blackbox
+          type: file
+          disableDeletion: false
+          updateIntervalSeconds: 10
+          allowUiUpdates: true
+          options:
+            path: /var/lib/grafana/dashboards/blackbox
+        # - name: logs
+        #   orgId: 1
+        #   folder: Logs
+        #   type: file
+        #   disableDeletion: false
+        #   updateIntervalSeconds: 10
+        #   allowUiUpdates: true
+        #   options:
+        #     path: /var/lib/grafana/dashboards/logs
+
+  # Sidecar configuration for dynamic ConfigMap dashboards
+  sidecar:
+    dashboards:
+      enabled: true
+      label: grafana_dashboard
+      labelValue: "1"
+      folderAnnotation: grafana_folder
+      provider:
+        foldersFromFilesStructure: true
+    # alerts:
+    #   enabled: true
+    #   label: grafana_alert
+    #   labelValue: "1"
+    #   folderAnnotation: grafana_folder
+    #   searchNamespace: ALL
+    #   skipReload: true
+    datasources:
+      enabled: true
+      defaultDatasourceEnabled: true
+      isDefaultDatasource: true
+      name: Prometheus
+      uid: prometheus
+      annotations: {}
+      httpMethod: POST
+      createPrometheusReplicasDatasources: false
+      prometheusServiceName: prometheus-operated
+      label: grafana_datasource
+      labelValue: "1"
+      exemplarTraceIdDestinations: {}
+      alertmanager:
+        enabled: true
+        name: Alertmanager
+        uid: alertmanager
+        handleGrafanaManagedAlerts: false
+        implementation: prometheus
+
+  # Dashboards
+  dashboards:
+    argocd:
+      argocd-overview:
+        gnetId: 14584
+        revision: 1
+        datasource: Prometheus
+      dashboard-19993:
+        gnetId: 19993
+        revision: 6
+        datasource: Prometheus
+      dashboard-19974:
+        gnetId: 19974
+        revision: 6
+        datasource: Prometheus
+    kubernetes:
+      eks-cluster:
+        gnetId: 17119
+        revision: 1
+        datasource: Prometheus
+      dashboard-15661:
+        gnetId: 15661
+        revision: 2
+        datasource: Prometheus
+    karpenter:
+      karpenter-overview:
+        url: "https://raw.githubusercontent.com/adinhodovic/kubernetes-autoscaling-mixin/main/dashboards_out/kubernetes-autoscaling-mixin-karpenter-over.json"
+        datasource: Prometheus
+      karpenter-activity:
+        url: "https://raw.githubusercontent.com/adinhodovic/kubernetes-autoscaling-mixin/main/dashboards_out/kubernetes-autoscaling-mixin-karpenter-act.json"
+        datasource: Prometheus
+      karpenter-performance:
+        url: "https://raw.githubusercontent.com/adinhodovic/kubernetes-autoscaling-mixin/main/dashboards_out/kubernetes-autoscaling-mixin-karpenter-perf.json"
+        datasource: Prometheus
+    redis:
+      redis-overview:
+        gnetId: 14091
+        revision: 1
+        datasource: Prometheus
+      redis-exporter:
+        gnetId: 763
+        revision: 1
+        datasource: Prometheus
+      redis-dashboard:
+        gnetId: 11835
+        revision: 1
+        datasource: Prometheus
+    jenkins:
+      jenkins-jobs:
+        gnetId: 12006
+        revision: 1
+        datasource: Prometheus
+    loki:
+      loki-logs:
+        gnetId: 13639
+        revision: 2
+        datasource: Loki
+      # loki-logs-extended:
+      #   gnetId: 22145
+      #   revision: 3
+      #   datasource: Loki
+    vault:
+      dashboard-12904:
+        gnetId: 12904
+        revision: 1
+        datasource: Prometheus
+      dashboard-15124:
+        gnetId: 15124
+        revision: 1
+        datasource: Prometheus
+    hpa:
+      hpa-dashboard:
+        gnetId: 22251
+        revision: 1
+        datasource: Prometheus
+      hpa-detailed:
+        gnetId: 22128
+        revision: 11
+        datasource: Prometheus
+    nginx-ingress:
+      dashboard-14314:
+        gnetId: 14314
+        revision: 2
+        datasource: Prometheus
+      dashboard-12680:
+        gnetId: 12680
+        revision: 1
+        datasource: Prometheus
+    # cert-manager:
+    #   dashboard-20842:
+    #     gnetId: 20842
+    #     revision: 1
+    #     datasource: Prometheus
+    blackbox:
+      blackbox-exporter:
+        gnetId: 7587
+        revision: 3
+        datasource: Prometheus
+      blackbox-http-prober:
+        gnetId: 13659
+        revision: 1
+        datasource: Prometheus
+      certificados:
+        gnetId: 20818
+        revision: 1
+        datasource: Prometheus
+
+
+  additionalDataSources:
+    - name: Loki
+      type: loki
+      url: http://loki-gateway.loki.svc.cluster.local
+      access: proxy
+      isDefault: false
+      jsonData:
+        maxLines: 1000
+        timeout: 60
+        manageAlerts: false
+        httpHeaderName1: 'Content-Type'
+      secureJsonData:
+        httpHeaderValue1: 'application/json'
+    - name: Tempo
+      type: tempo
+      url: http://tempo.observability.svc.cluster.local:3200
+      access: proxy
+      isDefault: false
+      jsonData:
+        httpMethod: GET
+        tracesToLogs:
+          datasourceUid: loki
+          tags: ['job', 'instance', 'pod', 'namespace']
+          mappedTags: [{ key: 'service.name', value: 'service' }]
+          mapTagNamesEnabled: true
+          spanStartTimeShift: '-1h'
+          spanEndTimeShift: '1h'
+          filterByTraceID: true
+          filterBySpanID: false
+        tracesToMetrics:
+          datasourceUid: prometheus
+          tags: [{ key: 'service.name', value: 'service' }, { key: 'job' }]
+          queries:
+            - name: 'Request rate'
+              query: 'sum(rate(traces_spanmetrics_calls_total{$$__tags}[5m]))'
+            - name: 'Error rate'
+              query: 'sum(rate(traces_spanmetrics_calls_total{$$__tags,status_code="STATUS_CODE_ERROR"}[5m]))'
+        serviceMap:
+          datasourceUid: prometheus
+        nodeGraph:
+          enabled: true
+        lokiSearch:
+          datasourceUid: loki
+        tracesToProfiles:
+          datasourceUid: pyroscope
+          tags: ['job', 'instance', 'pod', 'namespace']
+          spanStartTimeShift: '-1h'
+          spanEndTimeShift: '1h'
+          profileTypeId: "process_cpu:cpu:nanoseconds:cpu:nanoseconds"
+    - name: Pyroscope
+      type: grafana-pyroscope-datasource
+      url: http://pyroscope.observability.svc.cluster.local:4040
+      access: proxy
+      isDefault: false
+      jsonData:
+        profileTypeId: "process_cpu:cpu:nanoseconds:cpu:nanoseconds"
+        tracesToProfiles:
+          datasourceUid: tempo
+          tags: ['job', 'instance', 'pod', 'namespace']
+          spanStartTimeShift: '-1h'
+          spanEndTimeShift: '1h'
+          profileTypeId: "process_cpu:cpu:nanoseconds:cpu:nanoseconds"
+    - name: "SSL Certificates"
+      type: "yesoreyeram-infinity-datasource"
+      access: "proxy"
+      url: ""
+      isDefault: false
+      jsonData:
+        tlsSkipVerify: true
+
+# Node Exporter configuration
+nodeExporter:
+  enabled: true
+  resources:
+    limits:
+      cpu: 50m
+      memory: 50Mi
+    requests:
+      cpu: 10m
+      memory: 20Mi
+  livenessProbe:
+    httpGet:
+      path: /
+      port: http-metrics
+    initialDelaySeconds: 30
+    timeoutSeconds: 10
+  readinessProbe:
+    httpGet:
+      path: /
+      port: http-metrics
+    initialDelaySeconds: 5
+    timeoutSeconds: 10
+  operatingSystems:
+    darwin:
+      enabled: false
+
+# Kube State Metrics configuration
+kubeStateMetrics:
+  enabled: true
+
+# Disable default CRDs since we manage them separately
+crds:
+  enabled: true
+  upgradeJob:
+    enabled: true
+  alertmanagerconfigs:
+    enabled: true
+
+# Default rules configuration
+defaultRules:
+  create: true
+  disabled: 
+    # Disable controller manager and scheduler system alerts for EKS
+    InfoInhibitor: true
+    KubeControllerManagerDown: true
+    KubeSchedulerDown: true
+    # Disable TargetDown due to stale targets from terminated nodes in managed node groups
+    TargetDown: true
+    # KubeAPIDown: true
+    # NodeRAIDDegraded: true
+
+# Additional Prometheus Rules loaded from external files
+additionalPrometheusRulesMap:
+  jenkins-alerts:
+    groups:
+      - name: jenkins.alerts
+        rules:
+          - alert: JenkinsNodeOffline
+            expr: 'jenkins_node_offline_value > 0'
+            for: 5m
+            labels:
+              severity: critical
+              folder: alerts
+            annotations:
+              summary: Jenkins node offline (instance {{ $labels.instance }})
+              description: "At least one Jenkins node offline: `{{$labels.instance}}` in realm {{$labels.realm}}/{{$labels.env}} ({{$labels.region}})\n  VALUE = {{ $value }}\n  LABELS = {{ $labels }}"
+
+          - alert: JenkinsHealthcheck
+            expr: 'jenkins_health_check_score < 1'
+            for: 0m
+            labels:
+              severity: critical
+              folder: alerts
+            annotations:
+              summary: Jenkins healthcheck (instance {{ $labels.instance }})
+              description: "Jenkins healthcheck score: {{$value}}. Healthcheck failure for `{{$labels.instance}}` in realm {{$labels.realm}}/{{$labels.env}} ({{$labels.region}})\n  VALUE = {{ $value }}\n  LABELS = {{ $labels }}"
+
+          # - alert: JenkinsOutdatedPlugins
+          #   expr: 'sum(jenkins_plugins_withUpdate) by (instance) > 3'
+          #   for: 1d
+          #   labels:
+          #     severity: warning
+          #     folder: alerts
+          #   annotations:
+          #     summary: Jenkins outdated plugins (instance {{ $labels.instance }})
+          #     description: "{{ $value }} plugins need update\n  VALUE = {{ $value }}\n  LABELS = {{ $labels }}"
+
+          # - alert: JenkinsBuildsHealthScore
+          #   expr: 'default_jenkins_builds_health_score < 1'
+          #   for: 0m
+          #   labels:
+          #     severity: critical
+          #     folder: alerts
+          #   annotations:
+          #     summary: Jenkins builds health score (instance {{ $labels.instance }})
+          #     description: "Healthcheck failure for `{{$labels.instance}}` in realm {{$labels.realm}}/{{$labels.env}} ({{$labels.region}})\n  VALUE = {{ $value }}\n  LABELS = {{ $labels }}"
+
+          - alert: JenkinsRunFailureTotal
+            expr: 'delta(jenkins_runs_failure_total[1h]) > 100'
+            for: 0m
+            labels:
+              severity: warning
+              folder: alerts
+            annotations:
+              summary: Jenkins run failure total (instance {{ $labels.instance }})
+              description: "Job run failures: ({{$value}}) {{$labels.jenkins_job}}. Healthcheck failure for `{{$labels.instance}}` in realm {{$labels.realm}}/{{$labels.env}} ({{$labels.region}})\n  VALUE = {{ $value }}\n  LABELS = {{ $labels }}"
+
+          - alert: JenkinsBuildTestsFailing
+            expr: 'default_jenkins_builds_last_build_tests_failing > 0'
+            for: 0m
+            labels:
+              severity: warning
+              folder: alerts
+            annotations:
+              summary: Jenkins build tests failing (instance {{ $labels.instance }})
+              description: "Last build tests failed: {{$labels.jenkins_job}}. Failed build Tests for job `{{$labels.jenkins_job}}` on {{$labels.instance}}/{{$labels.env}} ({{$labels.region}})\n  VALUE = {{ $value }}\n  LABELS = {{ $labels }}"
+
+          # * RUNNING  -1 true  - The build had no errors.
+          # * SUCCESS   0 true  - The build had no errors.
+          # * UNSTABLE  1 true  - The build had some errors but they were not fatal. For example, some tests failed.
+          # * FAILURE   2 false - The build had a fatal error.
+          # * NOT_BUILT 3 false - The module was not built.
+          # * ABORTED   4 false - The build was manually aborted.
+          # - alert: JenkinsLastBuildFailed
+          #   expr: 'default_jenkins_builds_last_build_result_ordinal == 2'
+          #   for: 0m
+          #   labels:
+          #     severity: warning
+          #     folder: alerts
+          #   annotations:
+          #     summary: Jenkins last build failed (instance {{ $labels.instance }})
+          #     description: "Last build failed: {{$labels.jenkins_job}}. Failed build for job `{{$labels.jenkins_job}}` on {{$labels.instance}}/{{$labels.env}} ({{$labels.region}})\n  VALUE = {{ $value }}\n  LABELS = {{ $labels }}"
+
+  vault-alerts:
+    groups:
+      - name: vault.alerts
+        rules:
+          - alert: VaultSealed
+            expr: 'vault_core_unsealed == 0'
+            for: 0m
+            labels:
+              severity: critical
+              folder: alerts
+            annotations:
+              summary: Vault sealed (instance {{ $labels.instance }})
+              description: "Vault instance is sealed on {{ $labels.instance }}\n  VALUE = {{ $value }}\n  LABELS = {{ $labels }}"
+
+          - alert: VaultTooManyPendingTokens
+            expr: 'avg(vault_token_create_count - vault_token_store_count) > 0'
+            for: 5m
+            labels:
+              severity: warning
+              folder: alerts
+            annotations:
+              summary: Vault too many pending tokens (instance {{ $labels.instance }})
+              description: "Too many pending tokens {{ $labels.instance }}: {{ $value | printf \"%.2f\"}}%\n  VALUE = {{ $value }}\n  LABELS = {{ $labels }}"
+
+          - alert: VaultTooManyInfinityTokens
+            expr: 'vault_token_count_by_ttl{creation_ttl="+Inf"} > 3'
+            for: 5m
+            labels:
+              severity: warning
+              folder: alerts
+            annotations:
+              summary: Vault too many infinity tokens (instance {{ $labels.instance }})
+              description: "Too many infinity tokens {{ $labels.instance }}: {{ $value | printf \"%.2f\"}}%\n  VALUE = {{ $value }}\n  LABELS = {{ $labels }}"
+
+          - alert: VaultClusterHealth
+            expr: 'sum(vault_core_active) / count(vault_core_active) <= 0.5'
+            for: 0m
+            labels:
+              severity: critical
+              folder: alerts
+            annotations:
+              summary: Vault cluster health (instance {{ $labels.instance }})
+              description: "Vault cluster is not healthy {{ $labels.instance }}: {{ $value | printf \"%.2f\"}}%\n  VALUE = {{ $value }}\n  LABELS = {{ $labels }}"
+
+  argocd-alerts:
+    groups:
+      - name: argocd.alerts
+        rules:
+          - alert: ArgocdServiceNotSynced
+            expr: 'argocd_app_info{sync_status!="Synced"} != 0'
+            for: 15m
+            labels:
+              severity: warning
+              folder: alerts
+            annotations:
+              summary: ArgoCD service not synced (instance {{ $labels.instance }})
+              description: "Service {{ $labels.name }} run by argo is currently not in sync.\n  VALUE = {{ $value }}\n  LABELS = {{ $labels }}"
+
+          # - alert: ArgocdServiceUnhealthy
+          #   expr: 'argocd_app_info{health_status!="Healthy"} != 0'
+          #   for: 15m
+          #   labels:
+          #     severity: warning
+          #     folder: alerts
+          #   annotations:
+          #     summary: ArgoCD service unhealthy (instance {{ $labels.instance }})
+          #     description: "Service {{ $labels.name }} run by argo is currently not healthy.\n  VALUE = {{ $value }}\n  LABELS = {{ $labels }}"
+
+  redis-alerts:
+    groups:
+      - name: redis.alerts
+        rules:
+          - alert: RedisDown
+            expr: 'redis_up == 0'
+            for: 0m
+            labels:
+              severity: critical
+              folder: alerts
+            annotations:
+              summary: Redis down (instance {{ $labels.instance }})
+              description: "Redis instance is down\n  VALUE = {{ $value }}\n  LABELS = {{ $labels }}"
+
+          - alert: RedisMissingMaster
+            expr: '(count(redis_instance_info{role="master"}) or vector(0)) < 1'
+            for: 0m
+            labels:
+              severity: critical
+              folder: alerts
+            annotations:
+              summary: Redis missing master (instance {{ $labels.instance }})
+              description: "Redis cluster has no node marked as master.\n  VALUE = {{ $value }}\n  LABELS = {{ $labels }}"
+
+          - alert: RedisTooManyMasters
+            expr: 'count(redis_instance_info{role="master"}) > 1'
+            for: 0m
+            labels:
+              severity: critical
+              folder: alerts
+            annotations:
+              summary: Redis too many masters (instance {{ $labels.instance }})
+              description: "Redis cluster has too many nodes marked as master.\n  VALUE = {{ $value }}\n  LABELS = {{ $labels }}"
+
+          - alert: RedisDisconnectedSlaves
+            expr: 'count without (instance, job) (redis_connected_slaves) - sum without (instance, job) (redis_connected_slaves) - 1 > 0'
+            for: 0m
+            labels:
+              severity: critical
+              folder: alerts
+            annotations:
+              summary: Redis disconnected slaves (instance {{ $labels.instance }})
+              description: "Redis not replicating for all slaves. Consider reviewing the redis replication status.\n  VALUE = {{ $value }}\n  LABELS = {{ $labels }}"
+
+          - alert: RedisReplicationBroken
+            expr: 'delta(redis_connected_slaves[1m]) < 0'
+            for: 0m
+            labels:
+              severity: critical
+              folder: alerts
+            annotations:
+              summary: Redis replication broken (instance {{ $labels.instance }})
+              description: "Redis instance lost a slave\n  VALUE = {{ $value }}\n  LABELS = {{ $labels }}"
+
+          - alert: RedisClusterFlapping
+            expr: 'changes(redis_connected_slaves[1m]) > 1'
+            for: 2m
+            labels:
+              severity: critical
+              folder: alerts
+            annotations:
+              summary: Redis cluster flapping (instance {{ $labels.instance }})
+              description: "Changes have been detected in Redis replica connection. This can occur when replica nodes lose connection to the master and reconnect (a.k.a flapping).\n  VALUE = {{ $value }}\n  LABELS = {{ $labels }}"
+
+          - alert: RedisMissingBackup
+            expr: 'time() - redis_rdb_last_save_timestamp_seconds > 60 * 60 * 24'
+            for: 0m
+            labels:
+              severity: critical
+              folder: alerts
+            annotations:
+              summary: Redis missing backup (instance {{ $labels.instance }})
+              description: "Redis has not been backuped for 24 hours\n  VALUE = {{ $value }}\n  LABELS = {{ $labels }}"
+
+          # The exporter must be started with --include-system-metrics flag or REDIS_EXPORTER_INCL_SYSTEM_METRICS=true environment variable.
+          - alert: RedisOutOfSystemMemory
+            expr: 'redis_memory_used_bytes / redis_total_system_memory_bytes * 100 > 90'
+            for: 2m
+            labels:
+              severity: warning
+              folder: alerts
+            annotations:
+              summary: Redis out of system memory (instance {{ $labels.instance }})
+              description: "Redis is running out of system memory (> 90%)\n  VALUE = {{ $value }}\n  LABELS = {{ $labels }}"
+
+          - alert: RedisOutOfConfiguredMaxmemory
+            expr: 'redis_memory_used_bytes / redis_memory_max_bytes * 100 > 90 and on(instance) redis_memory_max_bytes > 0'
+            for: 2m
+            labels:
+              severity: warning
+              folder: alerts
+            annotations:
+              summary: Redis out of configured maxmemory (instance {{ $labels.instance }})
+              description: "Redis is running out of configured maxmemory (> 90%)\n  VALUE = {{ $value }}\n  LABELS = {{ $labels }}"
+
+          - alert: RedisTooManyConnections
+            expr: 'redis_connected_clients / redis_config_maxclients * 100 > 90'
+            for: 2m
+            labels:
+              severity: warning
+              folder: alerts
+            annotations:
+              summary: Redis too many connections (instance {{ $labels.instance }})
+              description: "Redis is running out of connections (> 90% used)\n  VALUE = {{ $value }}\n  LABELS = {{ $labels }}"
+
+          # - alert: RedisNotEnoughConnections
+          #   expr: 'redis_connected_clients < 5'
+          #   for: 2m
+          #   labels:
+          #     severity: warning
+          #     folder: alerts
+          #   annotations:
+          #     summary: Redis not enough connections (instance {{ $labels.instance }})
+          #     description: "Redis instance should have more connections (> 5)\n  VALUE = {{ $value }}\n  LABELS = {{ $labels }}"
+
+          - alert: RedisRejectedConnections
+            expr: 'increase(redis_rejected_connections_total[1m]) > 0'
+            for: 0m
+            labels:
+              severity: critical
+              folder: alerts
+            annotations:
+              summary: Redis rejected connections (instance {{ $labels.instance }})
+              description: "Some connections to Redis has been rejected\n  VALUE = {{ $value }}\n  LABELS = {{ $labels }}"
+
+  loki-alerts:
+    groups:
+      - name: loki
+        rules:
+          - alert: LokiProcessTooManyRestarts
+            expr: 'changes(process_start_time_seconds{job=~".*loki.*"}[15m]) > 2'
+            for: 0m
+            labels:
+              severity: warning
+              folder: alerts
+            annotations:
+              summary: Loki process too many restarts (instance {{ $labels.instance }})
+              description: "A loki process had too many restarts (target {{ $labels.instance }})\n  VALUE = {{ $value }}\n  LABELS = {{ $labels }}"
+
+          - alert: LokiRequestErrors
+            expr: '100 * sum(rate(loki_request_duration_seconds_count{status_code=~"5.."}[1m])) by (namespace, job, route) / sum(rate(loki_request_duration_seconds_count[1m])) by (namespace, job, route) > 10'
+            for: 15m
+            labels:
+              severity: critical
+              folder: alerts
+            annotations:
+              summary: Loki request errors (instance {{ $labels.instance }})
+              description: "The {{ $labels.job }} and {{ $labels.route }} are experiencing errors\n  VALUE = {{ $value }}\n  LABELS = {{ $labels }}"
+
+          - alert: LokiRequestPanic
+            expr: 'sum(increase(loki_panic_total[10m])) by (namespace, job) > 0'
+            for: 5m
+            labels:
+              severity: critical
+              folder: alerts
+            annotations:
+              summary: Loki request panic (instance {{ $labels.instance }})
+              description: "The {{ $labels.job }} is experiencing {{ printf \"%.2f\" $value }}% increase of panics\n  VALUE = {{ $value }}\n  LABELS = {{ $labels }}"
+
+          - alert: LokiRequestLatency
+            expr: '(histogram_quantile(0.99, sum(rate(loki_request_duration_seconds_bucket{route!~"(?i).*tail.*"}[5m])) by (le)))  > 1'
+            for: 5m
+            labels:
+              severity: critical
+              folder: alerts
+            annotations:
+              summary: Loki request latency (instance {{ $labels.instance }})
+              description: "The {{ $labels.job }} {{ $labels.route }} is experiencing {{ printf \"%.2f\" $value }}s 99th percentile latency\n  VALUE = {{ $value }}\n  LABELS = {{ $labels }}"
+
+  karpenter-alerts:
+    groups:
+      - name: karpenter
+        rules:
+          - alert: KarpenterCloudProviderErrors
+            expr: 'sum(increase(karpenter_cloudprovider_errors_total{job="karpenter",controller!~"nodeclaim.termination|node.termination",error!="NodeClaimNotFoundError"}[5m])) by (cluster, namespace, job, provider, controller, method) > 0'
+            for: 5m
+            labels:
+              severity: warning
+              folder: alerts
+            annotations:
+              summary: Karpenter has Cloud Provider Errors (instance {{ $labels.instance }})
+              description: "The Karpenter provider {{ $labels.provider }} with the controller {{ $labels.controller }} has errors with the method {{ $labels.method }}.\n  VALUE = {{ $value }}\n  LABELS = {{ $labels }}"
+
+          - alert: KarpenterNodeClaimsTerminationDurationHigh
+            expr: 'sum(rate(karpenter_nodeclaims_termination_duration_seconds_sum{job="karpenter"}[5m])) by (cluster, namespace, job, nodepool) / sum(rate(karpenter_nodeclaims_termination_duration_seconds_count{job="karpenter"}[5m])) by (cluster, namespace, job, nodepool) > 1200'
+            for: 15m
+            labels:
+              severity: warning
+              folder: alerts
+            annotations:
+              summary: Karpenter Node Claims Termination Duration is High (instance {{ $labels.instance }})
+              description: "The average node claim termination duration in Karpenter has exceeded 20 minutes for more than 15 minutes in nodepool {{ $labels.nodepool }}. This may indicate cloud provider issues or improper instance termination handling.\n  VALUE = {{ $value }}\n  LABELS = {{ $labels }}"
+
+          - alert: KarpenterNodepoolNearCapacity
+            expr: 'sum(karpenter_nodepools_usage{job="karpenter"}) by (cluster, namespace, job, nodepool, resource_type) / sum(karpenter_nodepools_limit{job="karpenter"}) by (cluster, namespace, job, nodepool, resource_type) * 100 > 75'
+            for: 15m
+            labels:
+              severity: warning
+              folder: alerts
+            annotations:
+              summary: Karpenter Nodepool near capacity (instance {{ $labels.instance }})
+              description: "The resource {{ $labels.resource_type }} in the Karpenter node pool {{ $labels.nodepool }} is nearing its limit. Consider scaling or adding resources.\n  VALUE = {{ $value }}\n  LABELS = {{ $labels }}"
+
+          - alert: KarpenterNodeCreationSlow
+            expr: 'histogram_quantile(0.99, sum(rate(karpenter_nodes_created_duration_seconds_bucket{job="karpenter"}[5m])) by (le)) > 300'
+            for: 10m
+            labels:
+              severity: warning
+              folder: alerts
+            annotations:
+              summary: Karpenter node creation is slow (instance {{ $labels.instance }})
+              description: "Karpenter is taking more than 5 minutes to create new nodes (99th percentile).\n  VALUE = {{ $value }}\n  LABELS = {{ $labels }}"
+
+          - alert: KarpenterNodeLaunchFailures
+            expr: 'sum(increase(karpenter_nodes_launch_failure_total{job="karpenter"}[10m])) > 5'
+            for: 5m
+            labels:
+              severity: critical
+              folder: alerts
+            annotations:
+              summary: Karpenter node launch failures (instance {{ $labels.instance }})
+              description: "Karpenter has failed to launch more than 5 nodes in the last 10 minutes.\n  VALUE = {{ $value }}\n  LABELS = {{ $labels }}"
+
+  deployment-alerts:
+    groups:
+      - name: deployment-availability-alerts
+        rules:
+          - alert: DeploymentNotFullyAvailable
+            expr: '(kube_deployment_status_replicas_available / kube_deployment_spec_replicas) < 1'
+            for: 2m
+            labels:
+              severity: critical
+              folder: alerts
+              team: devops
+            annotations:
+              summary: Deployment {{ $labels.deployment }} is not fully available
+              description: "Deployment {{ $labels.deployment }} in namespace {{ $labels.namespace }} has {{ $value }} available replicas out of desired replicas. Check pods with: kubectl get pods -n {{ $labels.namespace }} -l app={{ $labels.deployment }}\n  VALUE = {{ $value }}\n  LABELS = {{ $labels }}"
+
+  pod-pending-alerts:
+    groups:
+      - name: pod.pending.alerts
+        rules:
+          - alert: KubePodStuckInPending
+            expr: 'kube_pod_status_phase{phase="Pending"} == 1'
+            for: 3m
+            labels:
+              severity: warning
+              folder: alerts
+              team: devops
+            annotations:
+              summary: "Pod {{ $labels.namespace }}/{{ $labels.pod }} stuck in Pending state"
+              description: "Pod {{ $labels.pod }} in namespace {{ $labels.namespace }} has been stuck in Pending state for more than 3 minutes. This may indicate a new deployment from Jenkins is failing to schedule.\n  Check events: kubectl describe pod {{ $labels.pod }} -n {{ $labels.namespace }}\n  Check node resources: kubectl get nodes\n  VALUE = {{ $value }}\n  LABELS = {{ $labels }}"
+
+          - alert: KubePodStuckInPendingCritical
+            expr: 'kube_pod_status_phase{phase="Pending"} == 1'
+            for: 5m
+            labels:
+              severity: critical
+              folder: alerts
+              team: devops
+            annotations:
+              summary: "CRITICAL: Pod {{ $labels.namespace }}/{{ $labels.pod }} stuck in Pending for 5+ minutes"
+              description: "Pod {{ $labels.pod }} in namespace {{ $labels.namespace }} has been stuck in Pending state for more than 5 minutes. The Jenkins deployment may have failed to roll out.\n  Check events: kubectl describe pod {{ $labels.pod }} -n {{ $labels.namespace }}\n  Check Karpenter provisioning: kubectl get nodeclaim\n  Check node pressure: kubectl describe nodes\n  VALUE = {{ $value }}\n  LABELS = {{ $labels }}"
+
+  # ALB Controller alerts removed - AWS-specific, not applicable to OpenStack/VKE
+
+  nginx-ingress-alerts:
+    groups:
+      - name: nginx.rules
+        rules:
+          - alert: NginxConfigReloadFailed
+            annotations:
+              dashboard_url: "https://grafana.com/d/ingress-nginx-overview-12mk/ingress-nginx-overview?var-job={{ $labels.job }}&var-controller_class={{ $labels.controller_class }}"
+              description: "Nginx config reload failed for the controller with the class {{ $labels.controller_class }}."
+              summary: "Nginx config reload failed."
+            expr: |
+              sum(
+                nginx_ingress_controller_config_last_reload_successful{job=~".*external-ingress-nginx-controller-metrics"}
+              ) by (cluster, job, controller_class)
+              == 0
+            for: 5m
+            labels:
+              severity: warning
+              folder: alerts
+          - alert: NginxHighHttp4xxErrorRate
+            annotations:
+              dashboard_url: "https://grafana.com/d/ingress-nginx-overview-12mk/ingress-nginx-overview?var-exported_namespace={{ $labels.exported_namespace }}&var-ingress={{ $labels.ingress }}"
+              description: "More than 5% HTTP requests with status 4xx for {{ $labels.exported_namespace }}/{{ $labels.ingress }} the past 5m."
+              summary: "Nginx high HTTP 4xx error rate."
+            expr: |
+              (
+                sum(
+                  rate(
+                    nginx_ingress_controller_requests{
+                      job=~".*external-ingress-nginx-controller-metrics",
+                      status=~"^4.*",
+                      ingress!~""
+                    }[5m]
+                  )
+                ) by (cluster, exported_namespace, ingress)
+                /
+                sum(
+                  rate(
+                    nginx_ingress_controller_requests{
+                      job=~".*external-ingress-nginx-controller-metrics",
+                      ingress!~""
+                    }[5m]
+                  )
+                ) by (cluster, exported_namespace, ingress)
+                * 100
+              ) > 10
+              and
+              sum(
+                rate(
+                  nginx_ingress_controller_requests{
+                    job=~".*external-ingress-nginx-controller-metrics",
+                    ingress!~""
+                  }[5m]
+                )
+              ) by (cluster, exported_namespace, ingress) > 5
+            for: 15m
+            labels:
+              severity: info
+              folder: alerts
+          - alert: NginxHighHttp5xxErrorRate
+            annotations:
+              dashboard_url: "https://grafana.com/d/ingress-nginx-overview-12mk/ingress-nginx-overview?var-exported_namespace={{ $labels.exported_namespace }}&var-ingress={{ $labels.ingress }}"
+              description: "More than 5% HTTP requests with status 5xx for {{ $labels.exported_namespace }}/{{ $labels.ingress }} the past 5m."
+              summary: "Nginx high HTTP 5xx error rate."
+            expr: |
+              (
+                sum(
+                  rate(
+                    nginx_ingress_controller_requests{
+                      job=~".*external-ingress-nginx-controller-metrics",
+                      status=~"^5.*",
+                      ingress!~""
+                    }[5m]
+                  )
+                ) by (cluster, exported_namespace, ingress)
+                /
+                sum(
+                  rate(
+                    nginx_ingress_controller_requests{
+                      job=~".*external-ingress-nginx-controller-metrics",
+                      ingress!~""
+                    }[5m]
+                  )
+                ) by (cluster, exported_namespace, ingress)
+                * 100
+              ) > 5
+              and
+              sum(
+                rate(
+                  nginx_ingress_controller_requests{
+                    job=~".*external-ingress-nginx-controller-metrics",
+                    ingress!~""
+                  }[5m]
+                )
+              ) by (cluster, exported_namespace, ingress) > 0
+            for: 5m
+            labels:
+              severity: warning
+              folder: alerts
+
+  cert-manager-alerts:
+    groups:
+      - name: cert-manager
+        rules:
+          - alert: CertManagerAbsent
+            annotations:
+              description: "New certificates will not be able to be minted, and existing ones can't be renewed until cert-manager is back."
+              runbook_url: "https://github.com/imusmanmalik/cert-manager-mixin/blob/main/RUNBOOK.md#certmanagerabsent"
+              summary: "Cert Manager has disappeared from Prometheus service discovery."
+            expr: absent(up{job="cert-manager"})
+            for: 10m
+            labels:
+              severity: critical
+              folder: alerts
+      - name: certificates
+        rules:
+          - alert: CertManagerCertExpirySoon
+            annotations:
+              dashboard_url: "https://grafana.example.com/d/TvuRo2iMk/cert-manager"
+              description: "The domain that this cert covers will be unavailable after {{ $value | humanizeDuration }}. Clients using endpoints that this cert protects will start to fail in {{ $value | humanizeDuration }}."
+              runbook_url: "https://github.com/imusmanmalik/cert-manager-mixin/blob/main/RUNBOOK.md#certmanagercertexpirysoon"
+              summary: "The cert `{{ $labels.name }}` is {{ $value | humanizeDuration }} from expiry, it should have renewed over a week ago."
+            expr: |
+              avg by (exported_namespace, namespace, name) (
+                certmanager_certificate_expiration_timestamp_seconds - time()
+              ) < (21 * 24 * 3600)
+            for: 1h
+            labels:
+              severity: warning
+              folder: alerts
+          - alert: CertManagerCertNotReady
+            annotations:
+              dashboard_url: "https://grafana.example.com/d/TvuRo2iMk/cert-manager"
+              description: "This certificate has not been ready to serve traffic for at least 10m. If the cert is being renewed or there is another valid cert, the ingress controller _may_ be able to serve that instead."
+              runbook_url: "https://github.com/imusmanmalik/cert-manager-mixin/blob/main/RUNBOOK.md#certmanagercertnotready"
+              summary: "The cert `{{ $labels.name }}` is not ready to serve traffic."
+            expr: |
+              max by (name, exported_namespace, namespace, condition) (
+                certmanager_certificate_ready_status{condition!="True"} == 1
+              )
+            for: 10m
+            labels:
+              severity: critical
+              folder: alerts
+          - alert: CertManagerHittingRateLimits
+            annotations:
+              dashboard_url: "https://grafana.example.com/d/TvuRo2iMk/cert-manager"
+              description: "Depending on the rate limit, cert-manager may be unable to generate certificates for up to a week."
+              runbook_url: "https://github.com/imusmanmalik/cert-manager-mixin/blob/main/RUNBOOK.md#certmanagerhittingratelimits"
+              summary: "Cert manager hitting LetsEncrypt rate limits."
+            expr: |
+              sum by (host) (
+                rate(certmanager_http_acme_client_request_count{status="429"}[5m])
+              ) > 0
+            for: 5m
+            labels:
+              severity: critical
+              folder: alerts
+
+# Kubelet configuration for VKE
+kubelet:
+  enabled: true
+  serviceMonitor:
+    # Enable resource metrics for VKE
+    resource: true
+    # Enable probes endpoint
+    probes: true
+    # Use insecure skip verify for self-signed certificates
+    https: true
+    insecureSkipVerify: true
+
+# Enable kube-controller-manager scraping for VKE
+kubeControllerManager:
+  enabled: true
+
+# Enable kube-scheduler scraping for VKE
+kubeScheduler:
+  enabled: true
+
+# Enable etcd scraping for VKE
+kubeEtcd:
+  enabled: true

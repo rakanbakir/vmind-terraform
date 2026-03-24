@@ -16,7 +16,7 @@ resource "openstack_networking_network_v2" "vpc" {
 resource "openstack_networking_router_v2" "router" {
   name                = local.router_name
   external_network_id = var.external_network
-  enable_snat         = true
+  # enable_snat         = true
 }
 
 # Public Subnet

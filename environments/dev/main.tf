@@ -7,19 +7,41 @@ module "infra" {
   dns_nameservers     = var.dns_nameservers
 }
 
+# Local values
+locals {
+  cluster_name = "vmind-${var.environment}"
+}
+
 # Nginx LoadBalancer for ingress
 module "nginx_lb" {
   source = "../../modules/nginx-lb"
-  
-  namespace      = "kube-system"
-  service_name   = "rke2-ingress-nginx-controller-lb"
-  instance_name  = "rke2-ingress-nginx"
-  helm_chart     = "rke2-ingress-nginx"
+
+  namespace     = "kube-system"
+  service_name  = "rke2-ingress-nginx-controller-lb"
+  instance_name = "rke2-ingress-nginx"
+  helm_chart    = "rke2-ingress-nginx"
 }
 
-# ArgoCD module
-module "argocd" {
-  source      = "../../modules/argocd"
-  namespace   = "argocd"
-  values_file = "../../helm_values/argocd-values.yaml"
+# # ArgoCD module
+# module "argocd" {
+#   source      = "../../modules/argocd"
+#   namespace   = "argocd"
+#   values_file = "../../helm_values/argocd-values.yaml"
+# }
+
+# Monitoring stack module (Prometheus + Grafana + AlertManager)
+module "monitoring" {
+  source                    = "../../modules/monitoring"
+  namespace                 = "monitoring"
+  values_file               = "../../helm_values/kube-prometheus-stack.yaml"
+  environment               = var.environment
+  cluster_name              = local.cluster_name
+  grafana_hostname          = var.grafana_hostname
+  prometheus_storage_size   = var.prometheus_storage_size
+  alertmanager_storage_size = var.alertmanager_storage_size
+  grafana_storage_size      = var.grafana_storage_size
+  storage_class             = var.storage_class
+  ingress_class             = "nginx"
+  cert_issuer               = var.cert_issuer
+  default_timezone          = var.default_timezone
 }

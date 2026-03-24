@@ -39,3 +39,18 @@ output "Nginx_LoadBalancer_Service" {
   value       = "${module.nginx_lb.service_name} in ${module.nginx_lb.service_namespace}"
   description = "Nginx LoadBalancer service info"
 }
+
+output "Monitoring_Namespace" {
+  value       = module.monitoring.kube_prometheus_stack_namespace
+  description = "Namespace where monitoring stack is deployed"
+}
+
+output "Monitoring_Status" {
+  value       = module.monitoring.kube_prometheus_stack_status
+  description = "Status of kube-prometheus-stack Helm release"
+}
+
+output "Monitoring_Chart_Version" {
+  value       = module.monitoring.kube_prometheus_stack_version
+  description = "Version of kube-prometheus-stack Helm chart deployed"
+}
