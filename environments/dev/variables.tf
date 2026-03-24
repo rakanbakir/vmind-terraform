@@ -137,6 +137,18 @@ variable "storage_class" {
   description = "Kubernetes storage class for PersistentVolumes (e.g., gp3 for AWS EBS, cinder for OpenStack)"
   default     = "gp3"
 }
+
+# Cert-Manager Variables
+variable "cert_manager_version" {
+  type        = string
+  description = "Cert-manager Helm chart version"
+  default     = "v1.14.4"
+}
+
+variable "acme_email" {
+  type        = string
+  description = "Email address for ACME certificate registration with Let's Encrypt"
+}
 #   type        = number
 #   description = "Number of worker nodes in the cluster"
 #   default     = 3

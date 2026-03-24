@@ -45,3 +45,13 @@ module "monitoring" {
   cert_issuer               = var.cert_issuer
   default_timezone          = var.default_timezone
 }
+
+# Cert-manager module for certificate management
+module "cert_manager" {
+  source               = "../../modules/cert-manager"
+  namespace            = "cert-manager"
+  values_file          = "../../helm_values/cert-manager-values.yaml"
+  cert_manager_version = var.cert_manager_version
+  acme_email           = var.acme_email
+  environment          = var.environment
+}
