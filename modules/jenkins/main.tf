@@ -1,3 +1,29 @@
+# Persistent Volume Claim for Jenkins (managed by Terraform, not Helm)
+# This ensures the PVC survives Helm release upgrades/recreations
+resource "kubernetes_persistent_volume_claim" "jenkins" {
+  metadata {
+    name      = "jenkins"
+    namespace = var.namespace
+  }
+
+  spec {
+    access_modes       = ["ReadWriteOnce"]
+    storage_class_name = var.storage_class
+
+    resources {
+      requests = {
+        storage = var.storage_size
+      }
+    }
+  }
+
+  wait_until_bound = false
+
+  lifecycle {
+    prevent_destroy = true
+  }
+}
+
 # Jenkins Helm Release
 resource "helm_release" "jenkins" {
   name             = "jenkins"
@@ -37,7 +63,8 @@ resource "helm_release" "jenkins" {
     kubernetes_secret.jenkins_vault_credentials,
     kubernetes_secret.jenkins_agent_token,
     kubernetes_secret.bitbucket_credentials,
-    kubernetes_secret.aws_credentials
+    kubernetes_secret.aws_credentials,
+    kubernetes_persistent_volume_claim.jenkins
   ]
 }
 
