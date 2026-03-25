@@ -48,7 +48,7 @@ locals {
       use_template  = true
       template_vars = {
         git_repository_url             = "https://bitbucket.org/icsjo/fe-academy.git"
-        git_branch                     = "DEV"
+        git_branch                     = "DEV-vmind"
         jenkinsfile_path               = "JenkinsfileDEV"
         environment                    = "dev"
         environment_choices            = ["dev"]

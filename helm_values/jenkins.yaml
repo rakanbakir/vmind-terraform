@@ -132,7 +132,7 @@ controller:
                 name: kubernetes
                 serverUrl: https://kubernetes.default
                 skipTlsVerify: true
-                namespace: jenkins
+                namespace: jenkins-agents
                 jenkinsUrl: http://jenkins.${var_jenkins_namespace}.svc.cluster.local:8080
                 jenkinsTunnel: jenkins-agent.${var_jenkins_namespace}.svc.cluster.local:50000
                 credentialsId: jenkins-agent-token
@@ -332,6 +332,7 @@ metrics:
 # Persistence configuration
 persistence:
   enabled: true
+  existingClaim: jenkins
   size: "${var_jenkins_storage_size}"
   storageClass: "${var_jenkins_storage_class}"
   accessMode: ReadWriteOnce
@@ -340,3 +341,7 @@ persistence:
 networkPolicy:
   enabled: true
   apiVersion: networking.k8s.io/v1
+  internalAgents:
+    allowed: true
+    namespaceLabels:
+      name: jenkins-agents
