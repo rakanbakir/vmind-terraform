@@ -111,3 +111,84 @@ variable "ingress_class" {
   type        = string
   default     = "nginx"
 }
+
+variable "enable_jenkins_viewer" {
+  description = "Enable Jenkins viewer user with read-only permissions"
+  type        = bool
+  default     = false
+}
+
+variable "jenkins_site_name" {
+  description = "Jira site name for integration"
+  type        = string
+  default     = ""
+}
+
+variable "jenkins_webhook_url" {
+  description = "Jira webhook URL for integration"
+  type        = string
+  default     = ""
+}
+
+variable "redis_password" {
+  description = "Redis password for Jenkins jobs"
+  type        = string
+  default     = ""
+  sensitive   = true
+}
+
+# Secret variables for Jenkins credentials
+variable "jenkins_viewer_password" {
+  description = "Password for Jenkins viewer user"
+  type        = string
+  default     = "viewer123"
+  sensitive   = true
+}
+
+variable "jira_webhook_secret" {
+  description = "Jira webhook secret token"
+  type        = string
+  default     = "placeholder"
+  sensitive   = true
+}
+
+variable "datadog_api_key" {
+  description = "Datadog API key for monitoring"
+  type        = string
+  default     = "placeholder"
+  sensitive   = true
+}
+
+variable "jenkins_agent_token" {
+  description = "Token for Jenkins agent authentication"
+  type        = string
+  default     = "agent-token-placeholder"
+  sensitive   = true
+}
+
+variable "bitbucket_username" {
+  description = "Bitbucket username for repository access"
+  type        = string
+  default     = "placeholder"
+}
+
+variable "bitbucket_password" {
+  description = "Bitbucket password/token for repository access"
+  type        = string
+  default     = "placeholder"
+  sensitive   = true
+}
+
+variable "aws_access_key_id" {
+  description = "AWS access key ID"
+  type        = string
+  default     = "placeholder"
+  sensitive   = true
+}
+
+variable "aws_secret_access_key" {
+  description = "AWS secret access key"
+  type        = string
+  default     = "placeholder"
+  sensitive   = true
+}

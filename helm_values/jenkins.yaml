@@ -1,58 +1,59 @@
-# Jenkins Helm Values - VKE Development Environment
-# Simplified configuration for OpenStack VKE cluster
-
 controller:
-  # Admin credentials
-  admin:
-    username: admin
-    password: changeme-jenkins
+  # Jenkins image - use LTS version compatible with plugins
+  image:
+    registry: docker.io
+    repository: jenkins/jenkins
+    tag: "2.516.3-lts-jdk17"
+    pullPolicy: IfNotPresent
 
-  # Service account configuration
-  serviceAccount:
-    create: true
-    name: jenkins
-    annotations: {}
+  # Service annotations for LoadBalancer
+  serviceAnnotations:
+    # service.beta.kubernetes.io/aws-load-balancer-scheme: internet-facing
+    # service.beta.kubernetes.io/aws-load-balancer-type: nlb
 
   # Service configuration
-  serviceType: ClusterIP
-  servicePort: 8080
-  targetPort: 8080
-  
+  serviceType: "${var_jenkins_service_type}"
+
+  # Admin credentials — read from Vault-backed K8s secret (jenkins-vault-credentials)
+  # admin:
+  #   existingSecret: "jenkins-vault-credentials"
+  #   userKey: "jenkins-admin-user"
+  #   passwordKey: "jenkins-admin-password"
+
+  # Service account
+  serviceAccount:
+    create: false
+    name: jenkins
+
   # Ingress configuration
   ingress:
-    enabled: true
-    apiVersion: "networking.k8s.io/v1"
-    ingressClass: "nginx"
-    hostName: "jenkins-dev.workspace.icsdev.net"
+    enabled: ${var_jenkins_enable_ingress}
+    ingressClassName: nginx
+    hostName: "${var_jenkins_hostname}"
     annotations:
-      cert-manager.io/cluster-issuer: "http-01-dev"
+      cert-manager.io/cluster-issuer: "http-01-${var_environment}"
       nginx.ingress.kubernetes.io/force-ssl-redirect: "true"
       nginx.ingress.kubernetes.io/ssl-redirect: "true"
+      nginx.ingress.kubernetes.io/healthcheck-path: /login
       nginx.ingress.kubernetes.io/backend-protocol: "HTTP"
       nginx.ingress.kubernetes.io/proxy-body-size: "1g"
       kubernetes.io/ingress.allow-http: "false"
-    paths:
-      - path: /
-        pathType: Prefix
-        backend:
-          service:
-            name: jenkins
-            port:
-              number: 8080
     hosts:
-      - "jenkins-dev.workspace.icsdev.net"
+      - "${var_jenkins_hostname}"
     tls:
       - secretName: jenkins-tls
         hosts:
-          - "jenkins-dev.workspace.icsdev.net"
+          - "${var_jenkins_hostname}"
 
-  # Enable JCasC for configuration as code
+          
+
+  # Enable JCasC for Kubernetes cloud configuration
   JCasC:
     defaultConfig: true
     configScripts:
       jenkins-casc: |
         jenkins:
-          systemMessage: "Jenkins for Development"
+          systemMessage: "Jenkins configured automatically by JCasC"
           securityRealm:
             local:
               allowsSignup: false
@@ -60,7 +61,37 @@ controller:
               users:
               - id: "admin"
                 name: "Jenkins Admin"
-                password: "changeme-jenkins"
+                password: "$${JENKINS_ADMIN_PASSWORD}"
+                properties:
+                - "apiToken"
+                - "consoleUrlProvider"
+                - "viewsTabBar"
+                - "mailer"
+                - "favorite"
+                - myView:
+                    viewsTabBar: "standard"
+                - preferredProvider:
+                    providerId: "default"
+                - "timezone"
+                - "experimentalFlags"
+%{ if var_enable_jenkins_viewer ~}
+              - id: "viewer"
+                name: "viewer"
+                password: "$${JENKINS_VIEWER_PASSWORD}"
+                properties:
+                - "apiToken"
+                - "consoleUrlProvider"
+                - "viewsTabBar"
+                - "favorite"
+                - myView:
+                    viewsTabBar: "standard"
+                - preferredProvider:
+                    providerId: "default"
+                - "timezone"
+                - "experimentalFlags"
+                - mailer:
+                    emailAddress: "viewer@viewer.com"
+%{ endif ~}
           authorizationStrategy:
             roleBased:
               roles:
@@ -71,95 +102,196 @@ controller:
                   pattern: ".*"
                   permissions:
                   - "Overall/Administer"
-          crumbIssuer:
-            standard:
-              excludeClientIPFromCrumb: false
-          remotingSecurity:
-            enabled: true
-          
-          # Kubernetes cloud configuration
+%{ if var_enable_jenkins_viewer ~}
+                - entries:
+                  - user: "viewer"
+                  name: "viewer"
+                  pattern: ".*"
+                  permissions:
+                  - "Overall/Read"
+                  - "Job/Read"
+                  - "Metrics/View"
+                  - "View/Read"
+                  - "Credentials/View"
+%{ endif ~}
+                items:
+%{ if var_enable_jenkins_viewer ~}
+                - entries:
+                  - user: "viewer"
+                  name: "viewer"
+                  pattern: "^(magic-ai-(?!dev-pipeline).*|redis-cache-clear.*)$"
+                  permissions:
+                  - "Job/Build"
+                  - "Job/Read"
+                  - "View/Read"
+                  - "Credentials/View"
+%{ endif ~}
+
           clouds:
             - kubernetes:
                 name: kubernetes
                 serverUrl: https://kubernetes.default
-                skipTlsVerify: false
+                skipTlsVerify: true
                 namespace: jenkins-agents
-                jenkinsUrl: http://jenkins.jenkins.svc.cluster.local:8080
-                jenkinsTunnel: jenkins-agent.jenkins.svc.cluster.local:50000
+                jenkinsUrl: http://jenkins.${var_jenkins_namespace}.svc.cluster.local:8080
+                jenkinsTunnel: jenkins-agent.${var_jenkins_namespace}.svc.cluster.local:50000
+                credentialsId: jenkins-agent-token
                 containerCapStr: "10"
                 retentionTimeout: 5
                 connectTimeout: 5
                 readTimeout: 15
                 maxRequestsPerHostStr: "32"
-
-          # Configure security settings
-          unclassified:
-            timestamp:
-              format: "yyyy-MM-dd HH:mm:ss"
-              timezone: "UTC"
-            location:
-              url: https://jenkins-dev.workspace.icsdev.net/
-
+                templates:
+                  - name: magic-ai-build
+                    namespace: jenkins-agents
+                    label: magic-ai-build
+                    containers:
+                      - name: docker
+                        image: docker:24.0.6-dind
+                        privileged: true
+                        resourceRequestCpu: 500m
+                        resourceRequestMemory: 512Mi
+                        resourceLimitCpu: 1000m
+                        resourceLimitMemory: 1Gi
+                      - name: aws-cli
+                        image: amazon/aws-cli:2.13.25
+                        command: sleep
+                        args: 99d
+                        resourceRequestCpu: 100m
+                        resourceRequestMemory: 128Mi
+                        resourceLimitCpu: 200m
+                        resourceLimitMemory: 256Mi
+                      - name: git
+                        image: alpine/git:5.8.1
+                        command: sleep
+                        args: 99d
+                        resourceRequestCpu: 100m
+                        resourceRequestMemory: 128Mi
+                        resourceLimitCpu: 200m
+                        resourceLimitMemory: 256Mi
+        credentials:
+          system:
+            domainCredentials:
+              - credentials:
+                  - string:
+                      id: jenkins-agent-token
+                      scope: GLOBAL
+                      secret: $${JENKINS_AGENT_TOKEN}
+                  - usernamePassword:
+                      id: bitbucket-credentials
+                      scope: GLOBAL
+                      username: $${BITBUCKET_USERNAME}
+                      password: $${BITBUCKET_PASSWORD}
+                      description: Bitbucket credentials for repository access
+                  - aws:
+                      id: AWS_Jenkins_Credentials
+                      scope: GLOBAL
+                      description: AWS IAM credentials for ECR and other AWS services
+                      accessKey: $${AWS_ACCESS_KEY_ID}
+                      secretKey: $${AWS_SECRET_ACCESS_KEY}
+                  - string:
+                      id: jira-with-jenkins
+                      scope: GLOBAL
+                      secret: $${JIRA_WEBHOOK_SECRET}
+                      description: Jira Cloud webhook secret token
+                  - string:
+                      id: redis-password
+                      scope: GLOBAL
+                      secret: $${REDIS_PASSWORD}
+                      description: Redis authentication password for cache operations
+                  - string:
+                      id: dd-api-key
+                      scope: GLOBAL
+                      secret: $${DATADOG_API_KEY}
+                      description: Datadog API key for monitoring and metrics
+        unclassified:
+          # jiraCloudPluginConfig:
+          #   autoBuildsEnabled: true
+          #   autoDeploymentsEnabled: true
+          #   autoDeploymentsRegex: ^deploy to (?<envName>.*)$
+          #   debugLogging: false
+          #   sites:
+          #     - site: ${var_jenkins_site_name}
+          #       webhookUrl: ${var_jenkins_webhook_url}
+          #       credentialsId: jira-with-jenkins
+          prometheusConfiguration:
+            useAuthenticatedEndpoint: true
+            collectingMetricsPeriodInSeconds: 120
+            countSuccessfulBuilds: true
+            countUnstableBuilds: true
+            countFailedBuilds: true
+            countNotBuiltBuilds: true
+            countAbortedBuilds: true
+            fetchTestResults: true
+            processingDisabledBuilds: true
+            perBuildMetrics: true
+    # Configure secret sources for environment variable resolution
     secretSources:
       - env
 
-  # Persistence configuration
-  persistence:
-    enabled: false
-    size: "20Gi"
-    storageClass: "csi-cinder-sc-retain"
-    createPVC: true
-    existingClaim: ""
-    annotations: {}
-    labels: {}
-    accessMode: ReadWriteOnce
-
-  # Resources
+  # Resource limits
   resources:
-    requests:
-      cpu: "500m"
-      memory: "512Mi"
     limits:
-      cpu: "2000m"
-      memory: "2Gi"
+      cpu: "${var_jenkins_cpu_limit}"
+      memory: "${var_jenkins_memory_limit}"
+    requests:
+      cpu: "${var_jenkins_cpu_request}"
+      memory: "${var_jenkins_memory_request}"
 
-  # Probe configuration
-  healthProbes: true
-  probes:
-    startupProbe:
-      httpGet:
-        path: '/login'
-        port: http
-      periodSeconds: 10
-      timeoutSeconds: 5
-      failureThreshold: 30
-    livenessProbe:
-      httpGet:
-        path: '/login'
-        port: http
-      periodSeconds: 10
-      timeoutSeconds: 5
-      failureThreshold: 5
-      initialDelaySeconds: 180
-    readinessProbe:
-      httpGet:
-        path: '/login'
-        port: http
-      periodSeconds: 10
-      timeoutSeconds: 5
-      failureThreshold: 3
-      initialDelaySeconds: 60
+  # Additional environment variables
+  containerEnv:
+    - name: JENKINS_AGENT_TOKEN
+      valueFrom:
+        secretKeyRef:
+          name: jenkins-agent-token
+          key: token
+    - name: BITBUCKET_USERNAME
+      valueFrom:
+        secretKeyRef:
+          name: bitbucket-credentials
+          key: username
+    - name: BITBUCKET_PASSWORD
+      valueFrom:
+        secretKeyRef:
+          name: bitbucket-credentials
+          key: password
+    - name: JENKINS_ADMIN_PASSWORD
+      valueFrom:
+        secretKeyRef:
+          name: jenkins-vault-credentials
+          key: jenkins-admin-password
+    - name: JENKINS_VIEWER_PASSWORD
+      valueFrom:
+        secretKeyRef:
+          name: jenkins-vault-credentials
+          key: jenkins-viewer-password
+    - name: AWS_ACCESS_KEY_ID
+      valueFrom:
+        secretKeyRef:
+          name: aws-credentials
+          key: access-key-id
+    - name: AWS_SECRET_ACCESS_KEY
+      valueFrom:
+        secretKeyRef:
+          name: aws-credentials
+          key: secret-access-key
+    - name: JIRA_WEBHOOK_SECRET
+      valueFrom:
+        secretKeyRef:
+          name: jenkins-vault-credentials
+          key: jira-webhook-secret
+    - name: REDIS_PASSWORD
+      value: "${var_redis_password}"
+    - name: DATADOG_API_KEY
+      valueFrom:
+        secretKeyRef:
+          name: jenkins-vault-credentials
+          key: datadog-api-key
 
-  # Image configuration
-  image: "jenkins/jenkins"
-  tag: "2.516.3-lts"
-  imagePullPolicy: "IfNotPresent"
+  # Configure JAVA_OPTS for Jenkins
+  javaOpts: "-Djenkins.install.runSetupWizard=false -Djava.awt.headless=true -Duser.timezone=Asia/Amman"
 
-  # Replicas
-  statefulSetReplicas: 1
-
-  # Skip plugin installation to avoid dependency issues
-  # Plugins can be installed via JCasC or UI after deployment
+  # Install plugins
   installPlugins:
     - kubernetes:4371.vb_33b_086d54a_1
     - workflow-aggregator:600.vb_57cdd26fdd7
@@ -179,12 +311,31 @@ controller:
     - prometheus:819.v50953a_c560dd
     - Office-365-Connector:5.2.0
     - git-parameter:460.v71e7583a_c099
+  # Sidecar configuration for plugins
+  sidecars:
+    configAutoReload:
+      enabled: true
+      reqRetryConnect: 60
 
-# Agent configuration
-agent:
-  enabled: false
-  defaultsProviderTemplate: ""
+# Metrics configuration
+metrics:
+  enabled: true
+  serviceMonitor:
+    enabled: true
+    namespace: "monitoring"
+    interval: "30s"
+    scrapeTimeout: "10s"
+    additionalLabels:
+      release: "kube-prometheus-stack"
 
-# Backup configuration (optional)
-backup:
-  enabled: false
+# Persistence configuration
+persistence:
+  enabled: true
+  size: "${var_jenkins_storage_size}"
+  storageClass: "${var_jenkins_storage_class}"
+  accessMode: ReadWriteOnce
+
+# Network policy
+networkPolicy:
+  enabled: true
+  apiVersion: networking.k8s.io/v1

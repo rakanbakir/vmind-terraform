@@ -294,6 +294,12 @@ variable "vault_storage_size" {
   default     = "10Gi"
 }
 
+variable "vault_storage_class" {
+  type        = string
+  description = "Storage class for Vault data persistence"
+  default     = "csi-cinder-sc-retain"
+}
+
 variable "vault_cpu_limit" {
   type        = string
   description = "CPU limit for Vault pods"
@@ -428,6 +434,31 @@ variable "jenkins_storage_size" {
   type        = string
   description = "Storage size for Jenkins data"
   default     = "20Gi"
+}
+
+variable "jenkins_enable_viewer" {
+  type        = bool
+  description = "Enable Jenkins viewer user with read-only permissions"
+  default     = false
+}
+
+variable "jenkins_site_name" {
+  type        = string
+  description = "Jira site name for Jenkins integration"
+  default     = ""
+}
+
+variable "jenkins_webhook_url" {
+  type        = string
+  description = "Jira webhook URL for Jenkins integration"
+  default     = ""
+}
+
+variable "jenkins_redis_password" {
+  type        = string
+  description = "Redis password for Jenkins jobs"
+  default     = ""
+  sensitive   = true
 }
 
 # ============================================================================

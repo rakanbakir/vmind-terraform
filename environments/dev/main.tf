@@ -136,6 +136,10 @@ module "jenkins" {
   cert_issuer            = var.cert_issuer
   ingress_class          = "nginx"
   environment            = var.environment
+  enable_jenkins_viewer  = var.jenkins_enable_viewer
+  jenkins_site_name      = var.jenkins_site_name
+  jenkins_webhook_url    = var.jenkins_webhook_url
+  redis_password         = var.jenkins_redis_password
 }
 
 # Harbor module for container image registry

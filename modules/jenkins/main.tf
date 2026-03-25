@@ -8,7 +8,23 @@ resource "helm_release" "jenkins" {
   create_namespace = true
 
   values = [
-    file(var.values_file)
+    templatefile(var.values_file, {
+      var_jenkins_service_type    = var.jenkins_service_type
+      var_jenkins_enable_ingress  = var.jenkins_enable_ingress
+      var_jenkins_hostname        = var.jenkins_hostname
+      var_environment             = var.environment
+      var_jenkins_namespace       = var.namespace
+      var_jenkins_cpu_limit       = var.jenkins_cpu_limit
+      var_jenkins_cpu_request     = var.jenkins_cpu_request
+      var_jenkins_memory_limit    = var.jenkins_memory_limit
+      var_jenkins_memory_request  = var.jenkins_memory_request
+      var_jenkins_storage_size    = var.storage_size
+      var_jenkins_storage_class   = var.storage_class
+      var_enable_jenkins_viewer   = var.enable_jenkins_viewer
+      var_jenkins_site_name       = var.jenkins_site_name
+      var_jenkins_webhook_url     = var.jenkins_webhook_url
+      var_redis_password          = var.redis_password
+    })
   ]
 
   wait          = true
@@ -16,7 +32,13 @@ resource "helm_release" "jenkins" {
   timeout       = 600
   force_update  = true
 
-  depends_on = [kubernetes_namespace.jenkins_agents]
+  depends_on = [
+    kubernetes_namespace.jenkins_agents,
+    kubernetes_secret.jenkins_vault_credentials,
+    kubernetes_secret.jenkins_agent_token,
+    kubernetes_secret.bitbucket_credentials,
+    kubernetes_secret.aws_credentials
+  ]
 }
 
 # Create jenkins-agents namespace for build agents
@@ -67,4 +89,66 @@ resource "kubernetes_cluster_role_binding" "jenkins_agents" {
     name      = kubernetes_service_account.jenkins_agents.metadata[0].name
     namespace = kubernetes_namespace.jenkins_agents.metadata[0].name
   }
+}
+
+# Jenkins Vault Credentials Secret (must be created BEFORE helm release)
+resource "kubernetes_secret" "jenkins_vault_credentials" {
+  metadata {
+    name      = "jenkins-vault-credentials"
+    namespace = var.namespace
+  }
+
+  data = {
+    "jenkins-admin-user"      = var.jenkins_admin_username
+    "jenkins-admin-password"  = var.jenkins_admin_password
+    "jenkins-viewer-password" = var.jenkins_viewer_password
+    "jira-webhook-secret"     = var.jira_webhook_secret
+    "datadog-api-key"         = var.datadog_api_key
+  }
+
+  type = "Opaque"
+}
+
+# Jenkins Agent Token Secret
+resource "kubernetes_secret" "jenkins_agent_token" {
+  metadata {
+    name      = "jenkins-agent-token"
+    namespace = var.namespace
+  }
+
+  data = {
+    "token" = var.jenkins_agent_token
+  }
+
+  type = "Opaque"
+}
+
+# Bitbucket Credentials Secret
+resource "kubernetes_secret" "bitbucket_credentials" {
+  metadata {
+    name      = "bitbucket-credentials"
+    namespace = var.namespace
+  }
+
+  data = {
+    "username" = var.bitbucket_username
+    "password" = var.bitbucket_password
+  }
+
+  type = "Opaque"
+}
+
+# AWS Credentials Secret
+resource "kubernetes_secret" "aws_credentials" {
+  metadata {
+    name      = "aws-credentials"
+    namespace = var.namespace
+  }
+
+  data = {
+    "access-key-id"     = var.aws_access_key_id
+    "secret-access-key" = var.aws_secret_access_key
+  }
+
+  type = "Opaque"
 }
