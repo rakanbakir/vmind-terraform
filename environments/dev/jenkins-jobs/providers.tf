@@ -1,0 +1,29 @@
+terraform {
+  required_providers {
+    kubernetes = {
+      source  = "hashicorp/kubernetes"
+      version = "= 2.33.0" # Exact version
+    }
+    helm = {
+      source  = "hashicorp/helm"
+      version = "= 2.16.1" # Exact version
+    }
+    template = {
+      source  = "hashicorp/template"
+      version = "~> 2.2"
+    }
+  }
+  required_version = ">= 1.13.0"
+}
+
+# Kubernetes provider using kubeconfig
+provider "kubernetes" {
+  config_path = "../../../vke-dev-cluster.yaml"
+}
+
+# Helm provider using kubeconfig
+provider "helm" {
+  kubernetes {
+    config_path = "../../../vke-dev-cluster.yaml"
+  }
+}

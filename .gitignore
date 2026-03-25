@@ -1,0 +1,12 @@
+# Terraform
+.terraform/
+# *.tfstate
+# *.tfstate.backup
+.terraform.lock.hcl
+
+# Git LFS (if needed for other large files)
+# *.largefile
+
+# Other common ignores
+*.log
+.DS_Store

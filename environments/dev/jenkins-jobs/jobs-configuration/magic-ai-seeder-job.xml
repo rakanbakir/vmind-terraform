@@ -1,0 +1,90 @@
+<?xml version='1.1' encoding='UTF-8'?>
+<flow-definition plugin="workflow-job@2.40">
+  <description>Magic AI Laravel Seeder - Run database seeders on magic-ai-dev pod</description>
+  <keepDependencies>false</keepDependencies>
+  <properties>
+    <org.jenkinsci.plugins.workflow.job.properties.DisableConcurrentBuildsJobProperty/>
+    <com.sonyericsson.rebuild.RebuildSettings plugin="rebuild@1.32">
+      <autoRebuild>false</autoRebuild>
+      <rebuildDisabled>false</rebuildDisabled>
+    </com.sonyericsson.rebuild.RebuildSettings>
+    <org.jenkinsci.plugins.workflow.job.properties.DiscardOldBuildsJobProperty>
+      <strategy class="hudson.tasks.LogRotator">
+        <daysToKeep>7</daysToKeep>
+        <numToKeep>20</numToKeep>
+        <artifactDaysToKeep>-1</artifactDaysToKeep>
+        <artifactNumToKeep>-1</artifactNumToKeep>
+      </strategy>
+    </org.jenkinsci.plugins.workflow.job.properties.DiscardOldBuildsJobProperty>
+    <hudson.model.ParametersDefinitionProperty>
+      <parameterDefinitions>
+        <hudson.model.StringParameterDefinition>
+          <name>SEED_CLASS</name>
+          <description>Enter the Laravel seeder class name to run (e.g., UserSeeder, RoleSeeder)</description>
+          <defaultValue>DashboardWidgetSeeder</defaultValue>
+          <trim>true</trim>
+        </hudson.model.StringParameterDefinition>
+      </parameterDefinitions>
+    </hudson.model.ParametersDefinitionProperty>
+  </properties>
+  <definition class="org.jenkinsci.plugins.workflow.cps.CpsFlowDefinition" plugin="workflow-cps@2.92">
+    <script><![CDATA[
+pipeline {
+    agent {
+        kubernetes {
+            namespace 'jenkins-agents'
+            yaml """
+apiVersion: v1
+kind: Pod
+spec:
+  serviceAccountName: jenkins-agent
+  containers:
+  - name: kubectl
+    image: alpine/kubectl:1.34.1
+    command:
+    - cat
+    tty: true
+"""
+        }
+    }
+
+    parameters {
+        string(
+            name: 'SEED_CLASS',
+            defaultValue: 'DashboardWidgetSeeder',
+            description: 'Enter the Laravel seeder class name to run (e.g., UserSeeder, RoleSeeder)'
+        )
+    }
+
+    stages {
+        stage('Run Laravel Seeder') {
+            steps {
+                container('kubectl') {
+                    sh '''
+                    echo "🌱 Finding ${pod_name_pattern} pod in ${target_namespace} namespace..."
+                    # Filter for Running pods only and exclude cronjob-owned pods
+                    POD=\$(kubectl get pods -n ${target_namespace} --field-selector=status.phase=Running --no-headers | grep ${pod_name_pattern} | grep -v cronjob | awk '{print \$1}' | head -n 1)
+                    if [ -z "\$POD" ]; then
+                      echo "❌ No running application pod found for ${pod_name_pattern} in namespace ${target_namespace}"
+                      echo "   (CronJob pods are excluded from selection)"
+                      exit 1
+                    fi
+                    echo "✅ Found running application pod: \$POD"
+                    echo "---------------------------"
+                    echo "🌾 Running Laravel seeder: \$${SEED_CLASS}"
+                    # Add --force so seeders run in production/non-interactive contexts
+                    kubectl exec -n ${target_namespace} \$POD -- php artisan db:seed --class=\$${SEED_CLASS} --force
+                    echo "✅ Seeder \$${SEED_CLASS} executed successfully!"
+                    echo "---------------------------"
+                    '''
+                }
+            }
+        }
+    }
+}
+]]></script>
+    <sandbox>true</sandbox>
+  </definition>
+  <triggers/>
+  <disabled>false</disabled>
+</flow-definition>

@@ -6,11 +6,11 @@ provider "openstack" {
 }
 
 provider "kubernetes" {
-  config_path = "../../vke-dev-cluster.yaml"
+  config_path = "../../../vke-dev-cluster.yaml"
 }
 
 provider "helm" {
   kubernetes {
-    config_path = "../../vke-dev-cluster.yaml"
+    config_path = "../../../vke-dev-cluster.yaml"
   }
 }
