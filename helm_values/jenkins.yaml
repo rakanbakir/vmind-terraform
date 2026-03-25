@@ -132,7 +132,7 @@ controller:
                 name: kubernetes
                 serverUrl: https://kubernetes.default
                 skipTlsVerify: true
-                namespace: jenkins-agents
+                namespace: jenkins
                 jenkinsUrl: http://jenkins.${var_jenkins_namespace}.svc.cluster.local:8080
                 jenkinsTunnel: jenkins-agent.${var_jenkins_namespace}.svc.cluster.local:50000
                 credentialsId: jenkins-agent-token
@@ -145,6 +145,7 @@ controller:
                   - name: magic-ai-build
                     namespace: jenkins-agents
                     label: magic-ai-build
+                    serviceAccount: jenkins-agents
                     containers:
                       - name: docker
                         image: docker:24.0.6-dind

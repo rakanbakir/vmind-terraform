@@ -54,7 +54,7 @@ resource "kubernetes_namespace" "jenkins_agents" {
 # Create Jenkins service account for agents
 resource "kubernetes_service_account" "jenkins_agents" {
   metadata {
-    name      = "jenkins-agents"
+    name      = "jenkins-agent"
     namespace = kubernetes_namespace.jenkins_agents.metadata[0].name
   }
 }
@@ -88,6 +88,40 @@ resource "kubernetes_cluster_role_binding" "jenkins_agents" {
     kind      = "ServiceAccount"
     name      = kubernetes_service_account.jenkins_agents.metadata[0].name
     namespace = kubernetes_namespace.jenkins_agents.metadata[0].name
+  }
+}
+
+# Create Role for Jenkins master to access jenkins-agents namespace
+resource "kubernetes_role" "jenkins_master_agents" {
+  metadata {
+    name      = "jenkins-master-agents"
+    namespace = kubernetes_namespace.jenkins_agents.metadata[0].name
+  }
+
+  rule {
+    api_groups = [""]
+    resources  = ["pods", "pods/log", "pods/exec"]
+    verbs      = ["get", "list", "watch", "create", "delete", "patch", "update"]
+  }
+}
+
+# Bind Role to Jenkins master service account
+resource "kubernetes_role_binding" "jenkins_master_agents" {
+  metadata {
+    name      = "jenkins-master-agents"
+    namespace = kubernetes_namespace.jenkins_agents.metadata[0].name
+  }
+
+  role_ref {
+    api_group = "rbac.authorization.k8s.io"
+    kind      = "Role"
+    name      = kubernetes_role.jenkins_master_agents.metadata[0].name
+  }
+
+  subject {
+    kind      = "ServiceAccount"
+    name      = "jenkins"
+    namespace = var.namespace
   }
 }
 
