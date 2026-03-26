@@ -16,7 +16,7 @@ keycloak:
   hostnameStrict: false
   httpEnabled: true
   httpsEnabled: false
-  proxyHeaders: "xforwarded"
+  proxy: none
   production: ${production_mode}
   httpRelativePath: /
 
@@ -102,46 +102,27 @@ serviceAccount:
     eks.amazonaws.com/role-arn: "${irsa_role_arn}"
 
 # Extra Environment Variables for Keycloak configuration
-extraEnvVars:
-  - name: KC_HEALTH_ENABLED
-    value: "true"
-  - name: KC_METRICS_ENABLED
-    value: "${enable_metrics}"
-  - name: KC_HTTP_ENABLED
-    value: "true"
-  - name: KC_HOSTNAME_URL
-    value: "https://${hostname}"
-  - name: KC_HOSTNAME_ADMIN_URL
-    value: "https://${hostname}"
-  - name: KC_HOSTNAME_STRICT
-    value: "false"
-  - name: KC_HOSTNAME_STRICT_HTTPS
-    value: "false"
-  - name: KC_PROXY_ADDRESS_FORWARDING
-    value: "true"
-  - name: KC_HTTP_RELATIVE_PATH
-    value: "/"
-  - name: KC_SPI_LOGIN_PROTOCOL_OPENID_CONNECT_LEGACY_LOGOUT_REDIRECT_URI
-    value: "true"
-  - name: KC_SPI_BROWSER_HEADER_CONTENT_SECURITY_POLICY
-    value: "default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' https://${hostname} http://${hostname}; style-src 'self' 'unsafe-inline'; frame-src 'self' https://${hostname} http://${hostname} data:; frame-ancestors 'self' https://${hostname} http://${hostname}; object-src 'none'; font-src 'self' data:;"
-  - name: KC_SPI_BROWSER_HEADER_X_FRAME_OPTIONS
-    value: "SAMEORIGIN"
-  - name: KC_SPI_BROWSER_HEADER_X_CONTENT_TYPE_OPTIONS
-    value: "nosniff"
-  - name: KC_SPI_BROWSER_HEADER_X_XSS_PROTECTION
-    value: "1; mode=block"
-  - name: KC_SPI_BROWSER_HEADER_REFERRER_POLICY
-    value: "no-referrer"
-  - name: KC_SPI_COOKIES_SAME_SITE
-    value: "Lax"
-  - name: KC_SPI_COOKIES_SAME_SITE_LEGACY_MODE
-    value: "false"
-  # Additional settings for iframe checks
-  - name: KC_SPI_LOGIN_PROTOCOL_OPENID_CONNECT_MAX_TIME_REQUEST_LIFETIME
-    value: "600"
-  - name: KC_SPI_LOGIN_LOGIN_DELAY
-    value: "0"
+# NOTE: Chart uses 'extraEnv' (dict format), NOT 'extraEnvVars' (array format)
+extraEnv:
+  KC_HEALTH_ENABLED: "true"
+  KC_METRICS_ENABLED: "${enable_metrics}"
+  KC_HTTP_ENABLED: "true"
+  KC_HOSTNAME_URL: "https://${hostname}"
+  KC_HOSTNAME_ADMIN_URL: "https://${hostname}"
+  KC_HOSTNAME_STRICT: "false"
+  KC_HOSTNAME_STRICT_HTTPS: "false"
+  KC_PROXY_HEADERS: "xforwarded"
+  KC_HTTP_RELATIVE_PATH: "/"
+  KC_SPI_LOGIN_PROTOCOL_OPENID_CONNECT_LEGACY_LOGOUT_REDIRECT_URI: "true"
+  KC_SPI_BROWSER_HEADER_CONTENT_SECURITY_POLICY: "default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' https://${hostname} http://${hostname}; style-src 'self' 'unsafe-inline'; frame-src 'self' https://${hostname} http://${hostname} data:; frame-ancestors 'self' https://${hostname} http://${hostname}; object-src 'none'; font-src 'self' data:;"
+  KC_SPI_BROWSER_HEADER_X_FRAME_OPTIONS: "SAMEORIGIN"
+  KC_SPI_BROWSER_HEADER_X_CONTENT_TYPE_OPTIONS: "nosniff"
+  KC_SPI_BROWSER_HEADER_X_XSS_PROTECTION: "1; mode=block"
+  KC_SPI_BROWSER_HEADER_REFERRER_POLICY: "no-referrer"
+  KC_SPI_COOKIES_SAME_SITE: "Lax"
+  KC_SPI_COOKIES_SAME_SITE_LEGACY_MODE: "false"
+  KC_SPI_LOGIN_PROTOCOL_OPENID_CONNECT_MAX_TIME_REQUEST_LIFETIME: "600"
+  KC_SPI_LOGIN_LOGIN_DELAY: "0"
 
 # TLS Configuration (disabled - using ingress TLS instead)
 tls:

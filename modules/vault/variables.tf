@@ -13,7 +13,7 @@ variable "values_file" {
 variable "vault_chart_version" {
   type        = string
   description = "Version of Vault Helm chart"
-  default     = "0.27.0"
+  default     = "0.31.0"
 }
 
 variable "environment" {
@@ -31,7 +31,7 @@ variable "cluster_name" {
 variable "vault_image_tag" {
   type        = string
   description = "Vault image tag"
-  default     = "1.15.0"
+  default     = "1.20.4"
 }
 
 variable "vault_auto_unseal_enabled" {

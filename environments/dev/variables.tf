@@ -300,7 +300,7 @@ variable "vault_namespace" {
 variable "vault_chart_version" {
   type        = string
   description = "Vault Helm chart version"
-  default     = "0.27.0"
+  default     = "0.31.0"
 }
 
 variable "vault_enable_ui" {

@@ -118,7 +118,7 @@ module "vault" {
   vault_chart_version   = var.vault_chart_version
   environment           = var.environment
   cluster_name          = local.cluster_name
-  vault_image_tag       = "1.15.0"
+  vault_image_tag       = "1.20.4"
   enable_ui             = var.vault_enable_ui
   storage_size          = var.vault_storage_size
   storage_class         = var.storage_class
