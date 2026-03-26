@@ -50,6 +50,21 @@ output "Monitoring_Status" {
   description = "Status of kube-prometheus-stack Helm release"
 }
 
+output "ESO_Namespace" {
+  value       = module.external_secrets_operator.namespace
+  description = "Namespace where external-secrets-operator is deployed"
+}
+
+output "ESO_Status" {
+  value       = module.external_secrets_operator.status
+  description = "Status of external-secrets-operator Helm release"
+}
+
+output "ESO_Version" {
+  value       = module.external_secrets_operator.version
+  description = "Version of external-secrets-operator deployed"
+}
+
 output "Monitoring_Chart_Version" {
   value       = module.monitoring.kube_prometheus_stack_version
   description = "Version of kube-prometheus-stack Helm chart deployed"

@@ -151,6 +151,27 @@ variable "acme_email" {
 }
 
 # ============================================================================
+# External Secrets Operator Variables
+# ============================================================================
+variable "deploy_external_secrets_operator" {
+  type        = bool
+  description = "Enable external-secrets-operator deployment"
+  default     = true
+}
+
+variable "external_secrets_operator_namespace" {
+  type        = string
+  description = "Namespace for external-secrets-operator"
+  default     = "external-secrets-system"
+}
+
+variable "external_secrets_operator_chart_version" {
+  type        = string
+  description = "Helm chart version for external-secrets-operator"
+  default     = "0.20.3"
+}
+
+# ============================================================================
 # Keycloak-Opt Variables
 # ============================================================================
 variable "keycloak_opt_namespace" {

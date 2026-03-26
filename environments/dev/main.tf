@@ -10,6 +10,11 @@ module "infra" {
 # Local values
 locals {
   cluster_name = "vmind-${var.environment}"
+  common_tags = {
+    Environment = var.environment
+    Project     = "vmind"
+    ManagedBy   = "terraform"
+  }
 }
 
 # Nginx LoadBalancer for ingress
@@ -62,6 +67,19 @@ module "cert_manager" {
   cert_manager_version = var.cert_manager_version
   acme_email           = var.acme_email
   environment          = var.environment
+}
+
+# External Secrets Operator module for secrets management
+module "external_secrets_operator" {
+  source = "../../modules/eso"
+
+  cluster_name      = local.cluster_name
+  namespace         = var.external_secrets_operator_namespace
+  chart_version     = var.external_secrets_operator_chart_version
+  deploy_monitoring = true
+  environment       = var.environment
+  common_tags       = local.common_tags
+  helm_values_path  = "${path.module}/../../helm_values/external-secrets-operator.yaml"
 }
 
 # Keycloak-Opt module for identity management
