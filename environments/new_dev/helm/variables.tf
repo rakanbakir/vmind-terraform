@@ -88,3 +88,48 @@ variable "argocd_chart_version" {
   description = "ArgoCD Helm chart version"
   default     = "7.3.4"
 }
+
+# ============================================================================
+# Harbor Variables
+# ============================================================================
+variable "harbor_namespace" {
+  type        = string
+  description = "Kubernetes namespace for Harbor"
+  default     = "harbor"
+}
+
+variable "harbor_enable_deployment" {
+  type        = bool
+  description = "Enable Harbor deployment"
+  default     = true
+}
+
+variable "harbor_chart_version" {
+  type        = string
+  description = "Harbor Helm chart version"
+  default     = "1.15.0"
+}
+
+variable "harbor_hostname" {
+  type        = string
+  description = "Harbor registry hostname"
+  default     = "registry-dev.workspace.icsdev.net"
+}
+
+variable "harbor_admin_password" {
+  type        = string
+  description = "Harbor admin password"
+  sensitive   = true
+}
+
+variable "harbor_storage_size" {
+  type        = string
+  description = "Storage size for Harbor registry images"
+  default     = "10Gi"
+}
+
+variable "harbor_enable_ingress" {
+  type        = bool
+  description = "Enable ingress for Harbor"
+  default     = true
+}
