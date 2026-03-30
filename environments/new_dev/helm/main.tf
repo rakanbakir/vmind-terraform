@@ -101,3 +101,66 @@ module "jenkins" {
   jenkins_webhook_url    = var.jenkins_webhook_url
   redis_password         = var.jenkins_redis_password
 }
+
+# External Secrets Operator module for secrets management
+module "external_secrets_operator" {
+  source = "../../../modules/eso"
+
+  cluster_name      = local.cluster_name
+  namespace         = var.external_secrets_operator_namespace
+  chart_version     = var.external_secrets_operator_chart_version
+  deploy_monitoring = true
+  environment       = var.environment
+  common_tags       = local.common_tags
+  helm_values_path  = "${path.module}/../../../helm_values/external-secrets-operator.yaml"
+}
+# Keycloak-Opt module for identity management
+module "keycloak_opt" {
+  source = "../../../modules/keycloak-opt"
+
+  namespace                  = var.keycloak_opt_namespace
+  values_file                = "../../../helm_values/keycloak-opt.yaml"
+  keycloak_opt_chart_version = var.keycloak_opt_chart_version
+  admin_username             = var.keycloak_opt_admin_username
+  admin_password             = var.keycloak_opt_admin_password
+  production_mode            = var.keycloak_opt_production_mode
+  service_type               = var.keycloak_opt_service_type
+  enable_ingress             = var.keycloak_opt_enable_ingress
+  hostname                   = var.keycloak_opt_hostname
+  cpu_limit                  = var.keycloak_opt_cpu_limit
+  cpu_request                = var.keycloak_opt_cpu_request
+  memory_limit               = var.keycloak_opt_memory_limit
+  memory_request             = var.keycloak_opt_memory_request
+  replicas                   = var.keycloak_opt_replicas
+  storage_class              = var.storage_class
+  postgres_enabled           = var.keycloak_opt_postgres_enabled
+  postgres_password          = var.keycloak_opt_postgres_password
+  postgres_storage_size      = var.keycloak_opt_postgres_storage_size
+  persistence_size           = var.keycloak_opt_persistence_size
+  enable_metrics             = var.keycloak_opt_enable_metrics
+  enable_servicemonitor      = var.keycloak_opt_enable_servicemonitor
+}
+
+# Vault module for secrets management
+module "vault" {
+  source = "../../../modules/vault"
+
+  namespace             = var.vault_namespace
+  values_file           = "../../../helm_values/vault.yaml"
+  vault_chart_version   = var.vault_chart_version
+  environment           = var.environment
+  cluster_name          = local.cluster_name
+  vault_image_tag       = "1.20.4"
+  enable_ui             = var.vault_enable_ui
+  storage_size          = var.vault_storage_size
+  storage_class         = var.storage_class
+  cpu_limit             = var.vault_cpu_limit
+  cpu_request           = var.vault_cpu_request
+  memory_limit          = var.vault_memory_limit
+  memory_request        = var.vault_memory_request
+  ha_replicas           = var.vault_ha_replicas
+  service_type          = var.vault_service_type
+  enable_servicemonitor = var.vault_enable_servicemonitor
+  vault_enable_ingress  = var.vault_enable_ingress
+  vault_hostname        = var.vault_hostname
+}
