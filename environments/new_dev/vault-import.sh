@@ -7,7 +7,7 @@ set -euo pipefail
 # ============================================================================
 
 DEST_VAULT="https://vault-dev.workspace.icsdev.net"
-DEST_TOKEN="hvs.P1epzpMwlNEVMvgeFcBcwjas"
+DEST_TOKEN="xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx" # Replace with actual token
 EXPORT_DIR="./vault-export"
 
 export VAULT_ADDR="$DEST_VAULT"
