@@ -155,14 +155,14 @@ controller:
                         resourceRequestMemory: 512Mi
                         resourceLimitCpu: 1000m
                         resourceLimitMemory: 1Gi
-                      - name: aws-cli
-                        image: amazon/aws-cli:2.13.25
-                        command: sleep
-                        args: 99d
-                        resourceRequestCpu: 100m
-                        resourceRequestMemory: 128Mi
-                        resourceLimitCpu: 200m
-                        resourceLimitMemory: 256Mi
+                      # - name: aws-cli
+                      #   image: amazon/aws-cli:2.13.25
+                      #   command: sleep
+                      #   args: 99d
+                      #   resourceRequestCpu: 100m
+                      #   resourceRequestMemory: 128Mi
+                      #   resourceLimitCpu: 200m
+                      #   resourceLimitMemory: 256Mi
                       - name: git
                         image: alpine/git:5.8.1
                         command: sleep
@@ -185,12 +185,12 @@ controller:
                       username: $${BITBUCKET_USERNAME}
                       password: $${BITBUCKET_PASSWORD}
                       description: Bitbucket credentials for repository access
-                  - aws:
-                      id: AWS_Jenkins_Credentials
-                      scope: GLOBAL
-                      description: AWS IAM credentials for ECR and other AWS services
-                      accessKey: $${AWS_ACCESS_KEY_ID}
-                      secretKey: $${AWS_SECRET_ACCESS_KEY}
+                  # - aws:
+                  #     id: AWS_Jenkins_Credentials
+                  #     scope: GLOBAL
+                  #     description: AWS IAM credentials for ECR and other AWS services
+                  #     accessKey: $${AWS_ACCESS_KEY_ID}
+                  #     secretKey: $${AWS_SECRET_ACCESS_KEY}
                   - string:
                       id: jira-with-jenkins
                       scope: GLOBAL
@@ -273,16 +273,16 @@ controller:
         secretKeyRef:
           name: jenkins-vault-credentials
           key: jenkins-viewer-password
-    - name: AWS_ACCESS_KEY_ID
-      valueFrom:
-        secretKeyRef:
-          name: aws-credentials
-          key: access-key-id
-    - name: AWS_SECRET_ACCESS_KEY
-      valueFrom:
-        secretKeyRef:
-          name: aws-credentials
-          key: secret-access-key
+    # - name: AWS_ACCESS_KEY_ID
+    #   valueFrom:
+    #     secretKeyRef:
+    #       name: aws-credentials
+    #       key: access-key-id
+    # - name: AWS_SECRET_ACCESS_KEY
+    #   valueFrom:
+    #     secretKeyRef:
+    #       name: aws-credentials
+    #       key: secret-access-key
     - name: JIRA_WEBHOOK_SECRET
       valueFrom:
         secretKeyRef:
@@ -312,7 +312,7 @@ controller:
     - email-ext:2.104
     - timestamper:1.26
     - ws-cleanup:0.45
-    - configuration-as-code:2006.v001a_2ca_6b_574
+    - configuration-as-code:2036.v0b_c2de701dcb_
     - bitbucket:1.1.27
     - atlassian-jira-software-cloud:2.0.15
     - role-strategy:840.v206ff7f7312e

@@ -22,6 +22,10 @@ resource "kubernetes_persistent_volume_claim" "jenkins" {
   lifecycle {
     prevent_destroy = true
   }
+
+  depends_on = [
+    kubernetes_namespace.jenkins
+  ]
 }
 
 # Jenkins Helm Release
@@ -252,4 +256,14 @@ resource "kubernetes_secret" "aws_credentials" {
   }
 
   type = "Opaque"
+}
+
+# Create jenkins namespace for Jenkins resources
+resource "kubernetes_namespace" "jenkins" {
+  metadata {
+    name = "jenkins"
+    labels = {
+      "name" = "jenkins"
+    }
+  }
 }

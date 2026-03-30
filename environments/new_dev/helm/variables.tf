@@ -133,3 +133,110 @@ variable "harbor_enable_ingress" {
   description = "Enable ingress for Harbor"
   default     = true
 }
+
+# ============================================================================
+# Jenkins Variables
+# ============================================================================
+variable "jenkins_namespace" {
+  type        = string
+  description = "Kubernetes namespace for Jenkins"
+  default     = "jenkins"
+}
+
+variable "jenkins_chart_version" {
+  type        = string
+  description = "Jenkins Helm chart version"
+  default     = "4.3.29"
+}
+
+variable "jenkins_enable_deployment" {
+  type        = bool
+  description = "Enable Jenkins deployment"
+  default     = true
+}
+
+variable "jenkins_service_type" {
+  type        = string
+  description = "Jenkins service type (ClusterIP, NodePort, LoadBalancer)"
+  default     = "ClusterIP"
+}
+
+variable "jenkins_enable_ingress" {
+  type        = bool
+  description = "Enable ingress for Jenkins"
+  default     = true
+}
+
+variable "jenkins_hostname" {
+  type        = string
+  description = "Jenkins hostname for ingress"
+  default     = "jenkins-dev.workspace.icsdev.net"
+}
+
+variable "jenkins_admin_username" {
+  type        = string
+  description = "Jenkins admin username"
+  default     = "admin"
+  sensitive   = true
+}
+
+variable "jenkins_admin_password" {
+  type        = string
+  description = "Jenkins admin password"
+  sensitive   = true
+}
+
+variable "jenkins_cpu_limit" {
+  type        = string
+  description = "Jenkins CPU limit"
+  default     = "2000m"
+}
+
+variable "jenkins_cpu_request" {
+  type        = string
+  description = "Jenkins CPU request"
+  default     = "1000m"
+}
+
+variable "jenkins_memory_limit" {
+  type        = string
+  description = "Jenkins memory limit"
+  default     = "2Gi"
+}
+
+variable "jenkins_memory_request" {
+  type        = string
+  description = "Jenkins memory request"
+  default     = "1Gi"
+}
+
+variable "jenkins_storage_size" {
+  type        = string
+  description = "Storage size for Jenkins data"
+  default     = "20Gi"
+}
+
+variable "jenkins_enable_viewer" {
+  type        = bool
+  description = "Enable Jenkins viewer user with read-only permissions"
+  default     = false
+}
+
+variable "jenkins_site_name" {
+  type        = string
+  description = "Jira site name for Jenkins integration"
+  default     = ""
+}
+
+variable "jenkins_webhook_url" {
+  type        = string
+  description = "Jira webhook URL for Jenkins integration"
+  default     = ""
+}
+
+variable "jenkins_redis_password" {
+  type        = string
+  description = "Redis password for Jenkins jobs"
+  default     = ""
+  sensitive   = true
+}
