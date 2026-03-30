@@ -465,3 +465,10 @@ variable "vault_hostname" {
   description = "Hostname for Vault ingress"
   default     = ""
 }
+
+variable "vault_root_token" {
+  type        = string
+  description = "Vault root token for Terraform authentication. Leave empty to use VAULT_TOKEN env variable."
+  default     = ""
+  sensitive   = true
+}

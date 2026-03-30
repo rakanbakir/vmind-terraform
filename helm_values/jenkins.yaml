@@ -15,10 +15,10 @@ controller:
   serviceType: "${var_jenkins_service_type}"
 
   # Admin credentials — read from Vault-backed K8s secret (jenkins-vault-credentials)
-  # admin:
-  #   existingSecret: "jenkins-vault-credentials"
-  #   userKey: "jenkins-admin-user"
-  #   passwordKey: "jenkins-admin-password"
+  admin:
+    existingSecret: "jenkins-vault-credentials"
+    userKey: "jenkins-admin-user"
+    passwordKey: "jenkins-admin-password"
 
   # Service account
   serviceAccount:

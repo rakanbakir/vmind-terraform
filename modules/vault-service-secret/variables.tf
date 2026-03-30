@@ -1,0 +1,63 @@
+variable "enabled" {
+  description = "Set to false to skip all resources in this module."
+  type        = bool
+  default     = true
+}
+
+variable "service_name" {
+  description = "Short name used to name Vault policy, role, and K8s resources (e.g. 'grafana-dev')."
+  type        = string
+}
+
+variable "vault_path" {
+  description = "KV v2 path (without 'secret/data/' prefix) where secrets are stored (e.g. 'grafana/dev')."
+  type        = string
+}
+
+variable "target_namespace" {
+  description = "Kubernetes namespace where the SecretStore and ExternalSecret are created."
+  type        = string
+}
+
+variable "target_secret_name" {
+  description = "Name of the K8s Secret that ESO will create in target_namespace."
+  type        = string
+}
+
+variable "eso_service_account" {
+  description = "Name of the ESO service account that authenticates to Vault."
+  type        = string
+  default     = "external-secrets-sa"
+}
+
+variable "eso_namespace" {
+  description = "Namespace where ESO is deployed."
+  type        = string
+  default     = "external-secrets-system"
+}
+
+variable "vault_address" {
+  description = "In-cluster Vault address."
+  type        = string
+  default     = "http://vault.vault.svc.cluster.local:8200"
+}
+
+variable "refresh_interval" {
+  description = "How often ESO re-syncs the secret from Vault."
+  type        = string
+  default     = "1h0m0s"
+}
+
+variable "secret_keys" {
+  description = "List of secret key mappings: secret_key = K8s key name, property = Vault field name."
+  type = list(object({
+    secret_key = string
+    property   = string
+  }))
+}
+
+variable "depends_on_resources" {
+  description = "Pass-through list to order module creation after Vault/ESO helm releases."
+  type        = list(any)
+  default     = []
+}
