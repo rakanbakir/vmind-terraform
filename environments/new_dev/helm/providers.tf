@@ -29,11 +29,11 @@ provider "openstack" {
 }
 
 provider "kubernetes" {
-  config_path = "~/.kube/new-kubeconfig.yaml"
+  config_path = "~/.kube/vke-cluster-dev-kubeconfig.yaml"
 }
 
 provider "helm" {
   kubernetes {
-    config_path = "~/.kube/new-kubeconfig.yaml"
+    config_path = "~/.kube/vke-cluster-dev-kubeconfig.yaml"
   }
 }

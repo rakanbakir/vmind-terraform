@@ -12,6 +12,6 @@ output "kubeconfig" {
 }
 
 output "cluster_name" {
-  value = portvmind_vke_cluster.main.name
+  value       = portvmind_vke_cluster.main.name
   description = "The name of the VKE cluster."
 }

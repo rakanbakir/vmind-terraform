@@ -1,0 +1,119 @@
+# OpenStack Authentication
+# Set these via environment variables when running terraform:
+#   export TF_VAR_user_name=$OS_USERNAME
+#   export TF_VAR_password=$OS_PASSWORD
+#   export TF_VAR_auth_url=$OS_AUTH_URL
+#   export TF_VAR_user_domain_name=$OS_USER_DOMAIN_NAME
+# Or uncomment and populate below (not recommended for production):
+# user_name           = ""
+# password            = ""
+# auth_url            = ""
+# user_domain_name    = "Default"
+
+# user_name          = ""
+# password           = ""
+auth_url           = "https://tr-ist-01-apigw.portvmind.com/v3"
+portvmind_auth_url = "https://tr-ist-01-apigw.portvmind.com"
+endpoint           = "https://tr-ist-01-apigw.portvmind.com/vke/api/v1"
+user_domain_name   = "Default"
+
+# Network Configuration
+environment         = "dev"
+public_subnet_cidr  = "10.0.1.0/24"
+private_subnet_cidr = "10.0.10.0/24"
+external_network    = "a35a0723-9600-4473-b29b-222b50e0fe10"
+dns_nameservers     = ["1.1.1.1"]
+master_flavor       = "fd9ee6ed-a56d-483e-98c9-1a05d634ffcb" # g1.medium (2 vCPU, 4 GB)
+node_flavor         = "27214b9a-5f54-43e6-9d2c-aba341a7d41a" # g1.xlarge (4 vCPU, 16 GB)
+
+project_id                = "4cf69f440ea046e3a62fe41c6c0505a1"
+allowed_cidrs             = ["0.0.0.0/0"]
+public_subnet_gateway_ip  = "10.0.1.1"
+private_subnet_gateway_ip = "10.0.10.1"
+cluster_api_access        = "public"
+keypair_public_key_path   = "~/.ssh/id_ed25519.pub"
+kubernetes_version        = "v1.35.1+rke2r1"
+worker_node_min_size      = 3
+worker_node_max_size      = 4
+worker_node_disk_size     = 90
+
+
+# Certificate Manager Configuration
+acme_email = "rakan.bakir@ics.jo" # Email for ACME registration (Let's Encrypt)
+
+# Monitoring Stack Configuration
+grafana_hostname          = "grafana-dev.workspace.icsdev.net"
+prometheus_storage_size   = "50Gi"
+alertmanager_storage_size = "10Gi"
+grafana_storage_size      = "10Gi"
+cert_issuer               = "http-01-dev"
+default_timezone          = "UTC"
+storage_class             = "csi-cinder-sc-retain" # OpenStack Cinder storage class with Retain policy (safer)
+
+# ArgoCD Configuration
+argocd_namespace         = "argocd"
+argocd_enable_deployment = true
+argocd_hostname          = "argocd-dev.workspace.icsdev.net"
+argocd_admin_password    = "changeme-argocd" # Change this securely in production
+argocd_chart_version     = "7.3.4"
+
+# Harbor Container Registry Configuration
+harbor_namespace         = "harbor"
+harbor_enable_deployment = true
+harbor_chart_version     = "1.15.0"
+harbor_hostname          = "registry-dev.workspace.icsdev.net"
+harbor_admin_password    = "changeme-harbor" # Change this securely in production
+harbor_storage_size      = "10Gi"
+harbor_enable_ingress    = true
+
+# Jenkins Configuration
+jenkins_namespace         = "jenkins"
+jenkins_chart_version     = "5.8.101"
+jenkins_enable_deployment = true
+jenkins_service_type      = "ClusterIP"
+jenkins_enable_ingress    = true
+jenkins_hostname          = "jenkins-dev.workspace.icsdev.net"
+jenkins_admin_username    = "admin"
+jenkins_admin_password    = "changeme-jenkins" # Change this securely in production
+jenkins_cpu_limit         = "2000m"
+jenkins_cpu_request       = "1000m"
+jenkins_memory_limit      = "2Gi"
+jenkins_memory_request    = "1Gi"
+jenkins_storage_size      = "20Gi"
+
+# Keycloak-Opt Configuration
+keycloak_opt_namespace             = "keycloak-opt"
+keycloak_opt_chart_version         = "0.1.0"
+keycloak_opt_admin_username        = "admin"
+keycloak_opt_admin_password        = "changeme-keycloak" # Change this securely in production
+keycloak_opt_production_mode       = false
+keycloak_opt_service_type          = "ClusterIP"
+keycloak_opt_enable_ingress        = true
+keycloak_opt_hostname              = "keycloak-dev.workspace.icsdev.net"
+keycloak_opt_cpu_limit             = "1000m"
+keycloak_opt_cpu_request           = "500m"
+keycloak_opt_memory_limit          = "1Gi"
+keycloak_opt_memory_request        = "512Mi"
+keycloak_opt_replicas              = 1
+keycloak_opt_postgres_enabled      = true
+keycloak_opt_postgres_password     = "changeme-postgres" # Change this securely in production
+keycloak_opt_postgres_storage_size = "10Gi"
+keycloak_opt_persistence_size      = "10Gi"
+keycloak_opt_enable_metrics        = true
+keycloak_opt_enable_servicemonitor = false
+
+# Vault Configuration
+vault_namespace             = "vault"
+vault_chart_version         = "0.31.0"
+vault_enable_ui             = true
+vault_storage_size          = "10Gi"
+vault_cpu_limit             = "1000m"
+vault_cpu_request           = "500m"
+vault_memory_limit          = "1Gi"
+vault_memory_request        = "512Mi"
+vault_ha_replicas           = 1 # Set to 3 or more for HA in production
+vault_service_type          = "ClusterIP"
+vault_enable_servicemonitor = false
+vault_storage_class         = "csi-cinder-sc-retain" # OpenStack Cinder storage class with Retain policy (safer)
+vault_enable_ingress        = true
+vault_hostname              = "vault-dev.workspace.icsdev.net"
