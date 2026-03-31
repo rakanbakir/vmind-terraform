@@ -285,8 +285,9 @@ variable "keycloak_opt_admin_username" {
 
 variable "keycloak_opt_admin_password" {
   type        = string
-  description = "Keycloak admin password"
+  description = "Keycloak admin password — deprecated, now sourced from Vault (secret/keycloak/<env>)"
   sensitive   = true
+  default     = ""
 }
 
 variable "keycloak_opt_production_mode" {
@@ -350,7 +351,7 @@ variable "keycloak_opt_postgres_enabled" {
 
 variable "keycloak_opt_postgres_password" {
   type        = string
-  description = "PostgreSQL password for Keycloak"
+  description = "PostgreSQL password for Keycloak — deprecated, now sourced from Vault (secret/keycloak/<env>)"
   sensitive   = true
   default     = ""
 }

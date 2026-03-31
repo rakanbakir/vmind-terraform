@@ -83,9 +83,9 @@ jenkins_storage_size      = "20Gi"
 
 # Keycloak-Opt Configuration
 keycloak_opt_namespace             = "keycloak-opt"
-keycloak_opt_chart_version         = "0.1.0"
+keycloak_opt_chart_version         = "0.13.6"
 keycloak_opt_admin_username        = "admin"
-keycloak_opt_admin_password        = "changeme-keycloak" # Change this securely in production
+# keycloak_opt_admin_password      = ""  # managed by Vault at secret/keycloak/dev → admin_password
 keycloak_opt_production_mode       = false
 keycloak_opt_service_type          = "ClusterIP"
 keycloak_opt_enable_ingress        = true
@@ -96,7 +96,7 @@ keycloak_opt_memory_limit          = "1Gi"
 keycloak_opt_memory_request        = "512Mi"
 keycloak_opt_replicas              = 1
 keycloak_opt_postgres_enabled      = true
-keycloak_opt_postgres_password     = "changeme-postgres" # Change this securely in production
+# keycloak_opt_postgres_password   = ""  # managed by Vault at secret/keycloak/dev → postgres_password
 keycloak_opt_postgres_storage_size = "10Gi"
 keycloak_opt_persistence_size      = "10Gi"
 keycloak_opt_enable_metrics        = true

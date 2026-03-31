@@ -66,7 +66,7 @@ resource "helm_release" "jenkins" {
     kubernetes_namespace.jenkins_agents,
     kubernetes_secret.jenkins_vault_credentials,
     kubernetes_secret.jenkins_agent_token,
-    kubernetes_secret.bitbucket_credentials,
+    # kubernetes_secret.bitbucket_credentials,  # managed by ESO (bitbucket_jenkins_vault)
     kubernetes_secret.aws_credentials,
     kubernetes_persistent_volume_claim.jenkins
   ]
@@ -228,20 +228,20 @@ resource "kubernetes_secret" "jenkins_agent_token" {
   type = "Opaque"
 }
 
-# Bitbucket Credentials Secret
-resource "kubernetes_secret" "bitbucket_credentials" {
-  metadata {
-    name      = "bitbucket-credentials"
-    namespace = var.namespace
-  }
-
-  data = {
-    "username" = var.bitbucket_username
-    "password" = var.bitbucket_password
-  }
-
-  type = "Opaque"
-}
+# Bitbucket Credentials Secret — managed by ESO (bitbucket_jenkins_vault module)
+# resource "kubernetes_secret" "bitbucket_credentials" {
+#   metadata {
+#     name      = "bitbucket-credentials"
+#     namespace = var.namespace
+#   }
+#
+#   data = {
+#     "username" = var.bitbucket_username
+#     "password" = var.bitbucket_password
+#   }
+#
+#   type = "Opaque"
+# }
 
 # AWS Credentials Secret
 resource "kubernetes_secret" "aws_credentials" {

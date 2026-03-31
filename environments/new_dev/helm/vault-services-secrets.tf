@@ -40,6 +40,23 @@ module "jenkins_vault" {
   ]
 }
 
+module "keycloak_vault" {
+  source = "../../../modules/vault-service-secret"
+
+  enabled             = var.deploy_external_secrets_operator
+  service_name        = "keycloak-${var.environment}"
+  vault_path          = "keycloak/${var.environment}"
+  target_namespace    = var.keycloak_opt_namespace
+  target_secret_name  = "keycloak-vault-credentials"
+  eso_service_account = "external-secrets-sa"
+  eso_namespace       = var.external_secrets_operator_namespace
+
+  secret_keys = [
+    { secret_key = "admin_password",    property = "admin_password"    },
+    { secret_key = "postgres_password", property = "postgres_password" },
+  ]
+}
+
 module "grafana_vault" {
   source = "../../../modules/vault-service-secret"
 

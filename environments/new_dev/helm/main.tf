@@ -115,6 +115,12 @@ module "external_secrets_operator" {
   helm_values_path  = "${path.module}/../../../helm_values/external-secrets-operator.yaml"
 }
 # Keycloak-Opt module for identity management
+# Passwords are read directly from Vault at apply time
+data "vault_kv_secret_v2" "keycloak" {
+  mount = "secret"
+  name  = "keycloak/${var.environment}"
+}
+
 module "keycloak_opt" {
   source = "../../../modules/keycloak-opt"
 
@@ -122,7 +128,7 @@ module "keycloak_opt" {
   values_file                = "../../../helm_values/keycloak-opt.yaml"
   keycloak_opt_chart_version = var.keycloak_opt_chart_version
   admin_username             = var.keycloak_opt_admin_username
-  admin_password             = var.keycloak_opt_admin_password
+  admin_password             = data.vault_kv_secret_v2.keycloak.data["admin_password"]
   production_mode            = var.keycloak_opt_production_mode
   service_type               = var.keycloak_opt_service_type
   enable_ingress             = var.keycloak_opt_enable_ingress
@@ -134,7 +140,7 @@ module "keycloak_opt" {
   replicas                   = var.keycloak_opt_replicas
   storage_class              = var.storage_class
   postgres_enabled           = var.keycloak_opt_postgres_enabled
-  postgres_password          = var.keycloak_opt_postgres_password
+  postgres_password          = data.vault_kv_secret_v2.keycloak.data["postgres_password"]
   postgres_storage_size      = var.keycloak_opt_postgres_storage_size
   persistence_size           = var.keycloak_opt_persistence_size
   enable_metrics             = var.keycloak_opt_enable_metrics

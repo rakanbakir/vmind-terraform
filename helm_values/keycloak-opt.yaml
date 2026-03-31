@@ -16,7 +16,7 @@ keycloak:
   hostnameStrict: false
   httpEnabled: true
   httpsEnabled: false
-  proxy: none
+  proxyHeaders: "xforwarded"
   production: ${production_mode}
   httpRelativePath: /
 
@@ -102,27 +102,31 @@ serviceAccount:
     eks.amazonaws.com/role-arn: "${irsa_role_arn}"
 
 # Extra Environment Variables for Keycloak configuration
-# NOTE: Chart uses 'extraEnv' (dict format), NOT 'extraEnvVars' (array format)
-extraEnv:
-  KC_HEALTH_ENABLED: "true"
-  KC_METRICS_ENABLED: "${enable_metrics}"
-  KC_HTTP_ENABLED: "true"
-  KC_HOSTNAME_URL: "https://${hostname}"
-  KC_HOSTNAME_ADMIN_URL: "https://${hostname}"
-  KC_HOSTNAME_STRICT: "false"
-  KC_HOSTNAME_STRICT_HTTPS: "false"
-  KC_PROXY_HEADERS: "xforwarded"
-  KC_HTTP_RELATIVE_PATH: "/"
-  KC_SPI_LOGIN_PROTOCOL_OPENID_CONNECT_LEGACY_LOGOUT_REDIRECT_URI: "true"
-  KC_SPI_BROWSER_HEADER_CONTENT_SECURITY_POLICY: "default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' https://${hostname} http://${hostname}; style-src 'self' 'unsafe-inline'; frame-src 'self' https://${hostname} http://${hostname} data:; frame-ancestors 'self' https://${hostname} http://${hostname}; object-src 'none'; font-src 'self' data:;"
-  KC_SPI_BROWSER_HEADER_X_FRAME_OPTIONS: "SAMEORIGIN"
-  KC_SPI_BROWSER_HEADER_X_CONTENT_TYPE_OPTIONS: "nosniff"
-  KC_SPI_BROWSER_HEADER_X_XSS_PROTECTION: "1; mode=block"
-  KC_SPI_BROWSER_HEADER_REFERRER_POLICY: "no-referrer"
-  KC_SPI_COOKIES_SAME_SITE: "Lax"
-  KC_SPI_COOKIES_SAME_SITE_LEGACY_MODE: "false"
-  KC_SPI_LOGIN_PROTOCOL_OPENID_CONNECT_MAX_TIME_REQUEST_LIFETIME: "600"
-  KC_SPI_LOGIN_LOGIN_DELAY: "0"
+extraEnvVars:
+  - name: KC_HEALTH_ENABLED
+    value: "true"
+  - name: KC_METRICS_ENABLED
+    value: "${enable_metrics}"
+  - name: KC_HTTP_ENABLED
+    value: "true"
+  - name: KC_HOSTNAME_URL
+    value: "https://${hostname}"
+  - name: KC_HOSTNAME_ADMIN_URL
+    value: "https://${hostname}"
+  - name: KC_HOSTNAME_STRICT
+    value: "false"
+  - name: KC_HOSTNAME_STRICT_HTTPS
+    value: "false"
+  - name: KC_PROXY_ADDRESS_FORWARDING
+    value: "true"
+  - name: KC_HTTP_RELATIVE_PATH
+    value: "/"
+  - name: KC_SPI_LOGIN_PROTOCOL_OPENID_CONNECT_LEGACY_LOGOUT_REDIRECT_URI
+    value: "true"
+  - name: KC_SPI_BROWSER_HEADER_CONTENT_SECURITY_POLICY
+    value: "frame-src 'self' https://${hostname}; frame-ancestors 'self' https://${hostname}; object-src 'none';"
+  - name: KC_SPI_BROWSER_HEADER_X_FRAME_OPTIONS
+    value: "SAMEORIGIN"
 
 # TLS Configuration (disabled - using ingress TLS instead)
 tls:
@@ -134,18 +138,43 @@ tls:
 realm:
   import: false
 
-# Extra volumes for themes and realm config
-extraVolumes:
-  - name: keycloak-themes
-    emptyDir: {}
-  # - name: realm-config
-  #   configMap:
-  #     name: keycloak-realm-config
+# extraVolumes and extraVolumeMounts for keycloak-themes removed:
+# chart v0.13.6 already defines the keycloak-themes volume and /opt/keycloak/themes mount natively.
+# extraVolumes:
+#   - name: keycloak-themes
+#     emptyDir: {}
 
-# Extra volume mounts
-extraVolumeMounts:
-  - name: keycloak-themes
-    mountPath: /opt/keycloak/themes
+# extraVolumeMounts:
+#   - name: keycloak-themes
+#     mountPath: /opt/keycloak/themes
+
+# ============================================================================
+# Custom Themes — How to Add a New Theme
+# ============================================================================
+# Themes are automatically loaded from S3 at pod startup via the init container.
+#
+# To add a new theme:
+#   1. Package your theme as a .tar.gz archive:
+#        tar -czf my-theme.tar.gz my-theme/
+#      The archive must extract to a directory whose name matches the theme name
+#      (the directory that sits under /opt/keycloak/themes/).
+#
+#   2. Upload it to the environment-specific S3 bucket:
+#        aws s3 cp my-theme.tar.gz s3://icsjo-dev-keycloak-themes/   # dev
+#        aws s3 cp my-theme.tar.gz s3://icsjo-prod-keycloak-themes/  # prod
+#
+#   3. Restart the Keycloak pods to trigger the init container:
+#        kubectl rollout restart deployment/keycloak -n keycloak-opt
+#
+#   4. Set the theme in the Keycloak Admin Console:
+#        Realm Settings → Themes → Login / Account / Email / Admin
+#
+# Notes:
+#   - All .tar.gz files in the bucket are downloaded and extracted on every pod start.
+#   - The init container uses the keycloak-opt service account (IRSA) for S3 access.
+#   - Required IAM permissions on the role: s3:GetObject, s3:ListBucket.
+#   - To remove a theme, delete the archive from S3 and restart the pods.
+# ============================================================================
 
 extraInitContainers:
   - name: init-theme
@@ -156,13 +185,23 @@ extraInitContainers:
       - |
         echo "Installing tar..."
         yum install -y tar gzip
-        echo "Downloading theme from S3..."
-        aws s3 cp s3://icsjo-${environment}-keycloak-themes/academy_platform.tar.gz  /tmp/academy_platform.tar.gz 
-        echo "Extracting theme..."
-        tar -xzf /tmp/academy_platform.tar.gz  -C /opt/keycloak/themes
-        echo "Theme installation complete"
+        BUCKET="s3://icsjo-${environment}-keycloak-themes"
+        echo "Listing all themes in $BUCKET..."
+        THEMES=$(aws s3 ls "$BUCKET/" | awk '{print $4}' | grep '\.tar\.gz$')
+        if [ -z "$THEMES" ]; then
+          echo "No theme archives found in $BUCKET"
+          exit 0
+        fi
+        for THEME in $THEMES; do
+          echo "Downloading $THEME..."
+          aws s3 cp "$BUCKET/$THEME" "/tmp/$THEME"
+          echo "Extracting $THEME..."
+          tar -xzf "/tmp/$THEME" -C /opt/keycloak/themes
+          echo "Extracted $THEME successfully"
+          rm -f "/tmp/$THEME"
+        done
+        echo "All themes installed:"
         ls -la /opt/keycloak/themes/
-        rm -f /tmp/academy_platform.tar.gz 
     volumeMounts:
       - name: keycloak-themes
         mountPath: /opt/keycloak/themes
@@ -184,28 +223,25 @@ containerSecurityContext:
 # Liveness probe
 livenessProbe:
   enabled: true
-  initialDelaySeconds: 300
+  initialDelaySeconds: 120
   periodSeconds: 30
-  timeoutSeconds: 10
+  timeoutSeconds: 5
   failureThreshold: 5
   successThreshold: 1
 
 # Readiness probe
 readinessProbe:
   enabled: true
-  initialDelaySeconds: 60
+  initialDelaySeconds: 30
   periodSeconds: 10
-  timeoutSeconds: 10
-  failureThreshold: 5
+  timeoutSeconds: 5
+  failureThreshold: 3
   successThreshold: 1
 
 # Startup probe
 startupProbe:
   enabled: true
-  initialDelaySeconds: 60
-  periodSeconds: 30
-  timeoutSeconds: 10
-  failureThreshold: 30
+  initialDelaySeconds: 30
   periodSeconds: 30
   timeoutSeconds: 5
   failureThreshold: 10
