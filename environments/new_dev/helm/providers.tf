@@ -33,12 +33,12 @@ provider "openstack" {
 }
 
 provider "kubernetes" {
-  config_path = "~/.kube/vke-cluster-dev-kubeconfig-fedora-safeBackup-0001.yaml"
+  config_path = "~/.kube/vke-cluster-dev-kubeconfig.yaml"
 }
 
 provider "helm" {
   kubernetes {
-    config_path = "~/.kube/vke-cluster-dev-kubeconfig-fedora-safeBackup-0001.yaml"
+    config_path = "~/.kube/vke-cluster-dev-kubeconfig.yaml"
   }
 }
 
