@@ -63,8 +63,8 @@ harbor_enable_deployment = true
 harbor_chart_version     = "1.15.0"
 harbor_hostname          = "registry-dev.workspace.icsdev.net"
 # harbor_admin_password = ""  # managed by Vault at secret/harbor/dev → HARBOR_ADMIN_PASSWORD
-harbor_storage_size      = "10Gi"
-harbor_enable_ingress    = true
+harbor_storage_size   = "10Gi"
+harbor_enable_ingress = true
 
 # Jenkins Configuration
 jenkins_namespace         = "jenkins"
@@ -82,20 +82,20 @@ jenkins_memory_request    = "1Gi"
 jenkins_storage_size      = "20Gi"
 
 # Keycloak-Opt Configuration
-keycloak_opt_namespace             = "keycloak-opt"
-keycloak_opt_chart_version         = "0.13.6"
-keycloak_opt_admin_username        = "admin"
+keycloak_opt_namespace      = "keycloak-opt"
+keycloak_opt_chart_version  = "0.13.6"
+keycloak_opt_admin_username = "admin"
 # keycloak_opt_admin_password      = ""  # managed by Vault at secret/keycloak/dev → admin_password
-keycloak_opt_production_mode       = false
-keycloak_opt_service_type          = "ClusterIP"
-keycloak_opt_enable_ingress        = true
-keycloak_opt_hostname              = "keycloak-dev.workspace.icsdev.net"
-keycloak_opt_cpu_limit             = "1000m"
-keycloak_opt_cpu_request           = "500m"
-keycloak_opt_memory_limit          = "1Gi"
-keycloak_opt_memory_request        = "512Mi"
-keycloak_opt_replicas              = 1
-keycloak_opt_postgres_enabled      = true
+keycloak_opt_production_mode  = false
+keycloak_opt_service_type     = "ClusterIP"
+keycloak_opt_enable_ingress   = true
+keycloak_opt_hostname         = "keycloak-dev.workspace.icsdev.net"
+keycloak_opt_cpu_limit        = "1000m"
+keycloak_opt_cpu_request      = "500m"
+keycloak_opt_memory_limit     = "1Gi"
+keycloak_opt_memory_request   = "512Mi"
+keycloak_opt_replicas         = 1
+keycloak_opt_postgres_enabled = true
 # keycloak_opt_postgres_password   = ""  # managed by Vault at secret/keycloak/dev → postgres_password
 keycloak_opt_postgres_storage_size = "10Gi"
 keycloak_opt_persistence_size      = "10Gi"
@@ -117,3 +117,7 @@ vault_enable_servicemonitor = false
 vault_storage_class         = "csi-cinder-sc-retain" # OpenStack Cinder storage class with Retain policy (safer)
 vault_enable_ingress        = true
 vault_hostname              = "vault-dev.workspace.icsdev.net"
+
+# OpenCost
+opencost_enable_ingress = false
+opencost_hostname       = "opencost-dev.workspace.icsdev.net"

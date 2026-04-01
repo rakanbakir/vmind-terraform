@@ -11,9 +11,9 @@ module "harbor_vault" {
 
   secret_keys = [
     { secret_key = "HARBOR_ADMIN_PASSWORD", property = "HARBOR_ADMIN_PASSWORD" },
-    { secret_key = "secretKey",             property = "secretKey"             },
-    { secret_key = "POSTGRES_PASSWORD",     property = "POSTGRES_PASSWORD"     },
-    { secret_key = "REDIS_PASSWORD",        property = "REDIS_PASSWORD"        },
+    { secret_key = "secretKey", property = "secretKey" },
+    { secret_key = "POSTGRES_PASSWORD", property = "POSTGRES_PASSWORD" },
+    { secret_key = "REDIS_PASSWORD", property = "REDIS_PASSWORD" },
   ]
 }
 
@@ -51,12 +51,12 @@ module "jenkins_vault" {
   eso_namespace       = var.external_secrets_operator_namespace
 
   secret_keys = [
-    { secret_key = "jenkins-admin-user",     property = "admin_user"           },
-    { secret_key = "jenkins-admin-password", property = "admin_password"       },
-    { secret_key = "jenkins-viewer-password", property = "viewer_password"     },
-    { secret_key = "datadog-api-key",        property = "datadog_api_key"      },
-    { secret_key = "jira-webhook-secret",    property = "jira_webhook_secret"  },
-    { secret_key = "HARBOR_ADMIN_PASSWORD",  property = "harbor_admin_password" },
+    { secret_key = "jenkins-admin-user", property = "admin_user" },
+    { secret_key = "jenkins-admin-password", property = "admin_password" },
+    { secret_key = "jenkins-viewer-password", property = "viewer_password" },
+    { secret_key = "datadog-api-key", property = "datadog_api_key" },
+    { secret_key = "jira-webhook-secret", property = "jira_webhook_secret" },
+    { secret_key = "HARBOR_ADMIN_PASSWORD", property = "harbor_admin_password" },
   ]
 }
 
@@ -72,7 +72,7 @@ module "keycloak_vault" {
   eso_namespace       = var.external_secrets_operator_namespace
 
   secret_keys = [
-    { secret_key = "admin_password",    property = "admin_password"    },
+    { secret_key = "admin_password", property = "admin_password" },
     { secret_key = "postgres_password", property = "postgres_password" },
   ]
 }
@@ -127,8 +127,8 @@ module "bitbucket_argocd_vault" {
   secret_keys = [
     { secret_key = "username", property = "username" },
     { secret_key = "password", property = "password" },
-    { secret_key = "type",     property = "type" },
-    { secret_key = "url",      property = "url" },
+    { secret_key = "type", property = "type" },
+    { secret_key = "url", property = "url" },
   ]
 }
 
@@ -147,8 +147,8 @@ module "bitbucket_magic_ai_argocd_vault" {
   secret_keys = [
     { secret_key = "username", property = "username" },
     { secret_key = "password", property = "password" },
-    { secret_key = "type",     property = "type" },
-    { secret_key = "url",      property = "url" },
+    { secret_key = "type", property = "type" },
+    { secret_key = "url", property = "url" },
   ]
 }
 
@@ -167,8 +167,8 @@ module "bitbucket_be_academy_argocd_vault" {
   secret_keys = [
     { secret_key = "username", property = "username" },
     { secret_key = "password", property = "password" },
-    { secret_key = "type",     property = "type" },
-    { secret_key = "url",      property = "url" },
+    { secret_key = "type", property = "type" },
+    { secret_key = "url", property = "url" },
   ]
 }
 
@@ -187,8 +187,8 @@ module "bitbucket_fe_academy_argocd_vault" {
   secret_keys = [
     { secret_key = "username", property = "username" },
     { secret_key = "password", property = "password" },
-    { secret_key = "type",     property = "type" },
-    { secret_key = "url",      property = "url" },
+    { secret_key = "type", property = "type" },
+    { secret_key = "url", property = "url" },
   ]
 }
 
@@ -207,8 +207,8 @@ module "bitbucket_strapi_argocd_vault" {
   secret_keys = [
     { secret_key = "username", property = "username" },
     { secret_key = "password", property = "password" },
-    { secret_key = "type",     property = "type" },
-    { secret_key = "url",      property = "url" },
+    { secret_key = "type", property = "type" },
+    { secret_key = "url", property = "url" },
   ]
 }
 

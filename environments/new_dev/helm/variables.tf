@@ -474,3 +474,34 @@ variable "vault_root_token" {
   default     = ""
   sensitive   = true
 }
+
+# opencost variables
+variable "deploy_opencost" {
+  description = "Deploy OpenCost for Kubernetes cost monitoring"
+  type        = bool
+  default     = false
+}
+
+variable "opencost_chart_version" {
+  description = "OpenCost Helm chart version"
+  type        = string
+  default     = "2.5.7"
+}
+
+variable "opencost_namespace" {
+  description = "Namespace for OpenCost"
+  type        = string
+  default     = "opencost"
+}
+
+variable "opencost_enable_ingress" {
+  description = "Enable ingress for OpenCost"
+  type        = bool
+  default     = false
+}
+
+variable "opencost_hostname" {
+  description = "Hostname for OpenCost ingress"
+  type        = string
+  default     = ""
+}

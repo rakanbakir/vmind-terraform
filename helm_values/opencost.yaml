@@ -1,0 +1,55 @@
+serviceAccount:
+  create: false
+  name: opencost
+
+clusterName: "${cluster_name}"
+
+opencost:
+  cloudIntegrationSecret: ""
+
+  exporter:
+    defaultClusterId: "${cluster_name}"
+    cloudProviderApiKey: "AWS_ACCESS_KEY_ID,AWS_SECRET_ACCESS_KEY"
+    aws:
+      accessKeyId: ""
+      secretAccessKey: ""
+      region: "${region}"
+      usePricing: false
+      spotDataRegion: "${region}"
+      spotDataBucket: ""
+      spotDataPrefix: ""
+  cloudCost:
+    enabled: false
+    refreshRateHours: 6
+    runWindowDays: 3
+    monthToDateInterval: 6
+    queryWindowDays: 7
+
+  prometheus:
+    external:
+      enabled: true
+      url: "http://kube-prometheus-stack-prometheus.monitoring.svc.cluster.local:9090"
+    internal:
+      enabled: false
+
+  metrics:
+    serviceMonitor:
+      enabled: true
+      namespace: "${namespace}"
+      additionalLabels:
+        release: kube-prometheus-stack
+
+resources:
+  limits:
+    cpu: "100m"
+    memory: "256Mi"
+  requests:
+    cpu: "50m"
+    memory: "100Mi"
+
+nodeSelector:
+  kubernetes.io/os: linux
+
+tolerations:
+  - key: CriticalAddonsOnly
+    operator: Exists
