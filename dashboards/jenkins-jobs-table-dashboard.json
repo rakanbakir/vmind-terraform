@@ -1,0 +1,353 @@
+{
+  "id": null,
+  "uid": "jenkins-jobs-table",
+  "title": "Jenkins Jobs Table Dashboard",
+  "tags": ["jenkins", "jobs", "table", "builds"],
+  "timezone": "browser",
+  "schemaVersion": 38,
+  "version": 1,
+  "refresh": "30s",
+  "time": { "from": "now-7d", "to": "now" },
+  "templating": {
+    "list": [
+      {
+        "name": "interval",
+        "label": "Interval",
+        "type": "interval",
+        "query": "1m,5m,10m,30m,1h,6h,12h,1d,7d,14d,30d",
+        "current": { "text": "1h", "value": "1h" }
+      },
+      {
+        "name": "instance",
+        "label": "Instance",
+        "type": "query",
+        "datasource": "Prometheus",
+        "refresh": 2,
+        "query": "label_values(default_jenkins_up, instance)",
+        "multi": false,
+        "includeAll": false,
+        "current": { "text": "All", "value": "$__all" }
+      },
+      {
+        "name": "workers_label",
+        "label": "Workers Label",
+        "type": "query",
+        "datasource": "Prometheus",
+        "refresh": 2,
+        "query": "label_values(default_jenkins_executors_online, workers_label)",
+        "multi": false,
+        "includeAll": true,
+        "allValue": ".*",
+        "current": { "text": "All", "value": "$__all" }
+      },
+      {
+        "name": "jenkins_job",
+        "label": "Jenkins Job",
+        "type": "query",
+        "datasource": "Prometheus",
+        "refresh": 2,
+        "query": "label_values(default_jenkins_builds_build_result, jenkins_job)",
+        "multi": false,
+        "includeAll": true,
+        "allValue": ".*",
+        "current": { "text": "All", "value": "$__all" }
+      }
+    ]
+  },
+  "panels": [
+    {
+      "type": "row",
+      "title": "Main",
+      "collapsed": false,
+      "gridPos": { "h": 1, "w": 24, "x": 0, "y": 0 }
+    },
+    {
+      "type": "table",
+      "title": "Job Info",
+      "datasource": "Prometheus",
+      "targets": [
+        {
+          "expr": "max by (jenkins_job) (default_jenkins_builds_last_build_start_time_milliseconds{jenkins_job=~\"$jenkins_job\"})",
+          "legendFormat": "{{jenkins_job}}",
+          "refId": "A",
+          "format": "table",
+          "instant": true
+        },
+        {
+          "expr": "avg_over_time(default_jenkins_builds_last_build_duration_milliseconds{jenkins_job=~\"$jenkins_job\"}[7d]) / 1000",
+          "legendFormat": "{{jenkins_job}}",
+          "refId": "B",
+          "format": "table",
+          "instant": true
+        },
+        {
+          "expr": "max by (jenkins_job) (default_jenkins_builds_last_build_duration_milliseconds{jenkins_job=~\"$jenkins_job\"}) / 1000",
+          "legendFormat": "{{jenkins_job}}",
+          "refId": "C",
+          "format": "table",
+          "instant": true
+        },
+        {
+          "expr": "max by (jenkins_job) (default_jenkins_builds_build_result{jenkins_job=~\"$jenkins_job\"})",
+          "legendFormat": "{{jenkins_job}}",
+          "refId": "D",
+          "format": "table",
+          "instant": true
+        }
+      ],
+      "gridPos": { "h": 12, "w": 16, "x": 0, "y": 1 },
+      "description": "Jenkins jobs overview with build information and status",
+      "transformations": [
+        {
+          "id": "merge",
+          "options": {}
+        },
+        {
+          "id": "organize",
+          "options": {
+            "excludeByName": {
+              "Time": true,
+              "__name__": true,
+              "instance": true,
+              "job": true,
+              "workers_label": true
+            },
+            "indexByName": {
+              "jenkins_job": 0,
+              "Value #A": 1,
+              "Value #B": 2,
+              "Value #C": 3,
+              "Value #D": 4
+            },
+            "renameByName": {
+              "jenkins_job": "Jobs",
+              "Value #A": "Last build start",
+              "Value #B": "Avg build duration (weekly)",
+              "Value #C": "Last build duration",
+              "Value #D": "Last build result"
+            }
+          }
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "align": "left",
+            "displayMode": "auto",
+            "filterable": true,
+            "inspect": false
+          }
+        },
+        "overrides": [
+          {
+            "matcher": { "id": "byName", "options": "Last build start" },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "dateTimeFromNow"
+              },
+              {
+                "id": "custom.displayMode",
+                "value": "auto"
+              }
+            ]
+          },
+          {
+            "matcher": { "id": "byName", "options": "Avg build duration (weekly)" },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "s"
+              },
+              {
+                "id": "decimals",
+                "value": 1
+              }
+            ]
+          },
+          {
+            "matcher": { "id": "byName", "options": "Last build duration" },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "s"
+              },
+              {
+                "id": "decimals",
+                "value": 1
+              }
+            ]
+          },
+          {
+            "matcher": { "id": "byName", "options": "Last build result" },
+            "properties": [
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "options": {
+                      "1": {
+                        "text": "Success",
+                        "color": "green"
+                      },
+                      "0": {
+                        "text": "Failed",
+                        "color": "red"
+                      }
+                    },
+                    "type": "value"
+                  }
+                ]
+              },
+              {
+                "id": "custom.displayMode",
+                "value": "color-background"
+              }
+            ]
+          },
+          {
+            "matcher": { "id": "byName", "options": "Jobs" },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 200
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "showHeader": true,
+        "sortBy": [
+          {
+            "desc": true,
+            "displayName": "Last build start"
+          }
+        ]
+      }
+    },
+    {
+      "type": "status-history",
+      "title": "Last build result",
+      "datasource": "Prometheus",
+      "targets": [
+        {
+          "expr": "default_jenkins_builds_build_result{jenkins_job=~\"$jenkins_job\"}",
+          "legendFormat": "{{jenkins_job}}",
+          "refId": "A"
+        }
+      ],
+      "gridPos": { "h": 6, "w": 8, "x": 16, "y": 1 },
+      "description": "Visual representation of build results over time - green for success, red for failure",
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "lineWidth": 0,
+            "fillOpacity": 80,
+            "spanNulls": false
+          },
+          "mappings": [
+            {
+              "options": {
+                "1": {
+                  "text": "SUCCESS",
+                  "color": "green"
+                },
+                "0": {
+                  "text": "FAILURE",
+                  "color": "red"
+                }
+              },
+              "type": "value"
+            }
+          ],
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "steps": [
+              {
+                "color": "red",
+                "value": null
+              },
+              {
+                "color": "green",
+                "value": 1
+              }
+            ]
+          }
+        }
+      },
+      "options": {
+        "showValue": "never",
+        "rowHeight": 0.9,
+        "colWidth": 0.9
+      }
+    },
+    {
+      "type": "stat",
+      "title": "Builds health",
+      "datasource": "Prometheus",
+      "targets": [
+        {
+          "expr": "sum(default_jenkins_builds_build_result{jenkins_job=~\"$jenkins_job\"}) / count(default_jenkins_builds_build_result{jenkins_job=~\"$jenkins_job\"}) * 100",
+          "legendFormat": "Success Rate",
+          "refId": "A"
+        },
+        {
+          "expr": "count(default_jenkins_builds_build_result{jenkins_job=~\"$jenkins_job\"})",
+          "legendFormat": "Total Builds",
+          "refId": "B"
+        }
+      ],
+      "gridPos": { "h": 6, "w": 8, "x": 16, "y": 7 },
+      "description": "Overall build health metrics - success rate and total build count",
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "hideFrom": {
+              "legend": false,
+              "tooltip": false,
+              "vis": false
+            }
+          },
+          "mappings": [],
+          "unit": "percent",
+          "min": 0,
+          "max": 100
+        },
+        "overrides": [
+          {
+            "matcher": { "id": "byName", "options": "Total Builds" },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "short"
+              },
+              {
+                "id": "max",
+                "value": null
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "reduceOptions": {
+          "values": false,
+          "calcs": ["lastNotNull"],
+          "fields": ""
+        },
+        "orientation": "auto",
+        "textMode": "auto",
+        "colorMode": "value",
+        "graphMode": "area",
+        "justifyMode": "auto"
+      },
+      "pluginVersion": "8.0.0"
+    }
+  ]
+}

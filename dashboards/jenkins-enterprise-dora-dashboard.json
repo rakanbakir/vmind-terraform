@@ -1,0 +1,508 @@
+{
+  "id": null,
+  "uid": "jenkins-enterprise-dora",
+  "title": "Jenkins Enterprise + DORA Metrics (Dynamic, Job Filter)",
+  "tags": [
+    "jenkins",
+    "dora",
+    "prometheus",
+    "enterprise"
+  ],
+  "timezone": "browser",
+  "schemaVersion": 38,
+  "version": 1,
+  "refresh": "30s",
+  "time": {
+    "from": "now-30d",
+    "to": "now"
+  },
+  "templating": {
+    "list": [
+      {
+        "name": "jenkins_job",
+        "label": "Jenkins Job",
+        "type": "query",
+        "datasource": "Prometheus",
+        "refresh": 2,
+        "query": "label_values(default_jenkins_builds_build_result, jenkins_job)",
+        "multi": false,
+        "includeAll": false,
+        "allValue": ".*",
+        "regex": "",
+        "current": {
+          "text": "All",
+          "value": ".*"
+        }
+      }
+    ]
+  },
+  "panels": [
+    {
+      "type": "row",
+      "title": "Jenkins System Overview",
+      "collapsed": false,
+      "gridPos": {
+        "h": 1,
+        "w": 24,
+        "x": 0,
+        "y": 0
+      }
+    },
+    {
+      "type": "stat",
+      "title": "Jenkins Up",
+      "datasource": "Prometheus",
+      "targets": [
+        {
+          "expr": "min(default_jenkins_up)",
+          "legendFormat": "Up"
+        }
+      ],
+      "gridPos": {
+        "h": 4,
+        "w": 4,
+        "x": 0,
+        "y": 1
+      },
+      "description": "Jenkins server status - 1 means Jenkins is running and accessible"
+    },
+    {
+      "type": "stat",
+      "title": "Uptime (hours)",
+      "datasource": "Prometheus",
+      "targets": [
+        {
+          "expr": "max(default_jenkins_uptime) / 3600000",
+          "legendFormat": "Uptime"
+        }
+      ],
+      "gridPos": {
+        "h": 4,
+        "w": 4,
+        "x": 4,
+        "y": 1
+      },
+      "description": "How long Jenkins has been running since last restart"
+    },
+    {
+      "type": "stat",
+      "title": "Nodes Online",
+      "datasource": "Prometheus",
+      "targets": [
+        {
+          "expr": "sum(default_jenkins_nodes_online)",
+          "legendFormat": "Online Nodes"
+        }
+      ],
+      "gridPos": {
+        "h": 4,
+        "w": 4,
+        "x": 8,
+        "y": 1
+      },
+      "description": "Number of Jenkins nodes (agents) currently online and available for builds"
+    },
+    {
+      "type": "stat",
+      "title": "Jenkins Version",
+      "datasource": "Prometheus",
+      "targets": [
+        {
+          "expr": "group(default_jenkins_version_info) by (version)",
+          "legendFormat": "{{version}}"
+        }
+      ],
+      "gridPos": {
+        "h": 4,
+        "w": 4,
+        "x": 12,
+        "y": 1
+      },
+      "description": "Current Jenkins server version number",
+      "options": {
+        "reduceOptions": {
+          "values": false,
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": ""
+        },
+        "textMode": "name"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "noValue": "N/A"
+        }
+      }
+    },
+    {
+      "type": "stat",
+      "title": "Quietdown Mode",
+      "datasource": "Prometheus",
+      "targets": [
+        {
+          "expr": "max(default_jenkins_quietdown)",
+          "legendFormat": "Quietdown"
+        }
+      ],
+      "gridPos": {
+        "h": 4,
+        "w": 4,
+        "x": 16,
+        "y": 1
+      },
+      "description": "Jenkins quiet mode status - 1 means no new builds will start (for maintenance)"
+    },
+    {
+      "type": "row",
+      "title": "Executors Overview",
+      "collapsed": false,
+      "gridPos": {
+        "h": 1,
+        "w": 24,
+        "x": 0,
+        "y": 5
+      }
+    },
+    {
+      "type": "graph",
+      "title": "Executors Status",
+      "datasource": "Prometheus",
+      "targets": [
+        {
+          "expr": "sum(default_jenkins_executors_busy)",
+          "legendFormat": "Busy"
+        },
+        {
+          "expr": "sum(default_jenkins_executors_idle)",
+          "legendFormat": "Idle"
+        },
+        {
+          "expr": "sum(default_jenkins_executors_online)",
+          "legendFormat": "Online"
+        },
+        {
+          "expr": "sum(default_jenkins_executors_connecting)",
+          "legendFormat": "Connecting"
+        }
+      ],
+      "gridPos": {
+        "h": 6,
+        "w": 12,
+        "x": 0,
+        "y": 6
+      },
+      "description": "Jenkins executor status over time - shows how many build executors are busy, idle, online, or connecting"
+    },
+    {
+      "type": "stat",
+      "title": "Queue Length",
+      "datasource": "Prometheus",
+      "targets": [
+        {
+          "expr": "avg(default_jenkins_executors_queue_length)",
+          "legendFormat": "Queue"
+        }
+      ],
+      "gridPos": {
+        "h": 4,
+        "w": 6,
+        "x": 12,
+        "y": 6
+      },
+      "description": "Number of builds waiting in the queue to be executed"
+    },
+    {
+      "type": "row",
+      "title": "Jobs / Builds Overview",
+      "collapsed": false,
+      "gridPos": {
+        "h": 1,
+        "w": 24,
+        "x": 0,
+        "y": 12
+      }
+    },
+    {
+      "type": "stat",
+      "title": "Total Builds",
+      "datasource": "Prometheus",
+      "targets": [
+        {
+          "expr": "count by(jenkins_job) (default_jenkins_builds_build_result{jenkins_job=~\"$jenkins_job\"})",
+          "legendFormat": "{{jenkins_job}}"
+        }
+      ],
+      "gridPos": {
+        "h": 4,
+        "w": 4,
+        "x": 0,
+        "y": 13
+      },
+      "description": "Count of individual build records per job"
+    },
+    {
+      "type": "stat",
+      "title": "Success Builds",
+      "datasource": "Prometheus",
+      "targets": [
+        {
+          "expr": "count by(jenkins_job) (default_jenkins_builds_build_result{jenkins_job=~\"$jenkins_job\",build_result=\"SUCCESS\"})",
+          "legendFormat": "{{jenkins_job}}"
+        }
+      ],
+      "gridPos": {
+        "h": 4,
+        "w": 4,
+        "x": 4,
+        "y": 13
+      },
+      "description": "Count of successful builds per job"
+    },
+    {
+      "type": "stat",
+      "title": "Failed Builds",
+      "datasource": "Prometheus",
+      "targets": [
+        {
+          "expr": "count by(jenkins_job) (default_jenkins_builds_build_result{jenkins_job=~\"$jenkins_job\",build_result=~\"FAILURE|ABORTED|UNSTABLE\"})",
+          "legendFormat": "{{jenkins_job}}"
+        }
+      ],
+      "gridPos": {
+        "h": 4,
+        "w": 4,
+        "x": 8,
+        "y": 13
+      },
+      "description": "Count of failed, aborted, or unstable builds per job"
+    },
+    {
+      "type": "stat",
+      "title": "Avg Build Duration (s)",
+      "datasource": "Prometheus",
+      "targets": [
+        {
+          "expr": "avg(default_jenkins_builds_last_build_duration_milliseconds{jenkins_job=~\"$jenkins_job\"}) / 1000",
+          "legendFormat": "Avg Duration"
+        }
+      ],
+      "gridPos": {
+        "h": 4,
+        "w": 4,
+        "x": 12,
+        "y": 13
+      },
+      "description": "Average time it takes for builds to complete (execution time only, excluding queue wait)"
+    },
+    {
+      "type": "stat",
+      "title": "Avg Queue Wait Time (s)",
+      "datasource": "Prometheus",
+      "targets": [
+        {
+          "expr": "avg(default_jenkins_builds_last_build_waiting_milliseconds{jenkins_job=~\"$jenkins_job\"}) / 1000",
+          "legendFormat": "Avg Wait"
+        }
+      ],
+      "gridPos": {
+        "h": 4,
+        "w": 4,
+        "x": 16,
+        "y": 13
+      },
+      "description": "Average time builds spend waiting in the queue before execution starts"
+    },
+    {
+      "type": "stat",
+      "title": "Success Rate %",
+      "datasource": "Prometheus",
+      "targets": [
+        {
+          "expr": "(count(default_jenkins_builds_build_result{jenkins_job=~\"$jenkins_job\",build_result=\"SUCCESS\"}) / count(default_jenkins_builds_build_result{jenkins_job=~\"$jenkins_job\"})) * 100",
+          "legendFormat": "Success Rate"
+        }
+      ],
+      "gridPos": {
+        "h": 4,
+        "w": 4,
+        "x": 20,
+        "y": 13
+      },
+      "description": "Percentage of builds that completed successfully",
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percent",
+          "min": 0,
+          "max": 100,
+          "decimals": 1
+        }
+      }
+    },
+    {
+      "type": "row",
+      "title": "Plugins & Health",
+      "collapsed": false,
+      "gridPos": {
+        "h": 1,
+        "w": 24,
+        "x": 0,
+        "y": 18
+      }
+    },
+    {
+      "type": "graph",
+      "title": "Plugins Status",
+      "datasource": "Prometheus",
+      "targets": [
+        {
+          "expr": "sum(jenkins_plugins_active)",
+          "legendFormat": "Active"
+        },
+        {
+          "expr": "sum(jenkins_plugins_failed)",
+          "legendFormat": "Failed"
+        },
+        {
+          "expr": "sum(jenkins_plugins_inactive)",
+          "legendFormat": "Inactive"
+        },
+        {
+          "expr": "sum(jenkins_plugins_withUpdate)",
+          "legendFormat": "Update Available"
+        }
+      ],
+      "gridPos": {
+        "h": 6,
+        "w": 12,
+        "x": 0,
+        "y": 19
+      },
+      "description": "Jenkins plugin status - shows active, failed, inactive plugins and those with available updates"
+    },
+    {
+      "type": "graph",
+      "title": "Health Checks",
+      "datasource": "Prometheus",
+      "targets": [
+        {
+          "expr": "avg(jenkins_health_check_score)",
+          "legendFormat": "Health Score"
+        },
+        {
+          "expr": "avg(jenkins_health_check_inverse_score)",
+          "legendFormat": "Inverse Score"
+        }
+      ],
+      "gridPos": {
+        "h": 6,
+        "w": 12,
+        "x": 12,
+        "y": 19
+      },
+      "description": "Jenkins internal health check scores - higher health score indicates better system health"
+    },
+    {
+      "type": "row",
+      "title": "DORA Metrics",
+      "collapsed": false,
+      "gridPos": {
+        "h": 1,
+        "w": 24,
+        "x": 0,
+        "y": 25
+      }
+    },
+    {
+      "type": "stat",
+      "title": "Deployment Frequency (builds/day)",
+      "datasource": "Prometheus",
+      "targets": [
+        {
+          "expr": "sum by(jenkins_job) (increase(default_jenkins_builds_build_result{jenkins_job=~\"$jenkins_job\",build_result=\"SUCCESS\"}[1d]))",
+          "legendFormat": "{{jenkins_job}}"
+        }
+      ],
+      "gridPos": {
+        "h": 4,
+        "w": 6,
+        "x": 0,
+        "y": 26
+      },
+      "description": "Number of successful builds per day - key DORA metric for deployment frequency",
+      "fieldConfig": {
+        "defaults": {
+          "decimals": 1
+        }
+      }
+    },
+    {
+      "type": "stat",
+      "title": "Lead Time (s)",
+      "datasource": "Prometheus",
+      "targets": [
+        {
+          "expr": "avg(default_jenkins_builds_last_build_duration_milliseconds{jenkins_job=~\"$jenkins_job\"} + default_jenkins_builds_last_build_waiting_milliseconds{jenkins_job=~\"$jenkins_job\"}) / 1000",
+          "legendFormat": "Lead Time"
+        }
+      ],
+      "gridPos": {
+        "h": 4,
+        "w": 6,
+        "x": 6,
+        "y": 26
+      },
+      "description": "DORA Lead Time - total time from commit to deployment (queue wait + build duration)"
+    },
+    {
+      "type": "stat",
+      "title": "Change Failure Rate (%)",
+      "datasource": "Prometheus",
+      "targets": [
+        {
+          "expr": "(count(default_jenkins_builds_build_result{jenkins_job=~\"$jenkins_job\",build_result=~\"FAILURE|ABORTED|UNSTABLE\"}) / count(default_jenkins_builds_build_result{jenkins_job=~\"$jenkins_job\"})) * 100",
+          "legendFormat": "Change Failure Rate"
+        }
+      ],
+      "gridPos": {
+        "h": 4,
+        "w": 6,
+        "x": 12,
+        "y": 26
+      },
+      "description": "DORA Change Failure Rate - percentage of deployments that result in failures",
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percent",
+          "min": 0,
+          "max": 100,
+          "decimals": 1
+        }
+      }
+    },
+    {
+      "type": "stat",
+      "title": "MTTR (s)",
+      "datasource": "Prometheus",
+      "targets": [
+        {
+          "expr": "avg(default_jenkins_builds_last_build_duration_milliseconds{jenkins_job=~\"$jenkins_job\"}) / 1000",
+          "legendFormat": "MTTR"
+        }
+      ],
+      "gridPos": {
+        "h": 4,
+        "w": 6,
+        "x": 18,
+        "y": 26
+      },
+      "description": "DORA Mean Time To Recovery - approximated as average build duration (true MTTR requires failure incident tracking)",
+      "fieldConfig": {
+        "defaults": {
+          "unit": "s",
+          "decimals": 1
+        }
+      }
+    }
+  ]
+}
