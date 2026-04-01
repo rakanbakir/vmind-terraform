@@ -1,3 +1,22 @@
+module "harbor_vault" {
+  source = "../../../modules/vault-service-secret"
+
+  enabled             = var.deploy_external_secrets_operator
+  service_name        = "harbor-${var.environment}"
+  vault_path          = "harbor/${var.environment}"
+  target_namespace    = var.harbor_namespace
+  target_secret_name  = "harbor-vault-credentials"
+  eso_service_account = "external-secrets-sa"
+  eso_namespace       = var.external_secrets_operator_namespace
+
+  secret_keys = [
+    { secret_key = "HARBOR_ADMIN_PASSWORD", property = "HARBOR_ADMIN_PASSWORD" },
+    { secret_key = "secretKey",             property = "secretKey"             },
+    { secret_key = "POSTGRES_PASSWORD",     property = "POSTGRES_PASSWORD"     },
+    { secret_key = "REDIS_PASSWORD",        property = "REDIS_PASSWORD"        },
+  ]
+}
+
 module "argocd_vault" {
   source = "../../../modules/vault-service-secret"
 
@@ -32,11 +51,12 @@ module "jenkins_vault" {
   eso_namespace       = var.external_secrets_operator_namespace
 
   secret_keys = [
-    { secret_key = "jenkins-admin-user", property = "admin_user" },
-    { secret_key = "jenkins-admin-password", property = "admin_password" },
-    { secret_key = "jenkins-viewer-password", property = "viewer_password" },
-    { secret_key = "datadog-api-key", property = "datadog_api_key" },
-    { secret_key = "jira-webhook-secret", property = "jira_webhook_secret" },
+    { secret_key = "jenkins-admin-user",     property = "admin_user"           },
+    { secret_key = "jenkins-admin-password", property = "admin_password"       },
+    { secret_key = "jenkins-viewer-password", property = "viewer_password"     },
+    { secret_key = "datadog-api-key",        property = "datadog_api_key"      },
+    { secret_key = "jira-webhook-secret",    property = "jira_webhook_secret"  },
+    { secret_key = "HARBOR_ADMIN_PASSWORD",  property = "harbor_admin_password" },
   ]
 }
 

@@ -16,12 +16,6 @@ resource "helm_release" "harbor" {
   depends_on = [
     kubernetes_namespace.harbor
   ]
-
-  lifecycle {
-    ignore_changes = [
-      values
-    ]
-  }
 }
 
 resource "kubernetes_namespace" "harbor" {

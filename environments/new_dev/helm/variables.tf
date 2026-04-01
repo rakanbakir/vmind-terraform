@@ -118,8 +118,9 @@ variable "harbor_hostname" {
 
 variable "harbor_admin_password" {
   type        = string
-  description = "Harbor admin password"
+  description = "Harbor admin password — deprecated, now sourced from Vault (secret/harbor/<env>)"
   sensitive   = true
+  default     = ""
 }
 
 variable "harbor_storage_size" {

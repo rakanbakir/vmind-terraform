@@ -59,6 +59,12 @@ module "argocd" {
 }
 
 # Harbor module for container image registry
+# Admin password is read directly from Vault at apply time
+data "vault_kv_secret_v2" "harbor" {
+  mount = "secret"
+  name  = "harbor/${var.environment}"
+}
+
 module "harbor" {
   source          = "../../../modules/harbor"
   count           = var.harbor_enable_deployment ? 1 : 0
@@ -66,7 +72,7 @@ module "harbor" {
   values_file     = "../../../helm_values/harbor.yaml"
   chart_version   = var.harbor_chart_version
   harbor_hostname = var.harbor_hostname
-  admin_password  = var.harbor_admin_password
+  admin_password  = data.vault_kv_secret_v2.harbor.data["HARBOR_ADMIN_PASSWORD"]
   environment     = var.environment
   storage_class   = var.storage_class
   storage_size    = var.harbor_storage_size

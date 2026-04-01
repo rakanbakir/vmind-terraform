@@ -24,7 +24,9 @@ externalURL: https://registry-dev.workspace.icsdev.net
 internalTLS:
   enabled: false
 
-harborAdminPassword: changeme-harbor
+# harborAdminPassword managed by Vault/ESO via existingSecretAdminPassword below
+existingSecretAdminPassword: "harbor-vault-credentials"
+existingSecretAdminPasswordKey: "HARBOR_ADMIN_PASSWORD"
 
 # Database configuration
 database:
@@ -33,7 +35,7 @@ database:
     image:
       repository: goharbor/harbor-db
       tag: v2.12.0
-    password: changeme-db-password
+    existingSecret: "harbor-vault-credentials"
     sslmode: disable
   # Use smaller storage for dev
   maxIdleConns: 50
@@ -51,7 +53,7 @@ redis:
     image:
       repository: goharbor/redis-photon
       tag: v2.12.0
-    password: changeme-redis-password
+    existingSecret: "harbor-vault-credentials"
     persistence:
       enabled: true
       storageClass: csi-cinder-sc-retain
@@ -142,8 +144,8 @@ portal:
       memory: 512Mi
 
 # Harbor components configuration
-harborAdminPassword: changeme-harbor
-secretKey: changeme-secret-key
+# harborAdminPassword and secretKey are managed by Vault/ESO (harbor-vault-credentials)
+existingSecretSecretKey: "harbor-vault-credentials"
 
 # Network policies and RBAC
 rbac:

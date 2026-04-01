@@ -200,7 +200,7 @@ controller:
                       id: harbor-credentials
                       scope: GLOBAL
                       username: admin
-                      password: changeme-harbor
+                      password: $${HARBOR_ADMIN_PASSWORD}
                       description: Harbor registry credentials for container image access
                   - string:
                       id: redis-password
@@ -288,6 +288,11 @@ controller:
         secretKeyRef:
           name: jenkins-vault-credentials
           key: jira-webhook-secret
+    - name: HARBOR_ADMIN_PASSWORD
+      valueFrom:
+        secretKeyRef:
+          name: jenkins-vault-credentials
+          key: HARBOR_ADMIN_PASSWORD
     - name: REDIS_PASSWORD
       value: "${var_redis_password}"
     - name: DATADOG_API_KEY
