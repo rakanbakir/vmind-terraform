@@ -53,12 +53,12 @@ locals {
         environment                    = "dev"
         environment_choices            = ["dev"]
         target_namespace               = "academy-platform-dev"
-        next_public_app_url            = "https://academyplatform-api.dev.magicai-testing-domain.work"
-        next_public_file_url           = "https://fe-academy-file.dev.magicai-testing-domain.work"
-        next_public_keycloak_url       = "https://keycloak-dev.dev.magicai-testing-domain.work"
+        next_public_app_url            = "https://be-academy-dev.workspace.icsdev.net"
+        next_public_file_url           = "https://be-academy-dev.workspace.icsdev.net"
+        next_public_keycloak_url       = "https://keycloak-dev.workspace.icsdev.net"
         next_public_keycloak_realm     = "academy-dev"
         next_public_keycloak_client_id = "frontend-app"
-        next_public_redirect_uri       = "http://fe-academy.dev.magicai-testing-domain.work/auth/callback"
+        next_public_redirect_uri       = "https://fe-academy-dev.workspace.icsdev.net/auth/callback"
       }
     }
     "fe-academy-demo-pipeline" = {

@@ -10,7 +10,7 @@ create_jenkins_job    = true
 
 # Jenkins Credentials (customize these!)
 jenkins_admin_username = "admin"
-jenkins_admin_password = "changeme-jenkins" # Change this to your actual Jenkins password
+jenkins_admin_password = "r)WUg5YDA^(i(Ys6L[8!" # Change this to your actual Jenkins password
 jenkins_url            = "http://jenkins.jenkins.svc.cluster.local:8080"
 
 # Environment settings

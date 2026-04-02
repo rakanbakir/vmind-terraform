@@ -1,3 +1,9 @@
+configs:
+  repositories:
+    bitbucket-helm-appofapps:
+      url: https://bitbucket.org/icsjo/helm-appofapps.git
+      type: git
+
 server:
   service:
     type: ClusterIP

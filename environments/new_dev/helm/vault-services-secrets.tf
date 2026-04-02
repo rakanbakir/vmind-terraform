@@ -37,6 +37,8 @@ module "argocd_vault" {
     { secret_key = "webhook.bitbucketserver.secret", property = "webhook_secret" },
     { secret_key = "webhook.bitbucket.uuid", property = "bitbucket_uuid" },
   ]
+
+  depends_on = [module.argocd]
 }
 
 module "jenkins_vault" {
@@ -130,6 +132,8 @@ module "bitbucket_argocd_vault" {
     { secret_key = "type", property = "type" },
     { secret_key = "url", property = "url" },
   ]
+
+  depends_on = [module.argocd]
 }
 
 # ── Bitbucket credentials → argocd namespace (magic-ai repo) ─────────────────
@@ -150,6 +154,8 @@ module "bitbucket_magic_ai_argocd_vault" {
     { secret_key = "type", property = "type" },
     { secret_key = "url", property = "url" },
   ]
+
+  depends_on = [module.argocd]
 }
 
 # ── Bitbucket credentials → argocd namespace (be-academy repo) ───────────────
@@ -170,6 +176,8 @@ module "bitbucket_be_academy_argocd_vault" {
     { secret_key = "type", property = "type" },
     { secret_key = "url", property = "url" },
   ]
+
+  depends_on = [module.argocd]
 }
 
 # ── Bitbucket credentials → argocd namespace (fe-academy repo) ───────────────
@@ -190,6 +198,8 @@ module "bitbucket_fe_academy_argocd_vault" {
     { secret_key = "type", property = "type" },
     { secret_key = "url", property = "url" },
   ]
+
+  depends_on = [module.argocd]
 }
 
 # ── Bitbucket credentials → argocd namespace (strapi repo) ───────────────────
@@ -210,6 +220,8 @@ module "bitbucket_strapi_argocd_vault" {
     { secret_key = "type", property = "type" },
     { secret_key = "url", property = "url" },
   ]
+
+  depends_on = [module.argocd]
 }
 
 # ── Bitbucket credentials → jenkins namespace ─────────────────────────────────
@@ -228,4 +240,27 @@ module "bitbucket_jenkins_vault" {
     { secret_key = "username", property = "username" },
     { secret_key = "password", property = "password" },
   ]
+}
+
+
+# ── Bitbucket credentials → argocd namespace (helm-appofapps repo) ─────────────
+module "bitbucket_helmappofapps_argocd_vault" {
+  source = "../../../modules/vault-service-secret"
+
+  enabled             = var.deploy_external_secrets_operator
+  service_name        = "bitbucket-helmappofapps-argocd-${var.environment}"
+  vault_path          = "bitbucket-helmappofapps/${var.environment}"
+  target_namespace    = "argocd"
+  target_secret_name  = "bitbucket-repo-secret"
+  eso_service_account = "external-secrets-sa"
+  eso_namespace       = var.external_secrets_operator_namespace
+
+  secret_keys = [
+    { secret_key = "username", property = "username" },
+    { secret_key = "password", property = "password" },
+    { secret_key = "type", property = "type" },
+    { secret_key = "url", property = "url" },
+  ]
+
+  depends_on = [module.argocd]
 }
