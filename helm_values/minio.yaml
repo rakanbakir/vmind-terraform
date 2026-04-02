@@ -1,0 +1,128 @@
+# ============================================================================
+# MinIO Helm Chart Values (CloudPirates Chart)
+# Chart: oci://registry-1.docker.io/cloudpirates/minio v0.11.0
+# High Performance Object Storage compatible with Amazon S3 APIs
+# https://artifacthub.io/packages/helm/cloudpirates-minio/minio
+# ============================================================================
+
+# Auth is set via Terraform sensitive variables (not stored here)
+# auth.rootUser and auth.rootPassword are passed through Terraform set/set_sensitive
+
+# MinIO configuration
+config:
+  region: ""
+  browserEnabled: true
+
+# Deployment
+replicaCount: 1
+
+# Service configuration
+service:
+  type: ClusterIP
+  port: 9000
+  consolePort: 9090
+  annotations: {}
+
+# Ingress for MinIO API
+ingress:
+  enabled: true
+  ingressClassName: nginx
+  annotations:
+    cert-manager.io/cluster-issuer: "http-01-dev"
+    nginx.ingress.kubernetes.io/force-ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/backend-protocol: "HTTP"
+    nginx.ingress.kubernetes.io/proxy-body-size: "0"        # unlimited upload size (needed for large files/videos)
+    nginx.ingress.kubernetes.io/proxy-read-timeout: "600"   # 10 min timeout for large uploads
+    nginx.ingress.kubernetes.io/proxy-send-timeout: "600"
+    kubernetes.io/ingress.allow-http: "false"
+  hosts:
+    - host: "minio-dev.workspace.icsdev.net"
+      paths:
+        - path: /
+          pathType: Prefix
+  tls:
+    - secretName: minio-tls
+      hosts:
+        - "minio-dev.workspace.icsdev.net"
+
+# Ingress for MinIO Console
+consoleIngress:
+  enabled: true
+  ingressClassName: nginx
+  annotations:
+    cert-manager.io/cluster-issuer: "http-01-dev"
+    nginx.ingress.kubernetes.io/force-ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/backend-protocol: "HTTP"
+    kubernetes.io/ingress.allow-http: "false"
+  hosts:
+    - host: "minio-console-dev.workspace.icsdev.net"
+      paths:
+        - path: /
+          pathType: Prefix
+  tls:
+    - secretName: minio-console-tls
+      hosts:
+        - "minio-console-dev.workspace.icsdev.net"
+
+# Resource requests and limits
+resources:
+  requests:
+    memory: "512Mi"
+    cpu: "250m"
+  limits:
+    memory: "1Gi"
+    cpu: "500m"
+
+# Persistence
+persistence:
+  enabled: true
+  storageClass: "csi-cinder-sc-retain"
+  size: 10Gi
+  accessModes:
+    - ReadWriteOnce
+
+# Default buckets to create at installation (comma-separated)
+defaultBuckets: ""
+
+# Security context
+podSecurityContext:
+  fsGroup: 1000
+
+containerSecurityContext:
+  allowPrivilegeEscalation: false
+  runAsNonRoot: true
+  runAsUser: 1000
+  runAsGroup: 1000
+  readOnlyRootFilesystem: true
+  capabilities:
+    drop:
+      - ALL
+
+# Liveness probe
+livenessProbe:
+  enabled: true
+  initialDelaySeconds: 30
+  periodSeconds: 10
+  timeoutSeconds: 5
+  failureThreshold: 3
+  successThreshold: 1
+
+# Readiness probe
+readinessProbe:
+  enabled: true
+  initialDelaySeconds: 5
+  periodSeconds: 5
+  timeoutSeconds: 3
+  failureThreshold: 3
+  successThreshold: 1
+
+# Startup probe
+startupProbe:
+  enabled: true
+  initialDelaySeconds: 10
+  periodSeconds: 10
+  timeoutSeconds: 5
+  failureThreshold: 30
+  successThreshold: 1

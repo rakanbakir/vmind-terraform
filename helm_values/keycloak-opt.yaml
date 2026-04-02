@@ -179,22 +179,36 @@ realm:
 extraInitContainers:
   - name: init-theme
     image: amazon/aws-cli:latest
+    env:
+      - name: AWS_ACCESS_KEY_ID
+        valueFrom:
+          secretKeyRef:
+            name: minio-credentials
+            key: access-key
+      - name: AWS_SECRET_ACCESS_KEY
+        valueFrom:
+          secretKeyRef:
+            name: minio-credentials
+            key: secret-key
+      - name: AWS_DEFAULT_REGION
+        value: "us-east-1"
     command:
       - sh
       - -c
       - |
         echo "Installing tar..."
         yum install -y tar gzip
+        MINIO_ENDPOINT="https://minio-dev.workspace.icsdev.net"
         BUCKET="s3://icsjo-${environment}-keycloak-themes"
-        echo "Listing all themes in $BUCKET..."
-        THEMES=$(aws s3 ls "$BUCKET/" | awk '{print $4}' | grep '\.tar\.gz$')
+        echo "Listing all themes in $BUCKET (MinIO)..."
+        THEMES=$(aws s3 ls "$BUCKET/" --endpoint-url "$MINIO_ENDPOINT" --no-verify-ssl | awk '{print $4}' | grep '\.tar\.gz$')
         if [ -z "$THEMES" ]; then
           echo "No theme archives found in $BUCKET"
           exit 0
         fi
         for THEME in $THEMES; do
-          echo "Downloading $THEME..."
-          aws s3 cp "$BUCKET/$THEME" "/tmp/$THEME"
+          echo "Downloading $THEME from MinIO..."
+          aws s3 cp "$BUCKET/$THEME" "/tmp/$THEME" --endpoint-url "$MINIO_ENDPOINT" --no-verify-ssl
           echo "Extracting $THEME..."
           tar -xzf "/tmp/$THEME" -C /opt/keycloak/themes
           echo "Extracted $THEME successfully"

@@ -121,3 +121,20 @@ vault_hostname              = "vault-dev.workspace.icsdev.net"
 # OpenCost
 opencost_enable_ingress = false
 opencost_hostname       = "opencost-dev.workspace.icsdev.net"
+
+# MinIO Configuration (S3-compatible object storage)
+minio_namespace              = "minio"
+minio_enable_deployment      = true
+minio_chart_version          = "0.11.0"
+minio_root_user              = "admin"
+# minio root_password is managed by Vault at secret/minio/dev → root_password
+minio_storage_size           = "10Gi"
+minio_enable_ingress         = true
+minio_enable_console_ingress = true
+minio_hostname               = "minio-dev.workspace.icsdev.net"
+minio_console_hostname       = "minio-console-dev.workspace.icsdev.net"
+minio_cpu_request            = "250m"
+minio_cpu_limit              = "500m"
+minio_memory_request         = "512Mi"
+minio_memory_limit           = "1Gi"
+minio_default_buckets        = ""

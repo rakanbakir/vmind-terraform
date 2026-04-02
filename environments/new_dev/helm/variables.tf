@@ -475,6 +475,93 @@ variable "vault_root_token" {
   sensitive   = true
 }
 
+# ============================================================================
+# MinIO Variables
+# ============================================================================
+variable "minio_namespace" {
+  type        = string
+  description = "Kubernetes namespace for MinIO"
+  default     = "minio"
+}
+
+variable "minio_enable_deployment" {
+  type        = bool
+  description = "Enable MinIO deployment"
+  default     = true
+}
+
+variable "minio_chart_version" {
+  type        = string
+  description = "MinIO Helm chart version"
+  default     = "0.11.0"
+}
+
+variable "minio_root_user" {
+  type        = string
+  description = "MinIO root username"
+  default     = "admin"
+}
+
+variable "minio_storage_size" {
+  type        = string
+  description = "Storage size for MinIO persistence"
+  default     = "10Gi"
+}
+
+variable "minio_enable_ingress" {
+  type        = bool
+  description = "Enable ingress for MinIO API"
+  default     = false
+}
+
+variable "minio_enable_console_ingress" {
+  type        = bool
+  description = "Enable ingress for MinIO Console"
+  default     = false
+}
+
+variable "minio_hostname" {
+  type        = string
+  description = "MinIO API ingress hostname"
+  default     = ""
+}
+
+variable "minio_console_hostname" {
+  type        = string
+  description = "MinIO Console ingress hostname"
+  default     = ""
+}
+
+variable "minio_cpu_request" {
+  type        = string
+  description = "CPU request for MinIO"
+  default     = "250m"
+}
+
+variable "minio_cpu_limit" {
+  type        = string
+  description = "CPU limit for MinIO"
+  default     = "500m"
+}
+
+variable "minio_memory_request" {
+  type        = string
+  description = "Memory request for MinIO"
+  default     = "512Mi"
+}
+
+variable "minio_memory_limit" {
+  type        = string
+  description = "Memory limit for MinIO"
+  default     = "1Gi"
+}
+
+variable "minio_default_buckets" {
+  type        = string
+  description = "Comma-separated list of buckets to create at installation"
+  default     = ""
+}
+
 # opencost variables
 variable "deploy_opencost" {
   description = "Deploy OpenCost for Kubernetes cost monitoring"

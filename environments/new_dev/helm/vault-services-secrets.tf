@@ -243,6 +243,26 @@ module "bitbucket_jenkins_vault" {
 }
 
 
+# ── MinIO credentials → keycloak-opt namespace (init-theme container) ───────────
+module "minio_vault" {
+  source = "../../../modules/vault-service-secret"
+
+  enabled             = var.deploy_external_secrets_operator
+  service_name        = "minio-${var.environment}"
+  vault_path          = "minio/${var.environment}"
+  target_namespace    = var.keycloak_opt_namespace
+  target_secret_name  = "minio-credentials"
+  eso_service_account = "external-secrets-sa"
+  eso_namespace       = var.external_secrets_operator_namespace
+
+  secret_keys = [
+    { secret_key = "access-key", property = "access_key" },
+    { secret_key = "secret-key", property = "root_password" },
+  ]
+
+  depends_on = [module.minio]
+}
+
 # ── Bitbucket credentials → argocd namespace (helm-appofapps repo) ─────────────
 module "bitbucket_helmappofapps_argocd_vault" {
   source = "../../../modules/vault-service-secret"

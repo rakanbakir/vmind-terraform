@@ -153,6 +153,38 @@ module "keycloak_opt" {
   enable_servicemonitor      = var.keycloak_opt_enable_servicemonitor
 }
 
+# MinIO module for S3-compatible object storage
+# Credentials are read directly from Vault at apply time
+data "vault_kv_secret_v2" "minio" {
+  mount = "secret"
+  name  = "minio/${var.environment}"
+}
+
+module "minio" {
+  source = "../../../modules/minio"
+  count  = var.minio_enable_deployment ? 1 : 0
+
+  namespace              = var.minio_namespace
+  values_file            = "../../../helm_values/minio.yaml"
+  chart_version          = var.minio_chart_version
+  root_user              = var.minio_root_user
+  root_password          = data.vault_kv_secret_v2.minio.data["root_password"]
+  environment            = var.environment
+  storage_class          = var.storage_class
+  storage_size           = var.minio_storage_size
+  enable_ingress         = var.minio_enable_ingress
+  enable_console_ingress = var.minio_enable_console_ingress
+  minio_hostname         = var.minio_hostname
+  minio_console_hostname = var.minio_console_hostname
+  ingress_class          = "nginx"
+  cert_issuer            = var.cert_issuer
+  cpu_request            = var.minio_cpu_request
+  cpu_limit              = var.minio_cpu_limit
+  memory_request         = var.minio_memory_request
+  memory_limit           = var.minio_memory_limit
+  default_buckets        = var.minio_default_buckets
+}
+
 # Vault module for secrets management
 module "vault" {
   source = "../../../modules/vault"
