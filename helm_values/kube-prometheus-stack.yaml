@@ -103,14 +103,17 @@ alertmanager:
 
 # Grafana configuration
 grafana:
-  # Admin password is injected by Terraform from Vault at apply time (secret/grafana/<env> → admin_password)
-  # The monitoring module passes it as grafana.adminPassword in the yamlencode block.
-  # existingSecret is NOT needed — Terraform sets the password directly via Helm values.
+  # Admin password is managed by Vault via External Secrets Operator
+  # Secret: grafana-vault-credentials (created by ExternalSecret in vault-grafana-secrets.tf)
+  # admin:
+  #   existingSecret: "grafana-vault-credentials"
+  #   userKey: "admin-user"
+  #   passwordKey: "admin-password"
   grafana.ini:
     server:
       root_url: "https://${var_kube_prometheus_stack_grafana_hostname}"
-    # security:
-    #   disable_initial_admin_password_change: true
+    security:
+      disable_initial_admin_password_change: true
     rendering:
       server_url: http://kube-prometheus-stack-grafana-image-renderer:8081/render
       callback_url: https://${var_kube_prometheus_stack_grafana_hostname}

@@ -47,7 +47,16 @@ resource "helm_release" "kube_prometheus_stack" {
         }
       }
       grafana = {
-        adminPassword = var.grafana_admin_password
+        grafana = {
+          ini = {
+            server = {
+              root_url = "https://${var.grafana_hostname}"
+            }
+            rendering = {
+              callback_url = "https://${var.grafana_hostname}"
+            }
+          }
+        }
         ingress = {
           enabled        = true
           ingressClassName = var.ingress_class

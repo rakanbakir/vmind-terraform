@@ -33,12 +33,6 @@ module "nginx_lb" {
   helm_chart    = "rke2-ingress-nginx"
 }
 
-# Grafana admin password is read from Vault at apply time
-data "vault_kv_secret_v2" "grafana" {
-  mount = "secret"
-  name  = "grafana/${var.environment}"
-}
-
 # Monitoring stack module (Prometheus + Grafana + AlertManager)
 module "monitoring" {
   source                    = "../../../modules/monitoring"
@@ -54,7 +48,6 @@ module "monitoring" {
   ingress_class             = "nginx"
   cert_issuer               = var.cert_issuer
   default_timezone          = var.default_timezone
-  grafana_admin_password    = data.vault_kv_secret_v2.grafana.data["admin_password"]
 }
 
 # ArgoCD module for GitOps deployments
