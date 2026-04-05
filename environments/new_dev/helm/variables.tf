@@ -183,8 +183,9 @@ variable "jenkins_admin_username" {
 
 variable "jenkins_admin_password" {
   type        = string
-  description = "Jenkins admin password"
+  description = "Jenkins admin password — managed by Vault at secret/jenkins/dev → admin_password"
   sensitive   = true
+  default     = ""
 }
 
 variable "jenkins_cpu_limit" {

@@ -39,7 +39,21 @@ variable "jenkins_url" {
 }
 
 # ==============================================================================
-# Database Configuration Variables
+# Vault Configuration Variables
+# ==============================================================================
+
+variable "vault_hostname" {
+  description = "Vault hostname (e.g. vault-dev.workspace.icsdev.net)"
+  type        = string
+  default     = "vault-dev.workspace.icsdev.net"
+}
+
+variable "vault_root_token" {
+  description = "Vault root/service token. Leave empty to use VAULT_TOKEN env var."
+  type        = string
+  sensitive   = true
+  default     = ""
+}
 # ==============================================================================
 
 variable "magic_ai_dev_db_password" {

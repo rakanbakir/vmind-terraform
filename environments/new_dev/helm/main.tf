@@ -82,6 +82,12 @@ module "harbor" {
 }
 
 # Jenkins module for CI/CD
+# Admin password is read directly from Vault at apply time
+data "vault_kv_secret_v2" "jenkins" {
+  mount = "secret"
+  name  = "jenkins/${var.environment}"
+}
+
 module "jenkins" {
   source                 = "../../../modules/jenkins"
   count                  = var.jenkins_enable_deployment ? 1 : 0
@@ -92,7 +98,7 @@ module "jenkins" {
   jenkins_enable_ingress = var.jenkins_enable_ingress
   jenkins_hostname       = var.jenkins_hostname
   jenkins_admin_username = var.jenkins_admin_username
-  jenkins_admin_password = var.jenkins_admin_password
+  jenkins_admin_password = data.vault_kv_secret_v2.jenkins.data["admin_password"]
   jenkins_cpu_limit      = var.jenkins_cpu_limit
   jenkins_cpu_request    = var.jenkins_cpu_request
   jenkins_memory_limit   = var.jenkins_memory_limit

@@ -12,6 +12,10 @@ terraform {
       source  = "hashicorp/template"
       version = "~> 2.2"
     }
+    vault = {
+      source  = "hashicorp/vault"
+      version = "~> 5.8.0"
+    }
   }
   required_version = ">= 1.13.0"
 }
@@ -26,4 +30,10 @@ provider "helm" {
   kubernetes {
     config_path = "~/.kube/vke-cluster-dev-kubeconfig.yaml"
   }
+}
+
+# Vault provider — uses VAULT_TOKEN env var, or set vault_root_token tfvar
+provider "vault" {
+  address = "https://${var.vault_hostname}"
+  token   = var.vault_root_token != "" ? var.vault_root_token : null
 }
