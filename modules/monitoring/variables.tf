@@ -71,3 +71,10 @@ variable "default_timezone" {
   type        = string
   default     = "UTC"
 }
+
+variable "grafana_admin_password" {
+  description = "Grafana admin password — managed by Vault at secret/grafana/<env> → admin_password"
+  type        = string
+  sensitive   = true
+  default     = ""
+}
