@@ -244,15 +244,15 @@ grafana:
           allowUiUpdates: true
           options:
             path: /var/lib/grafana/dashboards/argocd
-        - name: kubernetes
-          orgId: 1
-          folder: Kubernetes
-          type: file
-          disableDeletion: false
-          updateIntervalSeconds: 10
-          allowUiUpdates: true
-          options:
-            path: /var/lib/grafana/dashboards/kubernetes
+        # - name: kubernetes  # commented out: conflicts with sidecarProvider (K8S Dashboard, Kubernetes EKS Cluster)
+        #   orgId: 1
+        #   folder: Kubernetes
+        #   type: file
+        #   disableDeletion: false
+        #   updateIntervalSeconds: 10
+        #   allowUiUpdates: true
+        #   options:
+        #     path: /var/lib/grafana/dashboards/kubernetes
         - name: karpenter
           orgId: 1
           folder: Karpenter
@@ -280,15 +280,15 @@ grafana:
           allowUiUpdates: true
           options:
             path: /var/lib/grafana/dashboards/jenkins
-        - name: loki
-          orgId: 1
-          folder: Loki
-          type: file
-          disableDeletion: false
-          updateIntervalSeconds: 10
-          allowUiUpdates: true
-          options:
-            path: /var/lib/grafana/dashboards/loki
+        # - name: loki  # commented out: conflicts with sidecarProvider (Logs / App)
+        #   orgId: 1
+        #   folder: Loki
+        #   type: file
+        #   disableDeletion: false
+        #   updateIntervalSeconds: 10
+        #   allowUiUpdates: true
+        #   options:
+        #     path: /var/lib/grafana/dashboards/loki
         - name: opentelemetry
           orgId: 1
           folder: OpenTelemetry
@@ -334,15 +334,15 @@ grafana:
           allowUiUpdates: true
           options:
             path: /var/lib/grafana/dashboards/alerts
-        - name: hpa
-          orgId: 1
-          folder: HPA
-          type: file
-          disableDeletion: false
-          updateIntervalSeconds: 10
-          allowUiUpdates: true
-          options:
-            path: /var/lib/grafana/dashboards/hpa
+        # - name: hpa  # commented out: conflicts with sidecarProvider (Horizontal Pod Autoscaler)
+        #   orgId: 1
+        #   folder: HPA
+        #   type: file
+        #   disableDeletion: false
+        #   updateIntervalSeconds: 10
+        #   allowUiUpdates: true
+        #   options:
+        #     path: /var/lib/grafana/dashboards/hpa
         - name: nginx-ingress
           orgId: 1
           folder: nginx-ingress
@@ -361,15 +361,15 @@ grafana:
           allowUiUpdates: true
           options:
             path: /var/lib/grafana/dashboards/cert-manager
-        - name: blackbox
-          orgId: 1
-          folder: Blackbox
-          type: file
-          disableDeletion: false
-          updateIntervalSeconds: 10
-          allowUiUpdates: true
-          options:
-            path: /var/lib/grafana/dashboards/blackbox
+        # - name: blackbox  # commented out: conflicts with sidecarProvider (Certificados TLS)
+        #   orgId: 1
+        #   folder: Blackbox
+        #   type: file
+        #   disableDeletion: false
+        #   updateIntervalSeconds: 10
+        #   allowUiUpdates: true
+        #   options:
+        #     path: /var/lib/grafana/dashboards/blackbox
         # - name: logs
         #   orgId: 1
         #   folder: Logs
@@ -468,11 +468,11 @@ grafana:
         gnetId: 12006
         revision: 1
         datasource: Prometheus
-    loki:
-      loki-logs:
-        gnetId: 13639
-        revision: 2
-        datasource: Loki
+    # loki:
+    #   loki-logs:
+    #     gnetId: 13639
+    #     revision: 2
+    #     datasource: Loki
       # loki-logs-extended:
       #   gnetId: 22145
       #   revision: 3
