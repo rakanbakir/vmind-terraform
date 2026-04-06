@@ -112,8 +112,8 @@ grafana:
   grafana.ini:
     server:
       root_url: "https://${var_kube_prometheus_stack_grafana_hostname}"
-    security:
-      disable_initial_admin_password_change: true
+    # security:
+    #   disable_initial_admin_password_change: true
     rendering:
       server_url: http://kube-prometheus-stack-grafana-image-renderer:8081/render
       callback_url: https://${var_kube_prometheus_stack_grafana_hostname}
