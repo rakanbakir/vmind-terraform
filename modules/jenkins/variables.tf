@@ -179,6 +179,18 @@ variable "bitbucket_password" {
   sensitive   = true
 }
 
+variable "enable_servicemonitor" {
+  description = "Enable Prometheus ServiceMonitor for Jenkins metrics scraping"
+  type        = bool
+  default     = false
+}
+
+variable "prometheus_stack_dependency" {
+  description = "Dependency on kube-prometheus-stack (ensures ServiceMonitor CRD exists before creation)"
+  type        = any
+  default     = null
+}
+
 variable "aws_access_key_id" {
   description = "AWS access key ID"
   type        = string

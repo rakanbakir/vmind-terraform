@@ -26,3 +26,15 @@ variable "environment" {
   type        = string
   default     = "dev"
 }
+
+variable "ingress_class" {
+  description = "Ingress class name for the ACME HTTP-01 solver"
+  type        = string
+  default     = "nginx"
+}
+
+variable "enable_servicemonitor" {
+  description = "Enable Prometheus ServiceMonitor for cert-manager metrics scraping"
+  type        = bool
+  default     = false
+}

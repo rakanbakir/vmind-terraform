@@ -9,6 +9,12 @@ variable "cert_manager_version" {
   description = "Cert-manager Helm chart version"
   default     = "v1.14.4"
 }
+
+variable "cert_manager_enable_servicemonitor" {
+  type        = bool
+  description = "Enable Prometheus ServiceMonitor for cert-manager"
+  default     = false
+}
 variable "acme_email" {
   type        = string
   description = "Email address for ACME certificate registration with Let's Encrypt"
@@ -36,6 +42,48 @@ variable "grafana_storage_size" {
   type        = string
   description = "Grafana storage size"
   default     = "10Gi"
+}
+
+# ============================================================================
+# Monitoring Feature Flags
+# ============================================================================
+
+variable "deploy_blackbox_exporter" {
+  type        = bool
+  description = "Create Blackbox Exporter Grafana dashboard ConfigMap"
+  default     = false
+}
+
+# ============================================================================
+# Grafana Users
+# ============================================================================
+
+variable "grafana_users" {
+  description = "Map of Grafana users to create. Each entry requires password, role, and optional email."
+  type = map(object({
+    password = string
+    email    = optional(string)
+    role     = string
+  }))
+  default   = {}
+  sensitive = true
+}
+
+# ============================================================================
+# Prometheus MSTeams
+# ============================================================================
+
+variable "deploy_prometheus_msteams" {
+  type        = bool
+  description = "Deploy Prometheus MSTeams integration for alert notifications"
+  default     = false
+}
+
+variable "prometheus_msteams_webhook_url" {
+  type        = string
+  description = "Microsoft Teams webhook URL for Prometheus alerts"
+  default     = ""
+  sensitive   = true
 }
 
 variable "cert_issuer" {
@@ -248,7 +296,11 @@ variable "jenkins_redis_password" {
   default     = ""
   sensitive   = true
 }
-
+variable "jenkins_enable_servicemonitor" {
+  type        = bool
+  description = "Enable Prometheus ServiceMonitor for Jenkins"
+  default     = false
+}
 # ============================================================================
 # External Secrets Operator Variables
 # ============================================================================

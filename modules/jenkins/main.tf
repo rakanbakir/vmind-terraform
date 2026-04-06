@@ -267,3 +267,49 @@ resource "kubernetes_namespace" "jenkins" {
     }
   }
 }
+
+# ============================================================================
+# Jenkins ServiceMonitor
+# ============================================================================
+
+resource "kubernetes_manifest" "jenkins_servicemonitor" {
+  count = var.enable_servicemonitor ? 1 : 0
+
+  manifest = {
+    apiVersion = "monitoring.coreos.com/v1"
+    kind       = "ServiceMonitor"
+    metadata = {
+      name      = "jenkins"
+      namespace = var.namespace
+      labels = {
+        release = "kube-prometheus-stack"
+      }
+    }
+    spec = {
+      selector = {
+        matchLabels = {
+          "app.kubernetes.io/component" = "jenkins-controller"
+          "app.kubernetes.io/name"      = "jenkins"
+        }
+      }
+      endpoints = [{
+        port          = "http"
+        path          = "/prometheus"
+        interval      = "30s"
+        scrapeTimeout = "10s"
+        basicAuth = {
+          username = {
+            name = "jenkins-vault-credentials"
+            key  = "jenkins-admin-user"
+          }
+          password = {
+            name = "jenkins-vault-credentials"
+            key  = "jenkins-admin-password"
+          }
+        }
+      }]
+    }
+  }
+
+  depends_on = [var.prometheus_stack_dependency, helm_release.jenkins]
+}

@@ -40,12 +40,21 @@ worker_node_disk_size     = 90
 
 # Certificate Manager Configuration
 acme_email = "rakan.bakir@ics.jo" # Email for ACME registration (Let's Encrypt)
+cert_manager_enable_servicemonitor = true
 
 # Monitoring Stack Configuration
 grafana_hostname          = "grafana-dev.workspace.icsdev.net"
 prometheus_storage_size   = "50Gi"
 alertmanager_storage_size = "10Gi"
 grafana_storage_size      = "10Gi"
+
+# Monitoring feature flags
+deploy_opencost          = false
+deploy_blackbox_exporter = false
+
+# Prometheus MSTeams (set deploy_prometheus_msteams=true and provide webhook URL to enable)
+deploy_prometheus_msteams      = false
+prometheus_msteams_webhook_url = ""  # e.g. https://outlook.office.com/webhook/...
 cert_issuer               = "http-01-dev"
 default_timezone          = "UTC"
 storage_class             = "csi-cinder-sc-retain" # OpenStack Cinder storage class with Retain policy (safer)
@@ -81,6 +90,7 @@ jenkins_cpu_request       = "1000m"
 jenkins_memory_limit      = "2Gi"
 jenkins_memory_request    = "1Gi"
 jenkins_storage_size      = "20Gi"
+jenkins_enable_servicemonitor = true
 
 # Keycloak-Opt Configuration
 keycloak_opt_namespace      = "keycloak-opt"

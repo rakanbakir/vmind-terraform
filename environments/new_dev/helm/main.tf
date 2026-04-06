@@ -21,6 +21,8 @@ module "cert_manager" {
   cert_manager_version = var.cert_manager_version
   acme_email           = var.acme_email
   environment          = var.environment
+  ingress_class        = "nginx"
+  enable_servicemonitor = var.cert_manager_enable_servicemonitor
 }
 
 # Nginx LoadBalancer for ingress
@@ -48,6 +50,17 @@ module "monitoring" {
   ingress_class             = "nginx"
   cert_issuer               = var.cert_issuer
   default_timezone          = var.default_timezone
+
+  # Feature flags — dashboard ConfigMaps are only created when the component is deployed
+  deploy_opencost           = var.deploy_opencost
+  deploy_blackbox_exporter  = var.deploy_blackbox_exporter
+
+  # Grafana users
+  grafana_users             = var.grafana_users
+
+  # Prometheus MSTeams
+  deploy_prometheus_msteams      = var.deploy_prometheus_msteams
+  prometheus_msteams_webhook_url = var.prometheus_msteams_webhook_url
 }
 
 # ArgoCD module for GitOps deployments
@@ -114,6 +127,8 @@ module "jenkins" {
   jenkins_site_name      = var.jenkins_site_name
   jenkins_webhook_url    = var.jenkins_webhook_url
   redis_password         = var.jenkins_redis_password
+  enable_servicemonitor       = var.jenkins_enable_servicemonitor
+  prometheus_stack_dependency = module.monitoring.kube_prometheus_stack_release
 }
 
 # External Secrets Operator module for secrets management

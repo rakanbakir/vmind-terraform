@@ -144,34 +144,9 @@ resource "kubernetes_config_map" "grafana_jenkins_dashboards" {
   depends_on = [helm_release.kube_prometheus_stack]
 }
 
-resource "kubernetes_config_map" "grafana_opentelemetry_dashboards" {
-  metadata {
-    name      = "opentelemetry-dashboards"
-    namespace = var.namespace
-    labels    = { grafana_dashboard = "1" }
-    annotations = { grafana_folder = "OpenTelemetry" }
-  }
-  data = {
-    "opentelemetry-collector.json" = file("${path.module}/../../dashboards/opentelemetry-collector.json")
-    "tempo-overview.json"          = file("${path.module}/../../dashboards/tempo-overview.json")
-  }
-  depends_on = [helm_release.kube_prometheus_stack]
-}
-
-resource "kubernetes_config_map" "grafana_pyroscope_dashboards" {
-  metadata {
-    name      = "pyroscope-dashboards"
-    namespace = var.namespace
-    labels    = { grafana_dashboard = "1" }
-    annotations = { grafana_folder = "Pyroscope" }
-  }
-  data = {
-    "pyroscope-overview.json" = file("${path.module}/../../dashboards/pyroscope-overview.json")
-  }
-  depends_on = [helm_release.kube_prometheus_stack]
-}
-
 resource "kubernetes_config_map" "grafana_opencost_dashboards" {
+  count = var.deploy_opencost ? 1 : 0
+
   metadata {
     name      = "opencost-dashboards"
     namespace = var.namespace
@@ -186,6 +161,8 @@ resource "kubernetes_config_map" "grafana_opencost_dashboards" {
 }
 
 resource "kubernetes_config_map" "grafana_blackbox_dashboards" {
+  count = var.deploy_blackbox_exporter ? 1 : 0
+
   metadata {
     name      = "blackbox-dashboards"
     namespace = var.namespace
@@ -195,7 +172,7 @@ resource "kubernetes_config_map" "grafana_blackbox_dashboards" {
   data = {
     "certificados.json" = file("${path.module}/../../dashboards/certificados.json")
   }
-  depends_on = [helm_release.kube_prometheus_stack]
+  depends_on = [helm_release.kube_prometheus_stack, var.blackbox_exporter_dependency]
 }
 
 resource "kubernetes_config_map" "grafana_applications_dashboards" {
@@ -263,3 +240,163 @@ resource "kubernetes_config_map" "grafana_cert_manager_dashboards" {
   depends_on = [helm_release.kube_prometheus_stack]
 }
 
+# ============================================================================
+# Prometheus MSTeams
+# ============================================================================
+
+resource "helm_release" "prometheus_msteams" {
+  count = var.deploy_prometheus_msteams ? 1 : 0
+
+  name             = "prometheus-msteams"
+  repository       = "https://prometheus-msteams.github.io/prometheus-msteams"
+  chart            = "prometheus-msteams"
+  version          = var.prometheus_msteams_chart_version
+  namespace        = var.prometheus_msteams_namespace
+  create_namespace = true
+
+  values = [
+    templatefile("${path.module}/../../helm_values/prometheus-msteams.yaml", {
+      teamsWebhookUrl = var.prometheus_msteams_webhook_url
+    })
+  ]
+
+  depends_on = [helm_release.kube_prometheus_stack]
+}
+
+# ============================================================================
+# Grafana User Creation Job
+# ============================================================================
+
+resource "kubernetes_job" "grafana_create_users" {
+  count = length(var.grafana_users) > 0 ? 1 : 0
+
+  metadata {
+    name      = "grafana-create-users"
+    namespace = var.namespace
+    labels = {
+      "app.kubernetes.io/name"       = "grafana-create-users"
+      "app.kubernetes.io/managed-by" = "terraform"
+    }
+  }
+
+  spec {
+    template {
+      metadata {
+        name = "grafana-create-users"
+      }
+
+      spec {
+        container {
+          name    = "create-users"
+          image   = "curlimages/curl:8.9.1"
+          command = ["/bin/sh", "-c"]
+          args = [<<-EOF
+#!/bin/sh
+set -e
+
+GRAFANA_URL="http://kube-prometheus-stack-grafana.${var.namespace}.svc.cluster.local:80"
+
+echo "Waiting for Grafana to be ready..."
+until curl -s -f "$GRAFANA_URL/api/health"; do
+  echo "Grafana not ready, waiting..."
+  sleep 10
+done
+echo "Grafana is ready!"
+
+create_user() {
+  local username=$1
+  local password=$2
+  local email=$3
+  local role=$4
+
+  echo "Processing user: $username (Role: $role)"
+
+  CHECK_RESPONSE=$(curl -s -u "admin:$GRAFANA_ADMIN_PASSWORD" \
+    "$GRAFANA_URL/api/users/lookup?loginOrEmail=$username")
+
+  if echo "$CHECK_RESPONSE" | grep -q '"id"'; then
+    echo "User '$username' already exists, updating password..."
+    USER_ID=$(echo "$CHECK_RESPONSE" | grep -o '"id":[0-9]*' | cut -d':' -f2)
+    curl -s -u "admin:$GRAFANA_ADMIN_PASSWORD" -X PUT \
+      "$GRAFANA_URL/api/admin/users/$USER_ID/password" \
+      -H "Content-Type: application/json" \
+      -d "{\"password\":\"$password\"}"
+    echo "Password updated for '$username'"
+  else
+    echo "Creating user '$username'..."
+    CREATE_RESPONSE=$(curl -s -u "admin:$GRAFANA_ADMIN_PASSWORD" -X POST \
+      "$GRAFANA_URL/api/admin/users" \
+      -H "Content-Type: application/json" \
+      -d "{\"name\":\"$username\",\"email\":\"$email\",\"login\":\"$username\",\"password\":\"$password\"}")
+    USER_ID=$(echo "$CREATE_RESPONSE" | grep -o '"id":[0-9]*' | cut -d':' -f2)
+    if [ -z "$USER_ID" ]; then
+      echo "Warning: Failed to create user '$username': $CREATE_RESPONSE"
+      return 1
+    fi
+    echo "User '$username' created with ID: $USER_ID"
+  fi
+
+  ORG_CHECK=$(curl -s -u "admin:$GRAFANA_ADMIN_PASSWORD" "$GRAFANA_URL/api/org/users")
+  if echo "$ORG_CHECK" | grep -q "\"login\":\"$username\""; then
+    curl -s -u "admin:$GRAFANA_ADMIN_PASSWORD" -X PATCH \
+      "$GRAFANA_URL/api/org/users/$USER_ID" \
+      -H "Content-Type: application/json" \
+      -d "{\"role\":\"$role\"}"
+  else
+    curl -s -u "admin:$GRAFANA_ADMIN_PASSWORD" -X POST \
+      "$GRAFANA_URL/api/org/users" \
+      -H "Content-Type: application/json" \
+      -d "{\"loginOrEmail\":\"$username\",\"role\":\"$role\"}"
+  fi
+  echo "User '$username' configured with role '$role'!"
+}
+
+echo "$GRAFANA_USERS_JSON" | while IFS='|' read -r username pass_env_key email role; do
+  [ -z "$username" ] && continue
+  password=$(eval echo "\$$pass_env_key")
+  create_user "$username" "$password" "$email" "$role" || true
+done
+
+echo "Grafana user creation completed!"
+EOF
+          ]
+
+          env {
+            name = "GRAFANA_ADMIN_PASSWORD"
+            value_from {
+              secret_key_ref {
+                name = "grafana-vault-credentials"
+                key  = "admin-password"
+              }
+            }
+          }
+
+          dynamic "env" {
+            for_each = var.grafana_users
+            iterator = user_env
+            content {
+              name = "GRAFANA_USER_PASSWORD_${upper(user_env.key)}"
+              value_from {
+                secret_key_ref {
+                  name = "grafana-vault-credentials"
+                  key  = "${user_env.key}-password"
+                }
+              }
+            }
+          }
+
+          env {
+            name  = "GRAFANA_USERS_JSON"
+            value = join("\n", [for username, user in var.grafana_users : "${username}|GRAFANA_USER_PASSWORD_${upper(username)}|${coalesce(user.email, "${username}@grafana.local")}|${user.role}"])
+          }
+        }
+
+        restart_policy = "Never"
+      }
+    }
+
+    backoff_limit = 3
+  }
+
+  depends_on = [helm_release.kube_prometheus_stack]
+}

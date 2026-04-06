@@ -1,0 +1,133 @@
+# ============================================================================
+# Prometheus MSTeams Configuration
+# ============================================================================
+
+replicaCount: 1
+
+image:
+  repository: quay.io/prometheusmsteams/prometheus-msteams
+  tag: v1.5.3
+  pullPolicy: IfNotPresent
+
+container:
+  port: 2000
+  additionalArgs:
+    - -debug
+
+service:
+  type: ClusterIP
+  port: 2000
+
+resources:
+  limits:
+    cpu: 100m
+    memory: 128Mi
+  requests:
+    cpu: 50m
+    memory: 64Mi
+
+nodeSelector: {}
+tolerations: []
+
+affinity:
+  podAntiAffinity:
+    preferredDuringSchedulingIgnoredDuringExecution:
+      - weight: 100
+        podAffinityTerm:
+          labelSelector:
+            matchExpressions:
+              - key: app.kubernetes.io/name
+                operator: In
+                values:
+                  - prometheus-msteams
+          topologyKey: kubernetes.io/hostname
+
+podSecurityContext:
+  runAsNonRoot: true
+  runAsUser: 65534
+  runAsGroup: 65534
+  fsGroup: 65534
+
+containerSecurityContext:
+  allowPrivilegeEscalation: false
+  capabilities:
+    drop:
+      - ALL
+  readOnlyRootFilesystem: true
+  runAsNonRoot: true
+  runAsUser: 65534
+
+extraEnvs:
+  HTTP_PROXY: ""
+  HTTPS_PROXY: ""
+
+# Microsoft Teams webhook — injected from Terraform variable
+connectors:
+  - alerts: ${teamsWebhookUrl}
+
+customCardTemplate: |
+  {{ define "teams.card" }}
+  {{- $externalURL := .ExternalURL -}}
+  {{- $firingCount := 0 -}}
+  {{- $resolvedCount := 0 -}}
+  {{- $firingAlerts := list -}}
+  {{- $resolvedAlerts := list -}}
+  {{- range .Alerts -}}
+    {{- if eq .Status "firing" -}}
+      {{- $firingCount = add $firingCount 1 -}}
+      {{- $firingAlerts = append $firingAlerts . -}}
+    {{- else -}}
+      {{- $resolvedCount = add $resolvedCount 1 -}}
+      {{- $resolvedAlerts = append $resolvedAlerts . -}}
+    {{- end -}}
+  {{- end -}}
+  {{- $sortedAlerts := concat $firingAlerts $resolvedAlerts -}}
+  {
+    "@type": "MessageCard",
+    "@context": "https://schema.org/extensions",
+    "summary": "{{ if gt $firingCount 0 }}🚨 {{ $firingCount }} Alert(s) Firing{{ end }}{{ if gt $resolvedCount 0 }}{{ if gt $firingCount 0 }} | {{ end }}✅ {{ $resolvedCount }} Resolved{{ end }}",
+    "themeColor": "{{ if gt $firingCount 0 }}FF0000{{ else }}00FF00{{ end }}",
+    "title": "{{ if gt $firingCount 0 }}🚨 Kubernetes Alerts - {{ $firingCount }} Firing{{ if gt $resolvedCount 0 }}, {{ $resolvedCount }} Resolved{{ end }}{{ else }}✅ Alerts Resolved - {{ $resolvedCount }} Alert(s){{ end }}",
+    "text": "**Alert Summary**",
+    "sections": [
+      {{- $firstSection := true -}}
+      {{- range $sortedAlerts -}}
+        {{- if not $firstSection }},{{ end -}}
+        {{- $firstSection = false -}}
+        {
+          "activityTitle": "{{ if eq .Status "firing" }}🔴{{ else }}✅{{ end }} {{ .Labels.alertname }}",
+          "activitySubtitle": "{{ .Status | title }} | {{ .Labels.severity | default "warning" | title }} | {{ .Labels.namespace | default "default" }}",
+          "facts": [
+            { "name": "Status",    "value": "{{ .Status | title }}" },
+            { "name": "Severity",  "value": "{{ .Labels.severity | default "warning" | title }}" },
+            { "name": "Namespace", "value": "{{ .Labels.namespace | default "default" }}" },
+            { "name": "Started At","value": "{{ .StartsAt.Format "2006-01-02 15:04:05 UTC" }}" },
+            { "name": "Summary",   "value": "{{ .Annotations.summary | default .Annotations.description | default "No summary available" }}" }
+          ],
+          "markdown": true
+        }
+      {{- end }}
+    ],
+    "potentialAction": [{
+      "@type": "OpenUri",
+      "name": "View in AlertManager",
+      "targets": [{ "os": "default", "uri": "{{ $externalURL }}" }]
+    }]
+  }
+  {{ end }}
+
+# Prometheus ServiceMonitor
+metrics:
+  serviceMonitor:
+    enabled: true
+    additionalLabels:
+      release: kube-prometheus-stack
+    honorLabels: false
+    namespace: monitoring
+    namespaceSelector: {}
+    scrapeInterval: 30s
+
+podAnnotations:
+  prometheus.io/scrape: "true"
+  prometheus.io/port: "2000"
+  prometheus.io/path: "/metrics"

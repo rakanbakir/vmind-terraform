@@ -71,3 +71,69 @@ variable "default_timezone" {
   type        = string
   default     = "UTC"
 }
+
+# ============================================================================
+# Dashboard feature flags
+# ============================================================================
+
+variable "deploy_opencost" {
+  description = "Create OpenCost Grafana dashboard ConfigMaps"
+  type        = bool
+  default     = false
+}
+
+variable "deploy_blackbox_exporter" {
+  description = "Create Blackbox Exporter Grafana dashboard ConfigMap"
+  type        = bool
+  default     = false
+}
+
+variable "blackbox_exporter_dependency" {
+  description = "Dependency on the blackbox-exporter Helm release (ensures CRDs exist before dashboard)"
+  type        = any
+  default     = null
+}
+
+# ============================================================================
+# Grafana Users
+# ============================================================================
+
+variable "grafana_users" {
+  description = "Map of Grafana users to create. Each entry: { password, email (optional), role }"
+  type = map(object({
+    password = string
+    email    = optional(string)
+    role     = string
+  }))
+  default   = {}
+  sensitive = true
+}
+
+# ============================================================================
+# Prometheus MSTeams
+# ============================================================================
+
+variable "deploy_prometheus_msteams" {
+  description = "Deploy Prometheus MSTeams integration for alert notifications"
+  type        = bool
+  default     = false
+}
+
+variable "prometheus_msteams_chart_version" {
+  description = "Prometheus MSTeams Helm chart version"
+  type        = string
+  default     = "1.3.6"
+}
+
+variable "prometheus_msteams_namespace" {
+  description = "Namespace for Prometheus MSTeams"
+  type        = string
+  default     = "monitoring"
+}
+
+variable "prometheus_msteams_webhook_url" {
+  description = "Microsoft Teams webhook URL for Prometheus alert notifications"
+  type        = string
+  default     = ""
+  sensitive   = true
+}

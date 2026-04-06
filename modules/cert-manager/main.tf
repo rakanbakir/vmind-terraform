@@ -12,6 +12,21 @@ resource "helm_release" "cert_manager" {
     value = "true"
   }
 
+  set {
+    name  = "prometheus.enabled"
+    value = "true"
+  }
+
+  set {
+    name  = "prometheus.servicemonitor.enabled"
+    value = tostring(var.enable_servicemonitor)
+  }
+
+  set {
+    name  = "prometheus.servicemonitor.labels.release"
+    value = "kube-prometheus-stack"
+  }
+
   values = [file(var.values_file)]
 
   wait          = true
