@@ -14,27 +14,3 @@ module "opencost" {
   # Removed AWS-specific arguments for VKE compatibility
 }
 
-# OpenCost Dashboard ConfigMaps for Grafana
-# ============================================================================
-
-resource "kubernetes_config_map" "grafana_opencost_dashboards" {
-
-  metadata {
-    name      = "opencost-dashboards"
-    namespace = "monitoring"
-    labels = {
-      grafana_dashboard = "1"
-    }
-    annotations = {
-      grafana_folder = "OpenCost"
-    }
-  }
-
-  data = {
-    "opencost-overview.json"  = file("${path.module}/../../../dashboards/opencost-overview.json")
-    "opencost-namespace.json" = file("${path.module}/../../../dashboards/opencost-namespace.json")
-  }
-
-  depends_on = [module.monitoring]
-}
-

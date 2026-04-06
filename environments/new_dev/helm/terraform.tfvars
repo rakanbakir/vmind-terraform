@@ -51,11 +51,12 @@ default_timezone          = "UTC"
 storage_class             = "csi-cinder-sc-retain" # OpenStack Cinder storage class with Retain policy (safer)
 
 # ArgoCD Configuration
-argocd_namespace         = "argocd"
-argocd_enable_deployment = true
-argocd_hostname          = "argocd-dev.workspace.icsdev.net"
-argocd_admin_password    = "changeme-argocd" # Change this securely in production
-argocd_chart_version     = "7.3.4"
+argocd_namespace          = "argocd"
+argocd_enable_deployment  = true
+argocd_hostname           = "argocd-dev.workspace.icsdev.net"
+argocd_admin_password     = "changeme-argocd" # Change this securely in production
+argocd_chart_version      = "7.3.4"
+enable_argocd_monitoring  = true
 
 # Harbor Container Registry Configuration
 harbor_namespace         = "harbor"
@@ -121,6 +122,18 @@ vault_hostname              = "vault-dev.workspace.icsdev.net"
 # OpenCost
 opencost_enable_ingress = false
 opencost_hostname       = "opencost-dev.workspace.icsdev.net"
+
+# Loki Log Aggregation + Promtail
+loki_deploy_loki         = true
+loki_deploy_promtail     = true
+loki_namespace           = "loki"
+loki_chart_version       = "6.18.0"
+loki_promtail_chart_version = "6.16.6"
+loki_storage_size        = "50Gi"
+loki_cpu_request         = "200m"
+loki_cpu_limit           = "500m"
+loki_memory_request      = "256Mi"
+loki_memory_limit        = "512Mi"
 
 # MinIO Configuration (S3-compatible object storage)
 minio_namespace              = "minio"

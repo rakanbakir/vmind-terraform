@@ -12,3 +12,8 @@ output "kube_prometheus_stack_version" {
   description = "Helm chart version deployed"
   value       = helm_release.kube_prometheus_stack.version
 }
+
+output "kube_prometheus_stack_release" {
+  description = "kube-prometheus-stack Helm release object (for use as a dependency)"
+  value       = helm_release.kube_prometheus_stack
+}

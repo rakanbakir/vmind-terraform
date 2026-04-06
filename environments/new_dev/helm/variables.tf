@@ -89,6 +89,12 @@ variable "argocd_chart_version" {
   default     = "7.3.4"
 }
 
+variable "enable_argocd_monitoring" {
+  type        = bool
+  description = "Enable ArgoCD metrics services and Prometheus ServiceMonitors"
+  default     = false
+}
+
 # ============================================================================
 # Harbor Variables
 # ============================================================================
@@ -561,6 +567,69 @@ variable "minio_default_buckets" {
   type        = string
   description = "Comma-separated list of buckets to create at installation"
   default     = ""
+}
+
+# ============================================================================
+# Loki Variables
+# ============================================================================
+variable "loki_deploy_loki" {
+  type        = bool
+  description = "Deploy Loki log aggregation system"
+  default     = true
+}
+
+variable "loki_deploy_promtail" {
+  type        = bool
+  description = "Deploy Promtail log shipping agent"
+  default     = true
+}
+
+variable "loki_namespace" {
+  type        = string
+  description = "Kubernetes namespace for Loki and Promtail"
+  default     = "loki"
+}
+
+variable "loki_chart_version" {
+  type        = string
+  description = "Loki Helm chart version"
+  default     = "6.18.0"
+}
+
+variable "loki_promtail_chart_version" {
+  type        = string
+  description = "Promtail Helm chart version"
+  default     = "6.16.6"
+}
+
+variable "loki_storage_size" {
+  type        = string
+  description = "Loki persistent volume size"
+  default     = "50Gi"
+}
+
+variable "loki_cpu_request" {
+  type        = string
+  description = "Loki CPU request"
+  default     = "200m"
+}
+
+variable "loki_cpu_limit" {
+  type        = string
+  description = "Loki CPU limit"
+  default     = "500m"
+}
+
+variable "loki_memory_request" {
+  type        = string
+  description = "Loki memory request"
+  default     = "256Mi"
+}
+
+variable "loki_memory_limit" {
+  type        = string
+  description = "Loki memory limit"
+  default     = "512Mi"
 }
 
 # opencost variables

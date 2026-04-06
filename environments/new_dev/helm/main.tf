@@ -52,10 +52,12 @@ module "monitoring" {
 
 # ArgoCD module for GitOps deployments
 module "argocd" {
-  source         = "../../../modules/argocd"
-  namespace      = var.argocd_namespace
-  values_file    = "../../../helm_values/argocd-values.yaml"
-  argocd_version = var.argocd_chart_version
+  source                      = "../../../modules/argocd"
+  namespace                   = var.argocd_namespace
+  values_file                 = "../../../helm_values/argocd-values.yaml"
+  argocd_version              = var.argocd_chart_version
+  enable_argocd_monitoring    = var.enable_argocd_monitoring
+  prometheus_stack_dependency = module.monitoring.kube_prometheus_stack_release
 }
 
 # Harbor module for container image registry
@@ -189,6 +191,29 @@ module "minio" {
   memory_request         = var.minio_memory_request
   memory_limit           = var.minio_memory_limit
   default_buckets        = var.minio_default_buckets
+}
+
+# Loki log aggregation + Promtail log shipper
+module "loki" {
+  source = "../../../modules/loki"
+
+  deploy_loki          = var.loki_deploy_loki
+  deploy_promtail      = var.loki_deploy_promtail
+  loki_namespace       = var.loki_namespace
+  loki_chart_version   = var.loki_chart_version
+  loki_values_file     = "../../../helm_values/loki.yaml"
+  promtail_values_file = "../../../helm_values/promtail.yaml"
+  promtail_namespace   = var.loki_namespace
+  promtail_chart_version = var.loki_promtail_chart_version
+  loki_storage_size    = var.loki_storage_size
+  loki_storage_class   = var.storage_class
+  loki_cpu_request     = var.loki_cpu_request
+  loki_cpu_limit       = var.loki_cpu_limit
+  loki_memory_request  = var.loki_memory_request
+  loki_memory_limit    = var.loki_memory_limit
+
+  deploy_kube_prometheus_stack = true
+  monitoring_dependency        = module.monitoring.kube_prometheus_stack_release
 }
 
 # Vault module for secrets management
