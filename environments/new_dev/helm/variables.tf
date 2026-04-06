@@ -50,8 +50,14 @@ variable "grafana_storage_size" {
 
 variable "deploy_blackbox_exporter" {
   type        = bool
-  description = "Create Blackbox Exporter Grafana dashboard ConfigMap"
+  description = "Deploy Prometheus Blackbox Exporter for endpoint and SSL probing"
   default     = false
+}
+
+variable "blackbox_exporter_chart_version" {
+  type        = string
+  description = "Prometheus Blackbox Exporter Helm chart version"
+  default     = "11.8.0"
 }
 
 # ============================================================================

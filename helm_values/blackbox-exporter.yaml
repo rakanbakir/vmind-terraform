@@ -1,0 +1,161 @@
+# Values for prometheus-blackbox-exporter
+# Installs into the monitoring namespace alongside kube-prometheus-stack
+
+# Enable the release label so kube-prometheus-stack's Prometheus picks up
+# the ServiceMonitor automatically
+releaseLabel: true
+
+resources:
+  limits:
+    cpu: 50m
+    memory: 64Mi
+  requests:
+    cpu: 10m
+    memory: 32Mi
+
+# Blackbox probe modules configuration
+config:
+  modules:
+    http_2xx:
+      prober: http
+      timeout: 10s
+      http:
+        valid_http_versions: ["HTTP/1.1", "HTTP/2.0"]
+        valid_status_codes: []  # defaults to 2xx
+        method: GET
+        follow_redirects: true
+        preferred_ip_protocol: "ip4"
+    http_post_2xx:
+      prober: http
+      timeout: 10s
+      http:
+        method: POST
+        valid_status_codes: []
+        preferred_ip_protocol: "ip4"
+    tcp_connect:
+      prober: tcp
+      timeout: 10s
+    icmp:
+      prober: icmp
+      timeout: 10s
+      icmp:
+        preferred_ip_protocol: "ip4"
+
+serviceMonitor:
+  enabled: true
+
+  defaults:
+    interval: 30s
+    scrapeTimeout: 10s
+    module: http_2xx
+    labels:
+      release: kube-prometheus-stack
+
+  targets:
+    # ----- vmind dev environment (workspace.icsdev.net) -----
+    - name: argocd-dev
+      url: https://argocd-dev.workspace.icsdev.net
+      module: http_2xx
+      interval: 60s
+      scrapeTimeout: 15s
+    - name: jenkins-dev
+      url: https://jenkins-dev.workspace.icsdev.net/login?from=%2F
+      module: http_2xx
+      interval: 60s
+      scrapeTimeout: 15s
+    - name: grafana-dev
+      url: https://grafana-dev.workspace.icsdev.net/
+      module: http_2xx
+      interval: 60s
+      scrapeTimeout: 15s
+    - name: vault-dev
+      url: https://vault-dev.workspace.icsdev.net
+      module: http_2xx
+      interval: 60s
+      scrapeTimeout: 15s
+    - name: keycloak-dev
+      url: https://keycloak-dev.workspace.icsdev.net
+      module: http_2xx
+      interval: 60s
+      scrapeTimeout: 15s
+    - name: registry-dev
+      url: https://registry-dev.workspace.icsdev.net/api/v2.0/health
+      module: http_2xx
+      interval: 60s
+      scrapeTimeout: 15s
+    - name: minio-dev
+      url: https://minio-dev.workspace.icsdev.net/minio/health/live
+      module: http_2xx
+      interval: 60s
+      scrapeTimeout: 15s
+    - name: minio-console-dev
+      url: https://minio-console-dev.workspace.icsdev.net
+      module: http_2xx
+      interval: 60s
+      scrapeTimeout: 15s
+    - name: demo-fe-academy
+      url: https://demo-fe-academy.workspace.icsdev.net/
+      module: http_2xx
+      interval: 60s
+      scrapeTimeout: 15s
+    - name: demo-be-academy
+      url: https://demo-be-academy.workspace.icsdev.net/api/v1/health
+      module: http_2xx
+      interval: 60s
+      scrapeTimeout: 15s
+
+  selfMonitor:
+    enabled: true
+    labels:
+      release: kube-prometheus-stack
+
+# Expose a PrometheusRule with basic blackbox alerts
+prometheusRule:
+  enabled: true
+  additionalLabels:
+    release: kube-prometheus-stack
+  rules:
+    - alert: BlackboxProbeFailed
+      expr: probe_success == 0
+      for: 5m
+      labels:
+        severity: critical
+      annotations:
+        summary: "Blackbox probe failed (instance {{ $labels.instance }})"
+        description: "Probe failed for target {{ $labels.instance }}. Module: {{ $labels.module }}."
+
+    - alert: BlackboxSlowProbe
+      expr: avg_over_time(probe_duration_seconds[1m]) > 5
+      for: 5m
+      labels:
+        severity: warning
+      annotations:
+        summary: "Blackbox probe slow (instance {{ $labels.instance }})"
+        description: "Blackbox probe took more than 5s to complete for {{ $labels.instance }}."
+
+    - alert: BlackboxProbeHttpFailure
+      expr: probe_http_status_code <= 199 OR probe_http_status_code >= 400
+      for: 5m
+      labels:
+        severity: critical
+      annotations:
+        summary: "Blackbox probe HTTP failure (instance {{ $labels.instance }})"
+        description: "HTTP status code is not 200-399 for {{ $labels.instance }}."
+
+    - alert: BlackboxSslCertificateWillExpireSoon
+      expr: 0 < round((last_over_time(probe_ssl_earliest_cert_expiry[10m]) - time()) / 86400, 0.1) < 30
+      for: 0m
+      labels:
+        severity: warning
+      annotations:
+        summary: "Blackbox SSL certificate expiring soon (instance {{ $labels.instance }})"
+        description: "SSL certificate expires in {{ $value }} days for {{ $labels.instance }}."
+
+    - alert: BlackboxSslCertificateExpired
+      expr: round((last_over_time(probe_ssl_earliest_cert_expiry[10m]) - time()) / 86400, 0.1) < 0
+      for: 0m
+      labels:
+        severity: critical
+      annotations:
+        summary: "Blackbox SSL certificate expired (instance {{ $labels.instance }})"
+        description: "SSL certificate expired {{ $value }} days ago for {{ $labels.instance }}."

@@ -53,7 +53,8 @@ module "monitoring" {
 
   # Feature flags — dashboard ConfigMaps are only created when the component is deployed
   deploy_opencost           = var.deploy_opencost
-  deploy_blackbox_exporter  = var.deploy_blackbox_exporter
+  deploy_blackbox_exporter        = var.deploy_blackbox_exporter
+  blackbox_exporter_dependency    = module.blackbox_exporter.blackbox_exporter_release
 
   # Grafana users
   grafana_users             = var.grafana_users
@@ -229,6 +230,16 @@ module "loki" {
 
   deploy_kube_prometheus_stack = true
   monitoring_dependency        = module.monitoring.kube_prometheus_stack_release
+}
+
+# Blackbox Exporter module for endpoint and SSL probing
+module "blackbox_exporter" {
+  source = "../../../modules/blackbox-exporter"
+
+  namespace                       = "monitoring"
+  deploy_blackbox_exporter        = var.deploy_blackbox_exporter
+  blackbox_exporter_chart_version = var.blackbox_exporter_chart_version
+  prometheus_stack_dependency     = module.monitoring.kube_prometheus_stack_release
 }
 
 # Vault module for secrets management

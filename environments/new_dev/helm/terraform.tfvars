@@ -50,7 +50,8 @@ grafana_storage_size      = "10Gi"
 
 # Monitoring feature flags
 deploy_opencost          = false
-deploy_blackbox_exporter = false
+deploy_blackbox_exporter        = true
+blackbox_exporter_chart_version = "11.8.0"
 
 # Prometheus MSTeams (set deploy_prometheus_msteams=true and provide webhook URL to enable)
 deploy_prometheus_msteams      = false

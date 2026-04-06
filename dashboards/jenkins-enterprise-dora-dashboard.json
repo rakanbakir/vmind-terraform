@@ -22,7 +22,10 @@
         "name": "jenkins_job",
         "label": "Jenkins Job",
         "type": "query",
-        "datasource": "Prometheus",
+        "datasource": {
+          "type": "prometheus",
+          "uid": "prometheus"
+        },
         "refresh": 2,
         "query": "label_values(default_jenkins_builds_build_result, jenkins_job)",
         "multi": false,
@@ -51,7 +54,10 @@
     {
       "type": "stat",
       "title": "Jenkins Up",
-      "datasource": "Prometheus",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
       "targets": [
         {
           "expr": "min(default_jenkins_up)",
@@ -69,7 +75,10 @@
     {
       "type": "stat",
       "title": "Uptime (hours)",
-      "datasource": "Prometheus",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
       "targets": [
         {
           "expr": "max(default_jenkins_uptime) / 3600000",
@@ -87,7 +96,10 @@
     {
       "type": "stat",
       "title": "Nodes Online",
-      "datasource": "Prometheus",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
       "targets": [
         {
           "expr": "sum(default_jenkins_nodes_online)",
@@ -105,7 +117,10 @@
     {
       "type": "stat",
       "title": "Jenkins Version",
-      "datasource": "Prometheus",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
       "targets": [
         {
           "expr": "group(default_jenkins_version_info) by (version)",
@@ -138,7 +153,10 @@
     {
       "type": "stat",
       "title": "Quietdown Mode",
-      "datasource": "Prometheus",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
       "targets": [
         {
           "expr": "max(default_jenkins_quietdown)",
@@ -167,7 +185,10 @@
     {
       "type": "graph",
       "title": "Executors Status",
-      "datasource": "Prometheus",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
       "targets": [
         {
           "expr": "sum(default_jenkins_executors_busy)",
@@ -197,7 +218,10 @@
     {
       "type": "stat",
       "title": "Queue Length",
-      "datasource": "Prometheus",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
       "targets": [
         {
           "expr": "avg(default_jenkins_executors_queue_length)",
@@ -226,7 +250,10 @@
     {
       "type": "stat",
       "title": "Total Builds",
-      "datasource": "Prometheus",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
       "targets": [
         {
           "expr": "count by(jenkins_job) (default_jenkins_builds_build_result{jenkins_job=~\"$jenkins_job\"})",
@@ -244,7 +271,10 @@
     {
       "type": "stat",
       "title": "Success Builds",
-      "datasource": "Prometheus",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
       "targets": [
         {
           "expr": "count by(jenkins_job) (default_jenkins_builds_build_result{jenkins_job=~\"$jenkins_job\",build_result=\"SUCCESS\"})",
@@ -262,7 +292,10 @@
     {
       "type": "stat",
       "title": "Failed Builds",
-      "datasource": "Prometheus",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
       "targets": [
         {
           "expr": "count by(jenkins_job) (default_jenkins_builds_build_result{jenkins_job=~\"$jenkins_job\",build_result=~\"FAILURE|ABORTED|UNSTABLE\"})",
@@ -280,7 +313,10 @@
     {
       "type": "stat",
       "title": "Avg Build Duration (s)",
-      "datasource": "Prometheus",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
       "targets": [
         {
           "expr": "avg(default_jenkins_builds_last_build_duration_milliseconds{jenkins_job=~\"$jenkins_job\"}) / 1000",
@@ -298,7 +334,10 @@
     {
       "type": "stat",
       "title": "Avg Queue Wait Time (s)",
-      "datasource": "Prometheus",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
       "targets": [
         {
           "expr": "avg(default_jenkins_builds_last_build_waiting_milliseconds{jenkins_job=~\"$jenkins_job\"}) / 1000",
@@ -316,7 +355,10 @@
     {
       "type": "stat",
       "title": "Success Rate %",
-      "datasource": "Prometheus",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
       "targets": [
         {
           "expr": "(count(default_jenkins_builds_build_result{jenkins_job=~\"$jenkins_job\",build_result=\"SUCCESS\"}) / count(default_jenkins_builds_build_result{jenkins_job=~\"$jenkins_job\"})) * 100",
@@ -353,7 +395,10 @@
     {
       "type": "graph",
       "title": "Plugins Status",
-      "datasource": "Prometheus",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
       "targets": [
         {
           "expr": "sum(jenkins_plugins_active)",
@@ -383,7 +428,10 @@
     {
       "type": "graph",
       "title": "Health Checks",
-      "datasource": "Prometheus",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
       "targets": [
         {
           "expr": "avg(jenkins_health_check_score)",
@@ -416,7 +464,10 @@
     {
       "type": "stat",
       "title": "Deployment Frequency (builds/day)",
-      "datasource": "Prometheus",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
       "targets": [
         {
           "expr": "sum by(jenkins_job) (increase(default_jenkins_builds_build_result{jenkins_job=~\"$jenkins_job\",build_result=\"SUCCESS\"}[1d]))",
@@ -439,7 +490,10 @@
     {
       "type": "stat",
       "title": "Lead Time (s)",
-      "datasource": "Prometheus",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
       "targets": [
         {
           "expr": "avg(default_jenkins_builds_last_build_duration_milliseconds{jenkins_job=~\"$jenkins_job\"} + default_jenkins_builds_last_build_waiting_milliseconds{jenkins_job=~\"$jenkins_job\"}) / 1000",
@@ -457,7 +511,10 @@
     {
       "type": "stat",
       "title": "Change Failure Rate (%)",
-      "datasource": "Prometheus",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
       "targets": [
         {
           "expr": "(count(default_jenkins_builds_build_result{jenkins_job=~\"$jenkins_job\",build_result=~\"FAILURE|ABORTED|UNSTABLE\"}) / count(default_jenkins_builds_build_result{jenkins_job=~\"$jenkins_job\"})) * 100",
@@ -483,7 +540,10 @@
     {
       "type": "stat",
       "title": "MTTR (s)",
-      "datasource": "Prometheus",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
       "targets": [
         {
           "expr": "avg(default_jenkins_builds_last_build_duration_milliseconds{jenkins_job=~\"$jenkins_job\"}) / 1000",
