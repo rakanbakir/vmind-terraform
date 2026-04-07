@@ -13,7 +13,13 @@ variable "values_file" {
 variable "kube_prometheus_stack_version" {
   description = "Helm chart version for kube-prometheus-stack"
   type        = string
-  default     = "61.2.0"
+  default     = "80.10.0"
+}
+
+variable "prometheus_operator_version" {
+  description = "Prometheus Operator image tag (app version of kube-prometheus-stack chart)"
+  type        = string
+  default     = "v0.87.1"
 }
 
 variable "environment" {

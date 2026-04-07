@@ -11,6 +11,11 @@ resource "helm_release" "kube_prometheus_stack" {
   values = [
     file(var.values_file),
     yamlencode({
+      prometheusOperator = {
+        image = {
+          tag = var.prometheus_operator_version
+        }
+      }
       prometheus = {
         prometheusSpec = {
           externalLabels = {

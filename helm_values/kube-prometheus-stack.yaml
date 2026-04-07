@@ -1,10 +1,21 @@
+# Chart:              kube-prometheus-stack-80.10.0
+# Prometheus Operator: v0.87.1
+# Namespace:           monitoring
+# Status:              Deployed
+
 # CRDs configuration
 crds:
   enabled: true
   upgradeJob:
     enabled: true
+    forceConflicts: true   # Required to resolve field-manager conflicts during chart upgrades
   alertmanagerconfigs:
     enabled: true
+
+# Prometheus Operator configuration
+prometheusOperator:
+  image:
+    tag: v0.87.1
 
 # Prometheus configuration
 prometheus:
@@ -244,15 +255,15 @@ grafana:
           allowUiUpdates: true
           options:
             path: /var/lib/grafana/dashboards/argocd
-        # - name: kubernetes  # commented out: conflicts with sidecarProvider (K8S Dashboard, Kubernetes EKS Cluster)
-        #   orgId: 1
-        #   folder: Kubernetes
-        #   type: file
-        #   disableDeletion: false
-        #   updateIntervalSeconds: 10
-        #   allowUiUpdates: true
-        #   options:
-        #     path: /var/lib/grafana/dashboards/kubernetes
+        - name: kubernetes  # commented out: conflicts with sidecarProvider (K8S Dashboard, Kubernetes EKS Cluster)
+          orgId: 1
+          folder: Kubernetes
+          type: file
+          disableDeletion: false
+          updateIntervalSeconds: 10
+          allowUiUpdates: true
+          options:
+            path: /var/lib/grafana/dashboards/kubernetes
         - name: karpenter
           orgId: 1
           folder: Karpenter
@@ -280,15 +291,15 @@ grafana:
           allowUiUpdates: true
           options:
             path: /var/lib/grafana/dashboards/jenkins
-        # - name: loki  # commented out: conflicts with sidecarProvider (Logs / App)
-        #   orgId: 1
-        #   folder: Loki
-        #   type: file
-        #   disableDeletion: false
-        #   updateIntervalSeconds: 10
-        #   allowUiUpdates: true
-        #   options:
-        #     path: /var/lib/grafana/dashboards/loki
+        - name: loki  # commented out: conflicts with sidecarProvider (Logs / App)
+          orgId: 1
+          folder: Loki
+          type: file
+          disableDeletion: false
+          updateIntervalSeconds: 10
+          allowUiUpdates: true
+          options:
+            path: /var/lib/grafana/dashboards/loki
         - name: opentelemetry
           orgId: 1
           folder: OpenTelemetry
@@ -334,15 +345,15 @@ grafana:
           allowUiUpdates: true
           options:
             path: /var/lib/grafana/dashboards/alerts
-        # - name: hpa  # commented out: conflicts with sidecarProvider (Horizontal Pod Autoscaler)
-        #   orgId: 1
-        #   folder: HPA
-        #   type: file
-        #   disableDeletion: false
-        #   updateIntervalSeconds: 10
-        #   allowUiUpdates: true
-        #   options:
-        #     path: /var/lib/grafana/dashboards/hpa
+        - name: hpa  # commented out: conflicts with sidecarProvider (Horizontal Pod Autoscaler)
+          orgId: 1
+          folder: HPA
+          type: file
+          disableDeletion: false
+          updateIntervalSeconds: 10
+          allowUiUpdates: true
+          options:
+            path: /var/lib/grafana/dashboards/hpa
         - name: nginx-ingress
           orgId: 1
           folder: nginx-ingress
@@ -361,24 +372,24 @@ grafana:
           allowUiUpdates: true
           options:
             path: /var/lib/grafana/dashboards/cert-manager
-        # - name: blackbox  # commented out: conflicts with sidecarProvider (Certificados TLS)
-        #   orgId: 1
-        #   folder: Blackbox
-        #   type: file
-        #   disableDeletion: false
-        #   updateIntervalSeconds: 10
-        #   allowUiUpdates: true
-        #   options:
-        #     path: /var/lib/grafana/dashboards/blackbox
-        # - name: logs
-        #   orgId: 1
-        #   folder: Logs
-        #   type: file
-        #   disableDeletion: false
-        #   updateIntervalSeconds: 10
-        #   allowUiUpdates: true
-        #   options:
-        #     path: /var/lib/grafana/dashboards/logs
+        - name: blackbox  # commented out: conflicts with sidecarProvider (Certificados TLS)
+          orgId: 1
+          folder: Blackbox
+          type: file
+          disableDeletion: false
+          updateIntervalSeconds: 10
+          allowUiUpdates: true
+          options:
+            path: /var/lib/grafana/dashboards/blackbox
+        - name: logs
+          orgId: 1
+          folder: Logs
+          type: file
+          disableDeletion: false
+          updateIntervalSeconds: 10
+          allowUiUpdates: true
+          options:
+            path: /var/lib/grafana/dashboards/logs
 
   # Sidecar configuration for dynamic ConfigMap dashboards
   sidecar:
@@ -468,15 +479,15 @@ grafana:
         gnetId: 12006
         revision: 1
         datasource: Prometheus
-    # loki:
-    #   loki-logs:
-    #     gnetId: 13639
-    #     revision: 2
-    #     datasource: Loki
-      # loki-logs-extended:
-      #   gnetId: 22145
-      #   revision: 3
-      #   datasource: Loki
+    loki:
+      loki-logs:
+        gnetId: 13639
+        revision: 2
+        datasource: Loki
+      loki-logs-extended:
+        gnetId: 22145
+        revision: 3
+        datasource: Loki
     vault:
       dashboard-12904:
         gnetId: 12904
@@ -504,11 +515,11 @@ grafana:
         gnetId: 12680
         revision: 1
         datasource: Prometheus
-    # cert-manager:
-    #   dashboard-20842:
-    #     gnetId: 20842
-    #     revision: 1
-    #     datasource: Prometheus
+    cert-manager:
+      dashboard-20842:
+        gnetId: 20842
+        revision: 1
+        datasource: Prometheus
     blackbox:
       blackbox-exporter:
         gnetId: 7587
@@ -623,14 +634,6 @@ nodeExporter:
 # Kube State Metrics configuration
 kubeStateMetrics:
   enabled: true
-
-# Disable default CRDs since we manage them separately
-crds:
-  enabled: true
-  upgradeJob:
-    enabled: true
-  alertmanagerconfigs:
-    enabled: true
 
 # Default rules configuration
 defaultRules:
