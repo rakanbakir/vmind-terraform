@@ -114,12 +114,12 @@ alertmanager:
 
 # Grafana configuration
 grafana:
-  # Admin password is managed by Vault via External Secrets Operator
+  # Admin credentials are managed by Vault via External Secrets Operator
   # Secret: grafana-vault-credentials (created by ExternalSecret in vault-grafana-secrets.tf)
-  # admin:
-  #   existingSecret: "grafana-vault-credentials"
-  #   userKey: "admin-user"
-  #   passwordKey: "admin-password"
+  admin:
+    existingSecret: "grafana-vault-credentials"
+    userKey: "admin-user"
+    passwordKey: "admin-password"
   grafana.ini:
     server:
       root_url: "https://${var_kube_prometheus_stack_grafana_hostname}"
