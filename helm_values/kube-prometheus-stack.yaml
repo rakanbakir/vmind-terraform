@@ -1075,7 +1075,7 @@ additionalPrometheusRulesMap:
               summary: "Nginx config reload failed."
             expr: |
               sum(
-                nginx_ingress_controller_config_last_reload_successful{job=~".*external-ingress-nginx-controller-metrics"}
+                nginx_ingress_controller_config_last_reload_successful{job=~".*ingress-nginx-controller.*"}
               ) by (cluster, job, controller_class)
               == 0
             for: 5m
@@ -1092,7 +1092,7 @@ additionalPrometheusRulesMap:
                 sum(
                   rate(
                     nginx_ingress_controller_requests{
-                      job=~".*external-ingress-nginx-controller-metrics",
+                      job=~".*ingress-nginx-controller.*",
                       status=~"^4.*",
                       ingress!~""
                     }[5m]
@@ -1102,7 +1102,7 @@ additionalPrometheusRulesMap:
                 sum(
                   rate(
                     nginx_ingress_controller_requests{
-                      job=~".*external-ingress-nginx-controller-metrics",
+                      job=~".*ingress-nginx-controller.*",
                       ingress!~""
                     }[5m]
                   )
@@ -1113,7 +1113,7 @@ additionalPrometheusRulesMap:
               sum(
                 rate(
                   nginx_ingress_controller_requests{
-                    job=~".*external-ingress-nginx-controller-metrics",
+                    job=~".*ingress-nginx-controller.*",
                     ingress!~""
                   }[5m]
                 )
@@ -1132,7 +1132,7 @@ additionalPrometheusRulesMap:
                 sum(
                   rate(
                     nginx_ingress_controller_requests{
-                      job=~".*external-ingress-nginx-controller-metrics",
+                      job=~".*ingress-nginx-controller.*",
                       status=~"^5.*",
                       ingress!~""
                     }[5m]
@@ -1142,7 +1142,7 @@ additionalPrometheusRulesMap:
                 sum(
                   rate(
                     nginx_ingress_controller_requests{
-                      job=~".*external-ingress-nginx-controller-metrics",
+                      job=~".*ingress-nginx-controller.*",
                       ingress!~""
                     }[5m]
                   )
@@ -1153,7 +1153,7 @@ additionalPrometheusRulesMap:
               sum(
                 rate(
                   nginx_ingress_controller_requests{
-                    job=~".*external-ingress-nginx-controller-metrics",
+                    job=~".*ingress-nginx-controller.*",
                     ingress!~""
                   }[5m]
                 )
@@ -1227,7 +1227,7 @@ kubelet:
   enabled: true
   serviceMonitor:
     # Enable resource metrics for VKE
-    resource: true
+    resource: false
     # Enable probes endpoint
     probes: true
     # Use insecure skip verify for self-signed certificates
@@ -1236,12 +1236,12 @@ kubelet:
 
 # Enable kube-controller-manager scraping for VKE
 kubeControllerManager:
-  enabled: true
+  enabled: false
 
 # Enable kube-scheduler scraping for VKE
 kubeScheduler:
-  enabled: true
+  enabled: false
 
 # Enable etcd scraping for VKE
 kubeEtcd:
-  enabled: true
+  enabled: false

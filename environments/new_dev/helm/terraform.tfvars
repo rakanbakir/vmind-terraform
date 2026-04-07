@@ -49,7 +49,7 @@ alertmanager_storage_size = "10Gi"
 grafana_storage_size      = "10Gi"
 
 # Monitoring feature flags
-deploy_opencost          = false
+deploy_opencost          = true
 deploy_blackbox_exporter        = true
 blackbox_exporter_chart_version = "11.8.0"
 
