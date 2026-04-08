@@ -80,3 +80,9 @@ variable "redis_storage_size" {
   type        = string
   default     = "2Gi"
 }
+
+variable "skip_namespace_creation" {
+  description = "Set to true when the namespace is pre-created externally (e.g. by root module to allow ESO secrets before Helm install)"
+  type        = bool
+  default     = false
+}

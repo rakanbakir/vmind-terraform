@@ -61,3 +61,21 @@ variable "depends_on_resources" {
   type        = list(any)
   default     = []
 }
+
+variable "creation_policy" {
+  description = "ESO ExternalSecret creationPolicy: 'Owner' (default, ESO owns/recreates the secret) or 'Merge' (patch specific keys into an existing secret without taking ownership)."
+  type        = string
+  default     = "Owner"
+}
+
+variable "helm_release_name" {
+  description = "When set, adds Helm adoption labels/annotations to the generated secret so Helm can adopt it during install. Set to the Helm release name (e.g. 'harbor')."
+  type        = string
+  default     = ""
+}
+
+variable "helm_release_namespace" {
+  description = "Namespace of the Helm release. Required when helm_release_name is set."
+  type        = string
+  default     = ""
+}

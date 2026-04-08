@@ -19,6 +19,7 @@ resource "helm_release" "harbor" {
 }
 
 resource "kubernetes_namespace" "harbor" {
+  count = var.skip_namespace_creation ? 0 : 1
   metadata {
     name = var.namespace
     labels = {

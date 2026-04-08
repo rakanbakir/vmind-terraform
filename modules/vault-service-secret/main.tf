@@ -111,7 +111,20 @@ resource "kubernetes_manifest" "external_secret" {
       }
       target = {
         name           = var.target_secret_name
-        creationPolicy = "Owner"
+        creationPolicy = var.creation_policy
+        template = {
+          engineVersion = "v2"
+          mergePolicy   = "Replace"
+          metadata = var.helm_release_name != "" ? {
+            labels = {
+              "app.kubernetes.io/managed-by" = "Helm"
+            }
+            annotations = {
+              "meta.helm.sh/release-name"      = var.helm_release_name
+              "meta.helm.sh/release-namespace" = var.helm_release_namespace
+            }
+          } : null
+        }
       }
       data = [
         for k in var.secret_keys : {

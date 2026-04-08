@@ -41,3 +41,31 @@ resource "kubernetes_service" "nginx_lb" {
     }
   }
 }
+
+resource "kubernetes_manifest" "nginx_ingress_metrics_config" {
+  count = var.enable_metrics ? 1 : 0
+
+  manifest = {
+    apiVersion = "helm.cattle.io/v1"
+    kind       = "HelmChartConfig"
+    metadata = {
+      name      = "rke2-ingress-nginx"
+      namespace = "kube-system"
+    }
+    spec = {
+      valuesContent = yamlencode({
+        controller = {
+          metrics = {
+            enabled = true
+            service = {
+              annotations = {
+                "prometheus.io/scrape" = "true"
+                "prometheus.io/port"   = "10254"
+              }
+            }
+          }
+        }
+      })
+    }
+  }
+}

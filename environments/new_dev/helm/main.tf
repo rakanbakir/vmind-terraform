@@ -74,6 +74,15 @@ module "argocd" {
   prometheus_stack_dependency = module.monitoring.kube_prometheus_stack_release
 }
 
+# Pre-create the harbor namespace so ESO ExternalSecrets can be provisioned
+# before Helm installs (ESO needs the namespace to exist to create secrets in it).
+resource "kubernetes_namespace" "harbor" {
+  count = var.harbor_enable_deployment ? 1 : 0
+  metadata {
+    name = var.harbor_namespace
+  }
+}
+
 # Harbor module for container image registry
 # Admin password is read directly from Vault at apply time
 data "vault_kv_secret_v2" "harbor" {
@@ -95,6 +104,11 @@ module "harbor" {
   cert_issuer     = var.cert_issuer
   enable_ingress  = var.harbor_enable_ingress
   ingress_class   = "nginx"
+  skip_namespace_creation = true
+
+  # Ensure ESO pre-creates harbor-database secret with the correct Vault password
+  # before Helm installs, so PostgreSQL initializes with the right password.
+  depends_on = [module.harbor_database_vault, kubernetes_namespace.harbor]
 }
 
 # Jenkins module for CI/CD

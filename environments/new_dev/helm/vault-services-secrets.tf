@@ -15,6 +15,78 @@ module "harbor_vault" {
     { secret_key = "POSTGRES_PASSWORD", property = "POSTGRES_PASSWORD" },
     { secret_key = "REDIS_PASSWORD", property = "REDIS_PASSWORD" },
   ]
+
+  depends_on = [kubernetes_namespace.harbor]
+}
+
+# Harbor Helm chart's internal PostgreSQL StatefulSet always mounts a secret named
+# "harbor-database" via envFrom (hardcoded in the chart template), regardless of
+# database.internal.existingSecret. Setting existingSecret stops the chart from
+# auto-generating that secret, so we must create it explicitly via ESO.
+module "harbor_database_vault" {
+  source = "../../../modules/vault-service-secret"
+
+  enabled             = var.deploy_external_secrets_operator
+  service_name        = "harbor-database-${var.environment}"
+  vault_path          = "harbor/${var.environment}"
+  target_namespace    = var.harbor_namespace
+  target_secret_name  = "harbor-database"
+  eso_service_account    = "external-secrets-sa"
+  eso_namespace          = var.external_secrets_operator_namespace
+  creation_policy        = "Owner"
+  helm_release_name      = "harbor"
+  helm_release_namespace = var.harbor_namespace
+
+  secret_keys = [
+    { secret_key = "POSTGRES_PASSWORD", property = "POSTGRES_PASSWORD" },
+  ]
+
+  depends_on = [module.harbor_vault, kubernetes_namespace.harbor]
+}
+
+# harbor-core secret is Helm-generated and contains POSTGRESQL_PASSWORD = "changeit".
+# ESO uses Merge policy to patch only that key with the real Vault password,
+# leaving Helm-managed keys (CSRF_KEY, tls.crt, tls.key, tokens) untouched.
+module "harbor_core_vault" {
+  source = "../../../modules/vault-service-secret"
+
+  enabled             = var.deploy_external_secrets_operator
+  service_name        = "harbor-core-${var.environment}"
+  vault_path          = "harbor/${var.environment}"
+  target_namespace    = var.harbor_namespace
+  target_secret_name  = "harbor-core"
+  eso_service_account = "external-secrets-sa"
+  eso_namespace       = var.external_secrets_operator_namespace
+  creation_policy     = "Merge"
+  refresh_interval    = "1m0s"
+
+  secret_keys = [
+    { secret_key = "POSTGRESQL_PASSWORD", property = "POSTGRES_PASSWORD" },
+  ]
+
+  depends_on = [module.harbor_vault]
+}
+
+# harbor-exporter secret is Helm-generated and contains HARBOR_DATABASE_PASSWORD = "changeit".
+# ESO uses Merge policy to patch only that key with the real Vault password.
+module "harbor_exporter_vault" {
+  source = "../../../modules/vault-service-secret"
+
+  enabled             = var.deploy_external_secrets_operator
+  service_name        = "harbor-exporter-${var.environment}"
+  vault_path          = "harbor/${var.environment}"
+  target_namespace    = var.harbor_namespace
+  target_secret_name  = "harbor-exporter"
+  eso_service_account = "external-secrets-sa"
+  eso_namespace       = var.external_secrets_operator_namespace
+  creation_policy     = "Merge"
+  refresh_interval    = "1m0s"
+
+  secret_keys = [
+    { secret_key = "HARBOR_DATABASE_PASSWORD", property = "POSTGRES_PASSWORD" },
+  ]
+
+  depends_on = [module.harbor_vault]
 }
 
 module "argocd_vault" {

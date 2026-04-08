@@ -21,3 +21,9 @@ variable "helm_chart" {
   default     = "rke2-ingress-nginx"
   description = "Helm chart name for labels"
 }
+
+variable "enable_metrics" {
+  type        = bool
+  default     = true
+  description = "Enable metrics for nginx ingress controller"
+}
