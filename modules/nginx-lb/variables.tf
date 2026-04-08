@@ -27,3 +27,14 @@ variable "enable_metrics" {
   default     = true
   description = "Enable metrics for nginx ingress controller"
 }
+
+variable "enable_service_monitor" {
+  type        = bool
+  default     = true
+  description = "Create a Prometheus ServiceMonitor to scrape rke2-ingress-nginx-controller-metrics"
+}
+
+variable "prometheus_stack_dependency" {
+  default     = null
+  description = "Dependency on kube-prometheus-stack (ensures ServiceMonitor CRD exists before creation)"
+}

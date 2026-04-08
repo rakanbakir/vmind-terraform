@@ -69,3 +69,42 @@ resource "kubernetes_manifest" "nginx_ingress_metrics_config" {
     }
   }
 }
+# ============================================================================
+# Prometheus ServiceMonitor — scrapes rke2-ingress-nginx-controller-metrics
+# ============================================================================
+
+resource "kubernetes_manifest" "nginx_ingress_servicemonitor" {
+  count = var.enable_service_monitor ? 1 : 0
+
+  manifest = {
+    apiVersion = "monitoring.coreos.com/v1"
+    kind       = "ServiceMonitor"
+    metadata = {
+      name      = "rke2-ingress-nginx"
+      namespace = var.namespace
+      labels = {
+        release = "kube-prometheus-stack"
+      }
+    }
+    spec = {
+      selector = {
+        matchLabels = {
+          "app.kubernetes.io/component" = "controller"
+          "app.kubernetes.io/instance"  = var.instance_name
+          "app.kubernetes.io/name"      = var.instance_name
+        }
+      }
+      namespaceSelector = {
+        matchNames = [var.namespace]
+      }
+      endpoints = [{
+        port          = "metrics"
+        path          = "/metrics"
+        interval      = "30s"
+        scrapeTimeout = "10s"
+      }]
+    }
+  }
+
+  depends_on = [var.prometheus_stack_dependency]
+}

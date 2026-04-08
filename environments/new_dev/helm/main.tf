@@ -29,10 +29,12 @@ module "cert_manager" {
 module "nginx_lb" {
   source = "../../../modules/nginx-lb"
 
-  namespace     = "kube-system"
-  service_name  = "rke2-ingress-nginx-controller-lb"
-  instance_name = "rke2-ingress-nginx"
-  helm_chart    = "rke2-ingress-nginx"
+  namespace                   = "kube-system"
+  service_name                = "rke2-ingress-nginx-controller-lb"
+  instance_name               = "rke2-ingress-nginx"
+  helm_chart                  = "rke2-ingress-nginx"
+  enable_service_monitor      = true
+  prometheus_stack_dependency = module.monitoring.kube_prometheus_stack_release
 }
 
 # Monitoring stack module (Prometheus + Grafana + AlertManager)
