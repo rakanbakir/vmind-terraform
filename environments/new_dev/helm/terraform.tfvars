@@ -74,7 +74,7 @@ harbor_enable_deployment = true
 harbor_chart_version     = "1.15.0"
 harbor_hostname          = "registry-dev.workspace.icsdev.net"
 # harbor_admin_password = ""  # managed by Vault at secret/harbor/dev → HARBOR_ADMIN_PASSWORD
-harbor_storage_size   = "10Gi"
+harbor_storage_size   = "80Gi"
 harbor_enable_ingress = true
 
 # Jenkins Configuration
