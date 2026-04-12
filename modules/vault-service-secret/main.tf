@@ -115,6 +115,8 @@ resource "kubernetes_manifest" "external_secret" {
         template = {
           engineVersion = "v2"
           mergePolicy   = "Replace"
+          type          = var.secret_type != "" ? var.secret_type : null
+          data          = length(var.template_data) > 0 ? var.template_data : null
           metadata = var.helm_release_name != "" ? {
             labels = {
               "app.kubernetes.io/managed-by" = "Helm"

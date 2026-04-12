@@ -79,3 +79,15 @@ variable "helm_release_namespace" {
   type        = string
   default     = ""
 }
+
+variable "secret_type" {
+  description = "Kubernetes secret type written into the ESO ExternalSecret template (e.g. 'kubernetes.io/dockerconfigjson'). Defaults to empty string which ESO treats as Opaque."
+  type        = string
+  default     = ""
+}
+
+variable "template_data" {
+  description = "Optional map of K8s secret key → Go-template expression. When provided the K8s secret keys are driven by this template (supports dockerconfigjson generation etc.) instead of being copied verbatim from spec.data. Template variables are the secretKey names fetched via spec.data."
+  type        = map(string)
+  default     = {}
+}

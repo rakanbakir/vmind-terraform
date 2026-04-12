@@ -89,6 +89,55 @@ module "harbor_exporter_vault" {
   depends_on = [module.harbor_vault]
 }
 
+# ── Harbor image pull secret ──────────────────────────────────────────────────
+# imagePullSecrets are namespace-scoped — Kubernetes only reads them from the
+# SAME namespace as the pod. Create one instance per namespace whose pods pull
+# images from Harbor.
+#
+# Vault path: secret/data/harbor/<env>  keys required:
+#   harbor_pull_username  → e.g. "admin" or a robot account
+#   harbor_pull_password  → corresponding password / robot token
+#
+# Reference in a pod spec:
+#   imagePullSecrets:
+#     - name: harbor-pull-secret
+
+locals {
+  # Add every namespace whose pods pull images from Harbor.
+  harbor_pull_secret_namespaces = toset([
+    var.harbor_namespace,
+     "academy-platform-demo",
+    "academy-platform-dev",
+  ])
+}
+
+module "harbor_pull_secret_vault" {
+  for_each = var.deploy_external_secrets_operator ? local.harbor_pull_secret_namespaces : toset([])
+
+  source = "../../../modules/vault-service-secret"
+
+  enabled             = true
+  service_name        = "harbor-pull-secret-${each.key}-${var.environment}"
+  vault_path          = "harbor/${var.environment}"
+  target_namespace    = each.key
+  target_secret_name  = "harbor-pull-secret"
+  eso_service_account = "external-secrets-sa"
+  eso_namespace       = var.external_secrets_operator_namespace
+  creation_policy     = "Owner"
+  secret_type         = "kubernetes.io/dockerconfigjson"
+
+  template_data = {
+    ".dockerconfigjson" = "{\"auths\":{\"${var.harbor_hostname}\":{\"username\":\"{{ .harbor_pull_username }}\",\"password\":\"{{ .harbor_pull_password }}\",\"auth\":\"{{ printf \"%s:%s\" .harbor_pull_username .harbor_pull_password | b64enc }}\"}}}"
+  }
+
+  secret_keys = [
+    { secret_key = "harbor_pull_username", property = "harbor_pull_username" },
+    { secret_key = "harbor_pull_password", property = "harbor_pull_password" },
+  ]
+
+  depends_on = [module.harbor_vault, kubernetes_namespace.harbor]
+}
+
 module "argocd_vault" {
   source = "../../../modules/vault-service-secret"
 
