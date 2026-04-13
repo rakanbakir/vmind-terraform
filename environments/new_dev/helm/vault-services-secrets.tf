@@ -108,6 +108,7 @@ locals {
     var.harbor_namespace,
      "academy-platform-demo",
     "academy-platform-dev",
+    "test"
   ])
 }
 
