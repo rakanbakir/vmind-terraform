@@ -220,21 +220,22 @@ module "grafana_vault" {
   ]
 }
 
-# module "redis_vault" {
-#   source = "../../../modules/vault-service-secret"
+module "redis_vault" {
+  source = "../../../modules/vault-service-secret"
 
-#   enabled             = var.deploy_external_secrets_operator
-#   service_name        = "redis-${var.environment}"
-#   vault_path          = "redis/${var.environment}"
-#   target_namespace    = "redis"
-#   target_secret_name  = "redis-vault-credentials"
-#   eso_service_account = "external-secrets-sa"
-#   eso_namespace       = var.external_secrets_operator_namespace
+  enabled             = var.deploy_external_secrets_operator
+  service_name        = "redis-${var.environment}"
+  vault_path          = "redis/${var.environment}"
+  target_namespace    = var.redis_namespace
+  target_secret_name  = "redis-vault-credentials"
+  eso_service_account = "external-secrets-sa"
+  eso_namespace       = var.external_secrets_operator_namespace
 
-#   secret_keys = [
-#     { secret_key = "redis-password", property = "password" },
-#   ]
-# }
+  # Vault field: password → K8s key: redis-password (matches Bitnami chart existingSecretPasswordKey)
+  secret_keys = [
+    { secret_key = "redis-password", property = "password" },
+  ]
+}
 
 # ── Bitbucket credentials → argocd namespace (helm-appofapps repo) ───────────
 module "bitbucket_argocd_vault" {

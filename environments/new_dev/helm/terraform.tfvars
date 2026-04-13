@@ -162,3 +162,19 @@ minio_cpu_limit              = "500m"
 minio_memory_request         = "512Mi"
 minio_memory_limit           = "1Gi"
 minio_default_buckets        = ""
+
+# Redis Configuration
+# Password is managed by Vault at secret/redis/dev → password key
+# Vault command: vault kv put secret/redis/dev password="<redis-password>"
+redis_enable_deployment      = true
+redis_namespace              = "redis"
+redis_chart_version          = "23.1.3"
+redis_replica_count          = 1
+redis_persistence_enabled    = true
+redis_persistence_size       = "8Gi"
+redis_cpu_request            = "100m"
+redis_cpu_limit              = "250m"
+redis_memory_request         = "128Mi"
+redis_memory_limit           = "256Mi"
+redis_enable_metrics         = true
+redis_enable_servicemonitor  = false

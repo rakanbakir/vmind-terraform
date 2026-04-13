@@ -720,3 +720,79 @@ variable "opencost_hostname" {
   type        = string
   default     = ""
 }
+
+# ============================================================================
+# Redis Variables
+# ============================================================================
+
+variable "redis_enable_deployment" {
+  description = "Deploy Redis cache server"
+  type        = bool
+  default     = false
+}
+
+variable "redis_namespace" {
+  description = "Kubernetes namespace for Redis"
+  type        = string
+  default     = "redis"
+}
+
+variable "redis_chart_version" {
+  description = "Bitnami Redis Helm chart version"
+  type        = string
+  default     = "23.1.3"
+}
+
+variable "redis_replica_count" {
+  description = "Number of Redis replica pods (0 = standalone)"
+  type        = number
+  default     = 1
+}
+
+variable "redis_persistence_enabled" {
+  description = "Enable Redis data persistence"
+  type        = bool
+  default     = true
+}
+
+variable "redis_persistence_size" {
+  description = "Redis persistent volume size"
+  type        = string
+  default     = "8Gi"
+}
+
+variable "redis_memory_limit" {
+  description = "Redis container memory limit"
+  type        = string
+  default     = "256Mi"
+}
+
+variable "redis_cpu_limit" {
+  description = "Redis container CPU limit"
+  type        = string
+  default     = "250m"
+}
+
+variable "redis_memory_request" {
+  description = "Redis container memory request"
+  type        = string
+  default     = "128Mi"
+}
+
+variable "redis_cpu_request" {
+  description = "Redis container CPU request"
+  type        = string
+  default     = "100m"
+}
+
+variable "redis_enable_metrics" {
+  description = "Enable Prometheus metrics exporter sidecar"
+  type        = bool
+  default     = true
+}
+
+variable "redis_enable_servicemonitor" {
+  description = "Create Prometheus ServiceMonitor for Redis metrics"
+  type        = bool
+  default     = false
+}

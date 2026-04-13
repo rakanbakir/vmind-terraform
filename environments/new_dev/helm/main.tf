@@ -258,6 +258,32 @@ module "blackbox_exporter" {
   prometheus_stack_dependency     = module.monitoring.kube_prometheus_stack_release
 }
 
+# Redis cache server
+module "redis" {
+  source = "../../../modules/redis"
+  count  = var.redis_enable_deployment ? 1 : 0
+
+  namespace             = var.redis_namespace
+  values_file           = "../../../helm_values/redis.yaml"
+  chart_version         = var.redis_chart_version
+  environment           = var.environment
+  auth_enabled          = true
+  persistence_enabled   = var.redis_persistence_enabled
+  persistence_size      = var.redis_persistence_size
+  storage_class         = var.storage_class
+  replica_count         = var.redis_replica_count
+  memory_limit          = var.redis_memory_limit
+  cpu_limit             = var.redis_cpu_limit
+  memory_request        = var.redis_memory_request
+  cpu_request           = var.redis_cpu_request
+  enable_metrics        = var.redis_enable_metrics
+  enable_servicemonitor = var.redis_enable_servicemonitor
+  prometheus_stack_dependency = module.monitoring.kube_prometheus_stack_release
+
+  # ESO must create redis-vault-credentials secret before Helm deploys Redis
+  depends_on = [module.redis_vault]
+}
+
 # Vault module for secrets management
 module "vault" {
   source = "../../../modules/vault"

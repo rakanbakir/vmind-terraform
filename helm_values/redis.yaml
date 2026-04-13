@@ -1,0 +1,40 @@
+# ============================================================================
+# Redis Helm Values (Bitnami chart)
+# Static base values — dynamic overrides injected via yamlencode in main.tf:
+#   architecture, auth, master/replica resources & persistence, metrics
+# ============================================================================
+
+# Security context
+podSecurityContext:
+  fsGroup: 1001
+  runAsUser: 1001
+  runAsNonRoot: true
+
+containerSecurityContext:
+  allowPrivilegeEscalation: false
+  readOnlyRootFilesystem: false
+  runAsNonRoot: true
+  runAsUser: 1001
+  capabilities:
+    drop:
+      - ALL
+
+# Network policy disabled (handled at ingress/namespace level)
+networkPolicy:
+  enabled: false
+
+# Metrics exporter resource limits (static)
+metrics:
+  resources:
+    limits:
+      memory: 64Mi
+      cpu: 100m
+    requests:
+      memory: 64Mi
+      cpu: 50m
+
+# Common labels
+commonLabels:
+  app.kubernetes.io/name: redis
+  app.kubernetes.io/instance: redis
+  app.kubernetes.io/component: database
