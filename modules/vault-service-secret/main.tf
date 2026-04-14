@@ -2,16 +2,21 @@
 # Module: vault-service-secret
 #
 # Creates per-service Vault integration:
-#   vault_policy              → grants read on secret/data/<vault_path>
+#   vault_policy                       → grants read on secret/data/<vault_policy_path|vault_path>
 #   vault_kubernetes_auth_backend_role → binds ESO SA to the policy
-#   SecretStore (namespaced)  → ESO connection config in target_namespace
-#   ExternalSecret            → pulls Vault keys → K8s Secret
+#   ClusterSecretStore                 → ESO connection config (cluster-scoped)
+#   ExternalSecret                     → pulls Vault keys → K8s Secret
+#
+# vault_path        → used by ExternalSecret remoteRef (exact path, e.g. "grafana/dev")
+# vault_policy_path → used by Vault policy; supports wildcards (e.g. "grafana/*").
+#                     Defaults to vault_path when not set.
 #
 # Usage:
 #   module "grafana_vault" {
 #     source             = "./modules/vault-service-secret"
 #     service_name       = "grafana-dev"
 #     vault_path         = "grafana/dev"
+#     vault_policy_path  = "grafana/*"   # optional — omit to scope policy to vault_path only
 #     target_namespace   = "monitoring"
 #     target_secret_name = "grafana-vault-credentials"
 #     secret_keys = [
@@ -27,10 +32,10 @@ resource "vault_policy" "this" {
 
   name = var.service_name
   policy = <<-EOT
-    path "secret/data/${var.vault_path}" {
+    path "secret/data/${var.vault_policy_path != "" ? var.vault_policy_path : var.vault_path}" {
       capabilities = ["read"]
     }
-    path "secret/metadata/${var.vault_path}" {
+    path "secret/metadata/${var.vault_policy_path != "" ? var.vault_policy_path : var.vault_path}" {
       capabilities = ["read", "list"]
     }
   EOT

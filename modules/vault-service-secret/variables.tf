@@ -14,6 +14,12 @@ variable "vault_path" {
   type        = string
 }
 
+variable "vault_policy_path" {
+  description = "Vault path pattern used in the policy instead of vault_path. Supports wildcards (e.g. 'bitbucket/*'). Defaults to vault_path when empty."
+  type        = string
+  default     = ""
+}
+
 variable "target_namespace" {
   description = "Kubernetes namespace where the SecretStore and ExternalSecret are created."
   type        = string
