@@ -81,17 +81,17 @@ Deploys ArgoCD on an existing Kubernetes cluster using Helm:
 
 4. Review the plan:
    ```bash
-   terraform plan
+   terraform plan -var='vault_root_token=hvs.xxxxx'
    ```
 
 5. Apply the configuration:
    ```bash
-   terraform apply --auto-approve
+   terraform apply -var='vault_root_token=hvs.xxxxx'
    ```
 
 6. To destroy resources:
    ```bash
-   terraform destroy --auto-approve
+   terraform destroy -var='vault_root_token=hvs.xxxxx'
    ```
 
 ## Configuration
