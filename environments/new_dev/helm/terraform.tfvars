@@ -54,8 +54,8 @@ deploy_blackbox_exporter        = true
 blackbox_exporter_chart_version = "11.8.0"
 
 # Prometheus MSTeams (set deploy_prometheus_msteams=true and provide webhook URL to enable)
-deploy_prometheus_msteams      = false
-prometheus_msteams_webhook_url = ""  # e.g. https://outlook.office.com/webhook/...
+deploy_prometheus_msteams      = true
+prometheus_msteams_webhook_url = "https://defaultdc466238c581426aa521db08478864.5d.environment.api.powerplatform.com:443/powerautomate/automations/direct/workflows/6f179018f23c4c718c8af6f512b8da2b/triggers/manual/paths/invoke?api-version=1&sp=%2Ftriggers%2Fmanual%2Frun&sv=1.0&sig=6tgqFIfaH8Tm9ckoDVMwqT2A0o8S4JFxIBfGLQLTzvM"
 cert_issuer               = "http-01-dev"
 default_timezone          = "UTC"
 storage_class             = "csi-cinder-sc-retain" # OpenStack Cinder storage class with Retain policy (safer)
