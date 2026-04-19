@@ -64,9 +64,9 @@ resource "helm_release" "jenkins" {
 
   depends_on = [
     kubernetes_namespace.jenkins_agents,
-    kubernetes_secret.jenkins_vault_credentials,
     kubernetes_secret.jenkins_agent_token,
     # kubernetes_secret.bitbucket_credentials,  # managed by ESO (bitbucket_jenkins_vault)
+    # jenkins-vault-credentials is managed by ESO (module.jenkins_vault ExternalSecret)
     kubernetes_secret.aws_credentials,
     kubernetes_persistent_volume_claim.jenkins
   ]
@@ -196,23 +196,8 @@ resource "kubernetes_role_binding" "jenkins_master_agents" {
   }
 }
 
-# Jenkins Vault Credentials Secret (must be created BEFORE helm release)
-resource "kubernetes_secret" "jenkins_vault_credentials" {
-  metadata {
-    name      = "jenkins-vault-credentials"
-    namespace = var.namespace
-  }
-
-  data = {
-    "jenkins-admin-user"      = var.jenkins_admin_username
-    "jenkins-admin-password"  = var.jenkins_admin_password
-    "jenkins-viewer-password" = var.jenkins_viewer_password
-    "jira-webhook-secret"     = var.jira_webhook_secret
-    "datadog-api-key"         = var.datadog_api_key
-  }
-
-  type = "Opaque"
-}
+# jenkins-vault-credentials is fully managed by ESO (module.jenkins_vault ExternalSecret)
+# resource "kubernetes_secret" "jenkins_vault_credentials" { ... }
 
 # Jenkins Agent Token Secret
 resource "kubernetes_secret" "jenkins_agent_token" {

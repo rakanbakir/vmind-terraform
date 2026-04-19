@@ -53,6 +53,7 @@ serviceMonitor:
 
   targets:
     # ----- vmind dev environment (workspace.icsdev.net) -----
+    # Infrastructure
     - name: argocd-dev
       url: https://argocd-dev.workspace.icsdev.net
       module: http_2xx
@@ -93,13 +94,37 @@ serviceMonitor:
       module: http_2xx
       interval: 60s
       scrapeTimeout: 15s
-    - name: demo-fe-academy
-      url: https://demo-fe-academy.workspace.icsdev.net/
+    # Applications - academy-platform-dev
+    - name: fe-academy-dev
+      url: https://fe-academy-dev.workspace.icsdev.net/
       module: http_2xx
       interval: 60s
       scrapeTimeout: 15s
-    - name: demo-be-academy
-      url: https://demo-be-academy.workspace.icsdev.net/api/v1/health
+    - name: be-academy-dev
+      url: https://be-academy-dev.workspace.icsdev.net/api/v1/health
+      module: http_2xx
+      interval: 60s
+      scrapeTimeout: 15s
+    # Applications - academy-platform-demo
+    - name: fe-academy-demo
+      url: https://fe-academy-demo.workspace.icsdev.net/
+      module: http_2xx
+      interval: 60s
+      scrapeTimeout: 15s
+    - name: be-academy-demo
+      url: https://be-academy-demo.workspace.icsdev.net/api/v1/health
+      module: http_2xx
+      interval: 60s
+      scrapeTimeout: 15s
+    # Applications - strapi
+    - name: strapi-dev
+      url: https://strapi-dev.workspace.icsdev.net
+      module: http_2xx
+      interval: 60s
+      scrapeTimeout: 15s
+    # Applications - magic-ai
+    - name: magic-ai-dev
+      url: https://magic-ai.workspace.icsdev.net
       module: http_2xx
       interval: 60s
       scrapeTimeout: 15s

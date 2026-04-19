@@ -101,6 +101,12 @@ resource "kubernetes_manifest" "external_secret" {
     force_conflicts = true
   }
 
+  # kubernetes_manifest has a known provider bug with CRD fields that ESO sets
+  # at runtime (template.data, template.type): it generates UnknownVal during
+  # plan causing "Provider produced invalid plan". The fix is to omit those keys
+  # from the manifest entirely (using merge()) when they have no value, rather
+  # than setting them to null. Absent keys are not tracked as computed unknowns.
+
   manifest = {
     apiVersion = "external-secrets.io/v1"
     kind       = "ExternalSecret"
@@ -117,21 +123,25 @@ resource "kubernetes_manifest" "external_secret" {
       target = {
         name           = var.target_secret_name
         creationPolicy = var.creation_policy
-        template = {
-          engineVersion = "v2"
-          mergePolicy   = "Replace"
-          type          = var.secret_type != "" ? var.secret_type : null
-          data          = length(var.template_data) > 0 ? var.template_data : null
-          metadata = var.helm_release_name != "" ? {
-            labels = {
-              "app.kubernetes.io/managed-by" = "Helm"
+        template = merge(
+          {
+            engineVersion = "v2"
+            mergePolicy   = "Replace"
+          },
+          var.secret_type != "" ? { type = var.secret_type } : {},
+          length(var.template_data) > 0 ? { data = var.template_data } : {},
+          var.helm_release_name != "" ? {
+            metadata = {
+              labels = {
+                "app.kubernetes.io/managed-by" = "Helm"
+              }
+              annotations = {
+                "meta.helm.sh/release-name"      = var.helm_release_name
+                "meta.helm.sh/release-namespace" = var.helm_release_namespace
+              }
             }
-            annotations = {
-              "meta.helm.sh/release-name"      = var.helm_release_name
-              "meta.helm.sh/release-namespace" = var.helm_release_namespace
-            }
-          } : null
-        }
+          } : {}
+        )
       }
       data = [
         for k in var.secret_keys : {

@@ -1,4 +1,10 @@
 resource "kubernetes_service" "nginx_lb" {
+  # OpenStack LB controller adds loadbalancer.openstack.org/* annotations after
+  # creation → ignore to prevent perpetual drift on every terraform apply
+  lifecycle {
+    ignore_changes = [metadata[0].annotations]
+  }
+
   metadata {
     name      = var.service_name
     namespace = var.namespace

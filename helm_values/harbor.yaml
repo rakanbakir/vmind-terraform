@@ -170,6 +170,11 @@ persistence:
   enabled: true
   persistencePolicy: ""
   storageClass: csi-cinder-sc-retain
+  # Sizes must match existing PVC capacities — Kubernetes forbids shrinking PVCs
+  persistentVolumeClaim:
+    registry:
+      storageClass: csi-cinder-sc-retain
+      size: 80Gi
 
 # Image retention policies
 imageChartStorage:
