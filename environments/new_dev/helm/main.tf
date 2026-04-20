@@ -307,3 +307,12 @@ module "vault" {
   vault_enable_ingress  = var.vault_enable_ingress
   vault_hostname        = var.vault_hostname
 }
+
+# ============================================================================
+# Developer Database Access - academy-platform-dev
+# ============================================================================
+module "dev_db_access_academy" {
+  source             = "../../../modules/dev-db-access"
+  developer_username = "backenddeveloper"
+  namespace          = "academy-platform-dev"
+}
