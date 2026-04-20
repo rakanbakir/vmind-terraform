@@ -70,7 +70,7 @@
       <ciSkipPhrases></ciSkipPhrases>
     </com.cloudbees.jenkins.plugins.BitbucketTrigger>
     <hudson.triggers.SCMTrigger>
-      <spec>H/1 * * * *</spec>
+      <spec>H/5 * * * *</spec>
       <ignorePostCommitHooks>false</ignorePostCommitHooks>
     </hudson.triggers.SCMTrigger>
   </triggers>

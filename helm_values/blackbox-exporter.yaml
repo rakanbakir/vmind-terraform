@@ -122,9 +122,21 @@ serviceMonitor:
       module: http_2xx
       interval: 60s
       scrapeTimeout: 15s
+    # Applications - sonarqube
+    - name: sonarqube-dev
+      url: https://sonarqube-dev.workspace.icsdev.net
+      module: http_2xx
+      interval: 60s
+      scrapeTimeout: 15s
     # Applications - magic-ai
     - name: magic-ai-dev
       url: https://magic-ai.workspace.icsdev.net
+      module: http_2xx
+      interval: 60s
+      scrapeTimeout: 15s
+    # Applications - landing page
+    - name: landing-page-dev
+      url: https://landing-page-dev.workspace.icsdev.net
       module: http_2xx
       interval: 60s
       scrapeTimeout: 15s
