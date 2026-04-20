@@ -796,3 +796,112 @@ variable "redis_enable_servicemonitor" {
   type        = bool
   default     = false
 }
+
+# ============================================================================
+# SonarQube Variables
+# ============================================================================
+
+variable "deploy_sonarqube" {
+  description = "Deploy SonarQube to the cluster"
+  type        = bool
+  default     = false
+}
+
+variable "sonarqube_namespace" {
+  description = "Kubernetes namespace for SonarQube"
+  type        = string
+  default     = "sonarqube"
+}
+
+variable "sonarqube_chart_version" {
+  description = "SonarQube Helm chart version"
+  type        = string
+  default     = "2025.6.0"
+}
+
+variable "sonarqube_hostname" {
+  description = "Hostname for SonarQube ingress"
+  type        = string
+  default     = ""
+}
+
+variable "sonarqube_enable_ingress" {
+  description = "Enable ingress for SonarQube"
+  type        = bool
+  default     = true
+}
+
+
+
+variable "sonarqube_admin_username" {
+  description = "SonarQube admin username"
+  type        = string
+  default     = "admin"
+}
+
+variable "sonarqube_monitoring_passcode" {
+  description = "Monitoring passcode for SonarQube"
+  type        = string
+  default     = "sonarqube-monitoring"
+  sensitive   = true
+}
+
+variable "sonarqube_cpu_request" {
+  description = "CPU request for SonarQube"
+  type        = string
+  default     = "100m"
+}
+
+variable "sonarqube_memory_request" {
+  description = "Memory request for SonarQube"
+  type        = string
+  default     = "512Mi"
+}
+
+variable "sonarqube_cpu_limit" {
+  description = "CPU limit for SonarQube"
+  type        = string
+  default     = "1"
+}
+
+variable "sonarqube_memory_limit" {
+  description = "Memory limit for SonarQube"
+  type        = string
+  default     = "2Gi"
+}
+
+variable "sonarqube_persistence_size" {
+  description = "Persistence volume size for SonarQube"
+  type        = string
+  default     = "3Gi"
+}
+
+variable "sonarqube_postgresql_cpu_request" {
+  description = "CPU request for SonarQube PostgreSQL"
+  type        = string
+  default     = "50m"
+}
+
+variable "sonarqube_postgresql_memory_request" {
+  description = "Memory request for SonarQube PostgreSQL"
+  type        = string
+  default     = "128Mi"
+}
+
+variable "sonarqube_postgresql_cpu_limit" {
+  description = "CPU limit for SonarQube PostgreSQL"
+  type        = string
+  default     = "200m"
+}
+
+variable "sonarqube_postgresql_memory_limit" {
+  description = "Memory limit for SonarQube PostgreSQL"
+  type        = string
+  default     = "256Mi"
+}
+
+variable "sonarqube_postgresql_persistence_size" {
+  description = "Persistence size for SonarQube PostgreSQL"
+  type        = string
+  default     = "2Gi"
+}

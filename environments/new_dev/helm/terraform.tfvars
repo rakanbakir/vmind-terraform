@@ -178,3 +178,26 @@ redis_memory_request         = "128Mi"
 redis_memory_limit           = "256Mi"
 redis_enable_metrics         = true
 redis_enable_servicemonitor  = false
+
+# ============================================================================
+# SonarQube Configuration
+# ============================================================================
+# Admin password is managed by Vault at secret/sonarqube/dev → SONARQUBE_ADMIN_PASSWORD
+# Vault command: vault kv put secret/sonarqube/dev SONARQUBE_ADMIN_PASSWORD="<password>"
+deploy_sonarqube                      = true
+sonarqube_namespace                   = "sonarqube"
+sonarqube_chart_version               = "2025.6.0"
+sonarqube_hostname                    = "sonarqube-dev.workspace.icsdev.net"
+sonarqube_enable_ingress              = true
+sonarqube_admin_username              = "admin"
+sonarqube_monitoring_passcode         = "sonarqube-dev-monitoring-2024"
+sonarqube_cpu_request                 = "100m"
+sonarqube_memory_request              = "512Mi"
+sonarqube_cpu_limit                   = "1"
+sonarqube_memory_limit                = "2Gi"
+sonarqube_persistence_size            = "3Gi"
+sonarqube_postgresql_cpu_request      = "50m"
+sonarqube_postgresql_memory_request   = "128Mi"
+sonarqube_postgresql_cpu_limit        = "200m"
+sonarqube_postgresql_memory_limit     = "256Mi"
+sonarqube_postgresql_persistence_size = "2Gi"

@@ -316,3 +316,54 @@ module "dev_db_access_academy" {
   developer_username = "backenddeveloper"
   namespace          = "academy-platform-dev"
 }
+
+# ============================================================================
+# SonarQube — Code Quality & Security
+# ============================================================================
+# Pre-create the sonarqube namespace so ESO ExternalSecrets can be provisioned
+# before Helm installs (same pattern as harbor namespace).
+resource "kubernetes_namespace" "sonarqube" {
+  count = var.deploy_sonarqube ? 1 : 0
+  metadata {
+    name = var.sonarqube_namespace
+  }
+}
+
+module "sonarqube" {
+  source          = "../../../modules/sonarqube"
+  count           = var.deploy_sonarqube ? 1 : 0
+  deploy_sonarqube        = var.deploy_sonarqube
+  skip_namespace_creation = true
+  namespace               = var.sonarqube_namespace
+  values_file     = "../../../helm_values/sonarqube.yaml"
+  chart_version   = var.sonarqube_chart_version
+  environment     = var.environment
+
+  # Ingress
+  hostname        = var.sonarqube_hostname
+  enable_ingress  = var.sonarqube_enable_ingress
+  cert_issuer     = var.cert_issuer
+
+  # Credentials
+  admin_username      = var.sonarqube_admin_username
+  monitoring_passcode = var.sonarqube_monitoring_passcode
+
+  # Storage
+  storage_class    = var.storage_class
+
+  # Resource sizing
+  cpu_request      = var.sonarqube_cpu_request
+  memory_request   = var.sonarqube_memory_request
+  cpu_limit        = var.sonarqube_cpu_limit
+  memory_limit     = var.sonarqube_memory_limit
+  persistence_size = var.sonarqube_persistence_size
+
+  # Embedded PostgreSQL
+  postgresql_cpu_request      = var.sonarqube_postgresql_cpu_request
+  postgresql_memory_request   = var.sonarqube_postgresql_memory_request
+  postgresql_cpu_limit        = var.sonarqube_postgresql_cpu_limit
+  postgresql_memory_limit     = var.sonarqube_postgresql_memory_limit
+  postgresql_persistence_size = var.sonarqube_postgresql_persistence_size
+
+  depends_on = [module.sonarqube_vault, kubernetes_namespace.sonarqube]
+}

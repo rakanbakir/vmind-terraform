@@ -299,4 +299,23 @@ module "minio_vault" {
   depends_on = [module.minio]
 }
 
+# ── SonarQube credentials from Vault ───────────────────────────────────────────
+module "sonarqube_vault" {
+  source = "../../../modules/vault-service-secret"
+
+  enabled             = var.deploy_external_secrets_operator && var.deploy_sonarqube
+  service_name        = "sonarqube-${var.environment}"
+  vault_path          = "sonarqube/${var.environment}"
+  target_namespace    = var.sonarqube_namespace
+  target_secret_name  = "sonarqube-vault-credentials"
+  eso_service_account = "external-secrets-sa"
+  eso_namespace       = var.external_secrets_operator_namespace
+
+  secret_keys = [
+    { secret_key = "SONARQUBE_ADMIN_PASSWORD", property = "SONARQUBE_ADMIN_PASSWORD" },
+  ]
+
+  depends_on = [kubernetes_namespace.sonarqube]
+}
+
 

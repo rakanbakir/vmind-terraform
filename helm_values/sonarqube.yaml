@@ -1,0 +1,79 @@
+# SonarQube Helm Chart Values — VKE Development Environment
+# Community Edition Configuration
+# Migrated from AWS EKS — adapted for VKE (nginx ingress, Cinder storage, wildcard cert)
+
+# Enable Community Edition (free)
+community:
+  enabled: true
+
+# Service Configuration
+service:
+  type: ClusterIP
+
+# Monitoring Configuration
+monitoringPasscode: "${monitoring_passcode}"
+
+# Ingress Configuration — VKE uses nginx ingress (not AWS ALB)
+ingress:
+  enabled: ${enable_ingress}
+  ingressClassName: nginx
+  hosts:
+    - name: ${hostname}
+      paths:
+        - path: /
+          pathType: Prefix
+  annotations:
+    cert-manager.io/cluster-issuer: "${cert_issuer}"
+    nginx.ingress.kubernetes.io/ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/force-ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/proxy-body-size: "50m"
+  tls:
+    - hosts:
+        - ${hostname}
+      secretName: sonarqube-tls
+
+# Resource Limits
+resources:
+  requests:
+    cpu: "${cpu_request}"
+    memory: "${memory_request}"
+  limits:
+    cpu: "${cpu_limit}"
+    memory: "${memory_limit}"
+
+# Persistence Configuration — uses OpenStack Cinder
+persistence:
+  enabled: true
+  storageClass: "${storage_class}"
+  size: "${persistence_size}"
+
+# PostgreSQL Configuration (embedded)
+postgresql:
+  enabled: true
+  image:
+    tag: "16.1.0-debian-11-r18"
+  persistence:
+    enabled: true
+    storageClass: "${storage_class}"
+    size: "${postgresql_persistence_size}"
+  resources:
+    requests:
+      cpu: "${postgresql_cpu_request}"
+      memory: "${postgresql_memory_request}"
+    limits:
+      cpu: "${postgresql_cpu_limit}"
+      memory: "${postgresql_memory_limit}"
+
+# SonarQube Properties
+sonarProperties:
+  sonar.core.serverBaseURL: "https://${hostname}"
+
+# Environment Variables — credentials injected via Vault/ESO
+extraEnv:
+  - name: SONARQUBE_ADMIN_USERNAME
+    value: "${admin_username}"
+  - name: SONARQUBE_ADMIN_PASSWORD
+    valueFrom:
+      secretKeyRef:
+        name: sonarqube-vault-credentials
+        key: SONARQUBE_ADMIN_PASSWORD
