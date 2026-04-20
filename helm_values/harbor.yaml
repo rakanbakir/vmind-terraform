@@ -3,19 +3,19 @@
 
 expose:
   type: ingress
+  tls:
+    enabled: true
+    certSource: secret
+    secret:
+      secretName: wildcard-workspace-icsdev-net-tls
   ingress:
     hosts:
       core: registry-dev.workspace.icsdev.net
     className: nginx
     annotations:
-      cert-manager.io/cluster-issuer: "http-01-dev"
       nginx.ingress.kubernetes.io/ssl-redirect: "true"
       nginx.ingress.kubernetes.io/force-ssl-redirect: "true"
       nginx.ingress.kubernetes.io/proxy-body-size: "0"
-    tls:
-      enabled: true
-      certSource: cert-manager
-      issuerName: http-01-dev
   core:
     serviceType: ClusterIP
 
