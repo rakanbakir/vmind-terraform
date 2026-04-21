@@ -23,8 +23,14 @@ containerSecurityContext:
 networkPolicy:
   enabled: false
 
-# Metrics exporter resource limits (static)
+# Metrics exporter — enabled so Prometheus can scrape redis_instance_info (fixes RedisMissingMaster alert)
 metrics:
+  enabled: true
+  serviceMonitor:
+    enabled: true
+    # Must match Prometheus serviceMonitorSelector: release=kube-prometheus-stack
+    labels:
+      release: kube-prometheus-stack
   resources:
     limits:
       memory: 64Mi

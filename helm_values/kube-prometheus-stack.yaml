@@ -32,7 +32,7 @@ prometheus:
               storage: "${var_kube_prometheus_stack_prometheus_storage_size}"
     resources:
       limits:
-        cpu: "800m"
+        cpu: "2000m"  # increased from 800m — CPUThrottlingHigh alert
         memory: "2Gi"
       requests:
         # Tuned to actual usage — was 500m/2Gi (caused KubeCPUOvercommit/KubeMemoryOvercommit)
@@ -69,8 +69,6 @@ alertmanager:
   config:
     global:
       resolve_timeout: 5m
-      http_config:
-        timeout: 30s
     inhibit_rules:
       - source_matchers:
           - 'severity = critical'
@@ -105,14 +103,10 @@ alertmanager:
         webhook_configs:
           - url: 'http://prometheus-msteams.monitoring.svc.cluster.local:2000/alerts'
             send_resolved: true
-            http_config:
-              timeout: 30s
       - name: 'teams-alerts'
         webhook_configs:
           - url: 'http://prometheus-msteams.monitoring.svc.cluster.local:2000/alerts'
             send_resolved: true
-            http_config:
-              timeout: 30s
       - name: 'null'
     templates:
       - '/etc/alertmanager/config/*.tmpl'
@@ -649,6 +643,8 @@ defaultRules:
     InfoInhibitor: true
     KubeControllerManagerDown: true
     KubeSchedulerDown: true
+    # Disable KubeProxyDown — VKE managed cluster does not deploy kube-proxy pods (false positive)
+    KubeProxyDown: true
     # Disable TargetDown due to stale targets from terminated nodes in managed node groups
     TargetDown: true
     # KubeAPIDown: true
@@ -1250,4 +1246,8 @@ kubeScheduler:
 
 # Enable etcd scraping for VKE
 kubeEtcd:
+  enabled: false
+
+# Disable kube-proxy scraping — VKE managed cluster does not deploy kube-proxy pods
+kubeProxy:
   enabled: false

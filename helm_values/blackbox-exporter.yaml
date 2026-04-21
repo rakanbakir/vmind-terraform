@@ -7,7 +7,7 @@ releaseLabel: true
 
 resources:
   limits:
-    cpu: 50m
+    cpu: 200m  # increased from 50m — CPUThrottlingHigh alert
     memory: 64Mi
   requests:
     cpu: 10m

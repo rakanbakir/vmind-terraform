@@ -29,7 +29,7 @@ cainjector:
   resources:
     requests:
       cpu: 20m
-      memory: 32Mi
-    limits:
-      cpu: 50m
       memory: 64Mi
+    limits:
+      cpu: 200m  # increased from 50m — CPUThrottlingHigh alert
+      memory: 256Mi  # increased from 64Mi — OOMKilled, blocks webhook CA injection

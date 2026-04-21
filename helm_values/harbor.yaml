@@ -13,6 +13,7 @@ expose:
       core: registry-dev.workspace.icsdev.net
     className: nginx
     annotations:
+      cert-manager.io/cluster-issuer: "letsencrypt-dns01"
       nginx.ingress.kubernetes.io/ssl-redirect: "true"
       nginx.ingress.kubernetes.io/force-ssl-redirect: "true"
       nginx.ingress.kubernetes.io/proxy-body-size: "0"
