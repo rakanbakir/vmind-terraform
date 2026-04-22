@@ -26,11 +26,11 @@ module "harbor_vault" {
 module "harbor_database_vault" {
   source = "../../../modules/vault-service-secret"
 
-  enabled             = var.deploy_external_secrets_operator
-  service_name        = "harbor-database-${var.environment}"
-  vault_path          = "harbor/${var.environment}"
-  target_namespace    = var.harbor_namespace
-  target_secret_name  = "harbor-database"
+  enabled                = var.deploy_external_secrets_operator
+  service_name           = "harbor-database-${var.environment}"
+  vault_path             = "harbor/${var.environment}"
+  target_namespace       = var.harbor_namespace
+  target_secret_name     = "harbor-database"
   eso_service_account    = "external-secrets-sa"
   eso_namespace          = var.external_secrets_operator_namespace
   creation_policy        = "Owner"
@@ -106,9 +106,8 @@ locals {
   # Add every namespace whose pods pull images from Harbor.
   harbor_pull_secret_namespaces = toset([
     var.harbor_namespace,
-     "academy-platform-demo",
+    "academy-platform-demo",
     "academy-platform-dev",
-    "test",
     "strapi-dev",
   ])
 }
