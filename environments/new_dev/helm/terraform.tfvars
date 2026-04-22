@@ -166,7 +166,7 @@ minio_default_buckets        = ""
 # Redis Configuration
 # Password is managed by Vault at secret/redis/dev → password key
 # Vault command: vault kv put secret/redis/dev password="<redis-password>"
-redis_enable_deployment     = true
+redis_enable_deployment     = false
 redis_namespace             = "redis"
 redis_chart_version         = "23.1.3"
 redis_replica_count         = 1

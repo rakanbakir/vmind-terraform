@@ -1,0 +1,1402 @@
+[0m[1mdata.terraform_remote_state.global: Reading...[0m[0m
+[0m[1mdata.terraform_remote_state.global: Read complete after 0s[0m
+[0m[1mmodule.argocd.helm_release.argocd: Refreshing state... [id=argocd][0m
+[0m[1mmodule.loki.helm_release.loki[0]: Refreshing state... [id=loki][0m
+[0m[1mmodule.cert_manager.helm_release.cert_manager: Refreshing state... [id=cert-manager][0m
+[0m[1mmodule.vault.helm_release.vault: Refreshing state... [id=vault][0m
+[0m[1mdata.vault_kv_secret_v2.harbor: Reading...[0m[0m
+[0m[1mdata.vault_kv_secret_v2.jenkins: Reading...[0m[0m
+[0m[1mdata.vault_kv_secret_v2.minio: Reading...[0m[0m
+[0m[1mmodule.redis_vault.vault_policy.this[0]: Refreshing state... [id=redis-dev][0m
+[0m[1mmodule.keycloak_vault.vault_policy.this[0]: Refreshing state... [id=keycloak-dev][0m
+[0m[1mmodule.monitoring.helm_release.kube_prometheus_stack: Refreshing state... [id=kube-prometheus-stack][0m
+[0m[1mdata.vault_kv_secret_v2.jenkins: Read complete after 1s [id=secret/data/jenkins/dev][0m
+[0m[1mdata.vault_kv_secret_v2.harbor: Read complete after 1s [id=secret/data/harbor/dev][0m
+[0m[1mdata.vault_kv_secret_v2.minio: Read complete after 1s [id=secret/data/minio/dev][0m
+[0m[1mmodule.bitbucket_jenkins_vault.vault_policy.this[0]: Refreshing state... [id=bitbucket-jenkins-dev][0m
+[0m[1mmodule.grafana_vault.vault_policy.this[0]: Refreshing state... [id=grafana-dev][0m
+[0m[1mdata.vault_kv_secret_v2.keycloak: Reading...[0m[0m
+[0m[1mmodule.jenkins_vault.vault_policy.this[0]: Refreshing state... [id=jenkins-dev][0m
+[0m[1mmodule.argocd_bitbucket_vault.vault_policy.this[0]: Refreshing state... [id=argocd-bitbucket][0m
+[0m[1mdata.vault_kv_secret_v2.keycloak: Read complete after 0s [id=secret/data/keycloak/dev][0m
+[0m[1mmodule.external_secrets_operator.kubernetes_namespace.external_secrets_system: Refreshing state... [id=external-secrets-system][0m
+[0m[1mmodule.jenkins[0].kubernetes_namespace.jenkins: Refreshing state... [id=jenkins][0m
+[0m[1mmodule.dev_db_access_academy.kubernetes_service_account.dev_user: Refreshing state... [id=academy-platform-dev/backenddeveloper][0m
+[0m[1mmodule.dev_db_access_academy.kubernetes_role.dev_db_port_forward: Refreshing state... [id=academy-platform-dev/backenddeveloper-db-port-forward][0m
+[0m[1mmodule.jenkins[0].kubernetes_role.jenkins_master_agents: Refreshing state... [id=jenkins/jenkins-master-agents][0m
+[0m[1mmodule.jenkins[0].kubernetes_cluster_role.jenkins_master_cross_namespace: Refreshing state... [id=jenkins-master-cross-namespace][0m
+[0m[1mmodule.jenkins[0].kubernetes_secret.jenkins_agent_token: Refreshing state... [id=jenkins/jenkins-agent-token][0m
+[0m[1mmodule.nginx_lb.kubernetes_service.nginx_lb: Refreshing state... [id=kube-system/rke2-ingress-nginx-controller-lb][0m
+[0m[1mkubernetes_namespace.harbor[0]: Refreshing state... [id=harbor][0m
+[0m[1mkubernetes_namespace.sonarqube[0]: Refreshing state... [id=sonarqube][0m
+[0m[1mmodule.minio[0].kubernetes_namespace.minio: Refreshing state... [id=minio][0m
+[0m[1mmodule.jenkins[0].kubernetes_namespace.jenkins_agents: Refreshing state... [id=jenkins-agents][0m
+[0m[1mmodule.opencost.kubernetes_namespace.opencost: Refreshing state... [id=opencost][0m
+[0m[1mmodule.jenkins[0].kubernetes_secret.aws_credentials: Refreshing state... [id=jenkins/aws-credentials][0m
+[0m[1mmodule.redis_vault.vault_kubernetes_auth_backend_role.this[0]: Refreshing state... [id=auth/kubernetes/role/redis-dev][0m
+[0m[1mmodule.keycloak_vault.vault_kubernetes_auth_backend_role.this[0]: Refreshing state... [id=auth/kubernetes/role/keycloak-dev][0m
+[0m[1mmodule.bitbucket_jenkins_vault.vault_kubernetes_auth_backend_role.this[0]: Refreshing state... [id=auth/kubernetes/role/bitbucket-jenkins-dev][0m
+[0m[1mmodule.grafana_vault.vault_kubernetes_auth_backend_role.this[0]: Refreshing state... [id=auth/kubernetes/role/grafana-dev][0m
+[0m[1mmodule.argocd_bitbucket_vault.vault_kubernetes_auth_backend_role.this[0]: Refreshing state... [id=auth/kubernetes/role/argocd-bitbucket][0m
+[0m[1mmodule.jenkins_vault.vault_kubernetes_auth_backend_role.this[0]: Refreshing state... [id=auth/kubernetes/role/jenkins-dev][0m
+[0m[1mmodule.jenkins[0].kubernetes_role_binding.jenkins_master_agents: Refreshing state... [id=jenkins/jenkins-master-agents][0m
+[0m[1mmodule.jenkins[0].kubernetes_persistent_volume_claim.jenkins: Refreshing state... [id=jenkins/jenkins][0m
+[0m[1mmodule.external_secrets_operator.kubernetes_service_account.external_secrets_sa: Refreshing state... [id=external-secrets-system/external-secrets-sa][0m
+[0m[1mmodule.dev_db_access_academy.kubernetes_role_binding.dev_db_port_forward: Refreshing state... [id=academy-platform-dev/backenddeveloper-db-port-forward][0m
+[0m[1mmodule.dev_db_access_academy.kubernetes_secret.dev_user_token: Refreshing state... [id=academy-platform-dev/backenddeveloper-token][0m
+[0m[1mmodule.jenkins[0].kubernetes_cluster_role_binding.jenkins_master_cross_namespace: Refreshing state... [id=jenkins-master-cross-namespace][0m
+[0m[1mmodule.jenkins[0].kubernetes_role.jenkins_agents_namespace: Refreshing state... [id=jenkins-agents/jenkins-agents-role][0m
+[0m[1mmodule.jenkins[0].kubernetes_service_account.jenkins_agents_namespace: Refreshing state... [id=jenkins-agents/jenkins-agent][0m
+[0m[1mmodule.minio[0].helm_release.minio: Refreshing state... [id=minio][0m
+[0m[1mmodule.opencost.kubernetes_service_account.opencost: Refreshing state... [id=opencost/opencost][0m
+[0m[1mmodule.keycloak_opt.helm_release.keycloak_opt: Refreshing state... [id=keycloak-opt][0m
+[0m[1mmodule.nginx_lb.kubernetes_manifest.nginx_ingress_metrics_config[0]: Refreshing state...[0m
+[0m[1mmodule.redis_vault.kubernetes_manifest.secret_store[0]: Refreshing state...[0m
+[0m[1mmodule.keycloak_vault.kubernetes_manifest.secret_store[0]: Refreshing state...[0m
+[0m[1mmodule.bitbucket_jenkins_vault.kubernetes_manifest.secret_store[0]: Refreshing state...[0m
+[0m[1mmodule.grafana_vault.kubernetes_manifest.secret_store[0]: Refreshing state...[0m
+[0m[1mmodule.argocd_bitbucket_vault.kubernetes_manifest.secret_store[0]: Refreshing state...[0m
+[0m[1mmodule.jenkins_vault.kubernetes_manifest.secret_store[0]: Refreshing state...[0m
+[0m[1mmodule.external_secrets_operator.helm_release.external_secrets_operator: Refreshing state... [id=external-secrets-operator][0m
+[0m[1mmodule.jenkins[0].helm_release.jenkins: Refreshing state... [id=jenkins][0m
+[0m[1mmodule.jenkins[0].kubernetes_role_binding.jenkins_agents_namespace: Refreshing state... [id=jenkins-agents/jenkins-agents-role-binding][0m
+[0m[1mmodule.opencost.helm_release.opencost: Refreshing state... [id=opencost][0m
+[0m[1mmodule.keycloak_vault.kubernetes_manifest.external_secret[0]: Refreshing state...[0m
+[0m[1mmodule.bitbucket_jenkins_vault.kubernetes_manifest.external_secret[0]: Refreshing state...[0m
+[0m[1mmodule.grafana_vault.kubernetes_manifest.external_secret[0]: Refreshing state...[0m
+[0m[1mmodule.argocd_bitbucket_vault.kubernetes_manifest.external_secret[0]: Refreshing state...[0m
+[0m[1mmodule.jenkins_vault.kubernetes_manifest.external_secret[0]: Refreshing state...[0m
+[0m[1mmodule.harbor_vault.vault_policy.this[0]: Refreshing state... [id=harbor-dev][0m
+[0m[1mmodule.sonarqube_vault.vault_policy.this[0]: Refreshing state... [id=sonarqube-dev][0m
+[0m[1mmodule.argocd.kubernetes_service.argocd_repo_server_metrics[0]: Refreshing state... [id=argocd/argocd-repo-server-metrics][0m
+[0m[1mmodule.argocd.kubernetes_service.argocd_application_controller_metrics[0]: Refreshing state... [id=argocd/argocd-application-controller-metrics][0m
+[0m[1mmodule.argocd.kubernetes_service.argocd_server_metrics[0]: Refreshing state... [id=argocd/argocd-server-metrics][0m
+[0m[1mmodule.harbor_vault.vault_kubernetes_auth_backend_role.this[0]: Refreshing state... [id=auth/kubernetes/role/harbor-dev][0m
+[0m[1mmodule.sonarqube_vault.vault_kubernetes_auth_backend_role.this[0]: Refreshing state... [id=auth/kubernetes/role/sonarqube-dev][0m
+[0m[1mmodule.harbor_vault.kubernetes_manifest.secret_store[0]: Refreshing state...[0m
+[0m[1mmodule.sonarqube_vault.kubernetes_manifest.secret_store[0]: Refreshing state...[0m
+[0m[1mmodule.harbor_vault.kubernetes_manifest.external_secret[0]: Refreshing state...[0m
+[0m[1mmodule.sonarqube_vault.kubernetes_manifest.external_secret[0]: Refreshing state...[0m
+[0m[1mmodule.harbor_exporter_vault.vault_policy.this[0]: Refreshing state... [id=harbor-exporter-dev][0m
+[0m[1mmodule.harbor_database_vault.vault_policy.this[0]: Refreshing state... [id=harbor-database-dev][0m
+[0m[1mmodule.sonarqube[0].helm_release.sonarqube[0]: Refreshing state... [id=sonarqube][0m
+[0m[1mmodule.harbor_core_vault.vault_policy.this[0]: Refreshing state... [id=harbor-core-dev][0m
+[0m[1mmodule.harbor_pull_secret_vault["academy-platform-dev"].vault_policy.this[0]: Refreshing state... [id=harbor-pull-secret-academy-platform-dev-dev][0m
+[0m[1mmodule.harbor_pull_secret_vault["academy-platform-demo"].vault_policy.this[0]: Refreshing state... [id=harbor-pull-secret-academy-platform-demo-dev][0m
+[0m[1mmodule.harbor_pull_secret_vault["strapi-dev"].vault_policy.this[0]: Refreshing state... [id=harbor-pull-secret-strapi-dev-dev][0m
+[0m[1mmodule.harbor_pull_secret_vault["harbor"].vault_policy.this[0]: Refreshing state... [id=harbor-pull-secret-harbor-dev][0m
+[0m[1mmodule.harbor_exporter_vault.vault_kubernetes_auth_backend_role.this[0]: Refreshing state... [id=auth/kubernetes/role/harbor-exporter-dev][0m
+[0m[1mmodule.harbor_database_vault.vault_kubernetes_auth_backend_role.this[0]: Refreshing state... [id=auth/kubernetes/role/harbor-database-dev][0m
+[0m[1mmodule.harbor_core_vault.vault_kubernetes_auth_backend_role.this[0]: Refreshing state... [id=auth/kubernetes/role/harbor-core-dev][0m
+[0m[1mmodule.harbor_pull_secret_vault["strapi-dev"].vault_kubernetes_auth_backend_role.this[0]: Refreshing state... [id=auth/kubernetes/role/harbor-pull-secret-strapi-dev-dev][0m
+[0m[1mmodule.harbor_pull_secret_vault["academy-platform-dev"].vault_kubernetes_auth_backend_role.this[0]: Refreshing state... [id=auth/kubernetes/role/harbor-pull-secret-academy-platform-dev-dev][0m
+[0m[1mmodule.harbor_pull_secret_vault["harbor"].vault_kubernetes_auth_backend_role.this[0]: Refreshing state... [id=auth/kubernetes/role/harbor-pull-secret-harbor-dev][0m
+[0m[1mmodule.harbor_pull_secret_vault["academy-platform-demo"].vault_kubernetes_auth_backend_role.this[0]: Refreshing state... [id=auth/kubernetes/role/harbor-pull-secret-academy-platform-demo-dev][0m
+[0m[1mmodule.harbor_exporter_vault.kubernetes_manifest.secret_store[0]: Refreshing state...[0m
+[0m[1mmodule.harbor_database_vault.kubernetes_manifest.secret_store[0]: Refreshing state...[0m
+[0m[1mmodule.harbor_core_vault.kubernetes_manifest.secret_store[0]: Refreshing state...[0m
+[0m[1mmodule.harbor_pull_secret_vault["strapi-dev"].kubernetes_manifest.secret_store[0]: Refreshing state...[0m
+[0m[1mmodule.harbor_pull_secret_vault["academy-platform-dev"].kubernetes_manifest.secret_store[0]: Refreshing state...[0m
+[0m[1mmodule.harbor_pull_secret_vault["academy-platform-demo"].kubernetes_manifest.secret_store[0]: Refreshing state...[0m
+[0m[1mmodule.harbor_exporter_vault.kubernetes_manifest.external_secret[0]: Refreshing state...[0m
+[0m[1mmodule.harbor_pull_secret_vault["harbor"].kubernetes_manifest.secret_store[0]: Refreshing state...[0m
+[0m[1mkubernetes_manifest.http_01_dev: Refreshing state...[0m
+[0m[1mmodule.harbor_database_vault.kubernetes_manifest.external_secret[0]: Refreshing state...[0m
+[0m[1mmodule.harbor_core_vault.kubernetes_manifest.external_secret[0]: Refreshing state...[0m
+[0m[1mmodule.loki.helm_release.promtail[0]: Refreshing state... [id=promtail][0m
+[0m[1mmodule.harbor_pull_secret_vault["strapi-dev"].kubernetes_manifest.external_secret[0]: Refreshing state...[0m
+[0m[1mmodule.harbor_pull_secret_vault["academy-platform-dev"].kubernetes_manifest.external_secret[0]: Refreshing state...[0m
+[0m[1mmodule.harbor_pull_secret_vault["harbor"].kubernetes_manifest.external_secret[0]: Refreshing state...[0m
+[0m[1mmodule.harbor_pull_secret_vault["academy-platform-demo"].kubernetes_manifest.external_secret[0]: Refreshing state...[0m
+[0m[1mmodule.harbor[0].kubernetes_role.harbor: Refreshing state... [id=harbor/harbor][0m
+[0m[1mmodule.harbor[0].kubernetes_service_account.harbor: Refreshing state... [id=harbor/harbor][0m
+[0m[1mmodule.harbor[0].helm_release.harbor: Refreshing state... [id=harbor][0m
+[0m[1mmodule.harbor[0].kubernetes_role_binding.harbor: Refreshing state... [id=harbor/harbor][0m
+[0m[1mmodule.monitoring.helm_release.prometheus_msteams[0]: Refreshing state... [id=prometheus-msteams][0m
+[0m[1mmodule.monitoring.kubernetes_config_map.grafana_cert_manager_dashboards: Refreshing state... [id=monitoring/cert-manager-dashboards][0m
+[0m[1mmodule.monitoring.kubernetes_config_map.grafana_applications_dashboards: Refreshing state... [id=monitoring/applications-dashboards][0m
+[0m[1mmodule.monitoring.kubernetes_config_map.grafana_jenkins_dashboards: Refreshing state... [id=monitoring/jenkins-dashboards][0m
+[0m[1mmodule.monitoring.kubernetes_config_map.grafana_ssl_dashboard: Refreshing state... [id=monitoring/ssl-dashboards][0m
+[0m[1mmodule.monitoring.kubernetes_config_map.grafana_opencost_dashboards[0]: Refreshing state... [id=monitoring/opencost-dashboards][0m
+[0m[1mmodule.monitoring.kubernetes_config_map.grafana_alerts_dashboards: Refreshing state... [id=monitoring/alerts-dashboards][0m
+[0m[1mmodule.monitoring.kubernetes_config_map.grafana_nginx_ingress_dashboards: Refreshing state... [id=monitoring/nginx-ingress-dashboards][0m
+[0m[1mmodule.monitoring.kubernetes_config_map.grafana_loki_dashboards: Refreshing state... [id=monitoring/loki-dashboards][0m
+[0m[1mmodule.monitoring.kubernetes_config_map.grafana_hpa_dashboards: Refreshing state... [id=monitoring/hpa-dashboards][0m
+[0m[1mmodule.minio_vault.vault_policy.this[0]: Refreshing state... [id=minio-dev][0m
+[0m[1mmodule.monitoring.kubernetes_config_map.grafana_kubernetes_dashboards: Refreshing state... [id=monitoring/kubernetes-dashboards][0m
+[0m[1mmodule.loki.kubernetes_manifest.loki_servicemonitor[0]: Refreshing state...[0m
+[0m[1mmodule.blackbox_exporter.helm_release.blackbox_exporter[0]: Refreshing state... [id=prometheus-blackbox-exporter][0m
+[0m[1mmodule.nginx_lb.kubernetes_manifest.nginx_ingress_servicemonitor[0]: Refreshing state...[0m
+[0m[1mmodule.argocd.kubernetes_manifest.argocd_server_servicemonitor[0]: Refreshing state...[0m
+[0m[1mmodule.argocd.kubernetes_manifest.argocd_application_controller_servicemonitor[0]: Refreshing state...[0m
+[0m[1mmodule.argocd.kubernetes_manifest.argocd_repo_server_servicemonitor[0]: Refreshing state...[0m
+[0m[1mmodule.minio_vault.vault_kubernetes_auth_backend_role.this[0]: Refreshing state... [id=auth/kubernetes/role/minio-dev][0m
+[0m[1mmodule.argocd_vault.vault_policy.this[0]: Refreshing state... [id=argocd-dev][0m
+[0m[1mmodule.minio_vault.kubernetes_manifest.secret_store[0]: Refreshing state...[0m
+[0m[1mmodule.argocd_vault.vault_kubernetes_auth_backend_role.this[0]: Refreshing state... [id=auth/kubernetes/role/argocd-dev][0m
+[0m[1mmodule.argocd_vault.kubernetes_manifest.secret_store[0]: Refreshing state...[0m
+[0m[1mmodule.minio_vault.kubernetes_manifest.external_secret[0]: Refreshing state...[0m
+[0m[1mmodule.argocd_vault.kubernetes_manifest.external_secret[0]: Refreshing state...[0m
+[0m[1mmodule.jenkins[0].kubernetes_manifest.jenkins_servicemonitor[0]: Refreshing state...[0m
+[0m[1mmodule.loki.kubernetes_manifest.promtail_servicemonitor[0]: Refreshing state...[0m
+[0m[1mmodule.monitoring.kubernetes_config_map.grafana_blackbox_dashboards[0]: Refreshing state... [id=monitoring/blackbox-dashboards][0m
+
+Terraform used the selected providers to generate the following execution
+plan. Resource actions are indicated with the following symbols:
+  [31m-[0m destroy[0m
+
+Terraform will perform the following actions:
+
+[1m  # module.redis_vault.kubernetes_manifest.secret_store[0][0m will be [1m[31mdestroyed[0m
+  # (because index [0] is out of range for count)
+[0m  [31m-[0m[0m resource "kubernetes_manifest" "secret_store" {
+      [31m-[0m[0m manifest = {
+          [31m-[0m[0m apiVersion = "external-secrets.io/v1"
+          [31m-[0m[0m kind       = "ClusterSecretStore"
+          [31m-[0m[0m metadata   = {
+              [31m-[0m[0m name = "redis-dev-vault-store"
+            }
+          [31m-[0m[0m spec       = {
+              [31m-[0m[0m provider = {
+                  [31m-[0m[0m vault = {
+                      [31m-[0m[0m auth    = {
+                          [31m-[0m[0m kubernetes = {
+                              [31m-[0m[0m mountPath         = "kubernetes"
+                              [31m-[0m[0m role              = "redis-dev"
+                              [31m-[0m[0m serviceAccountRef = {
+                                  [31m-[0m[0m name      = "external-secrets-sa"
+                                  [31m-[0m[0m namespace = "external-secrets-system"
+                                }
+                            }
+                        }
+                      [31m-[0m[0m path    = "secret"
+                      [31m-[0m[0m server  = "http://vault.vault.svc.cluster.local:8200"
+                      [31m-[0m[0m version = "v2"
+                    }
+                }
+            }
+        } [90m-> null[0m[0m
+      [31m-[0m[0m object   = {
+          [31m-[0m[0m apiVersion = "external-secrets.io/v1"
+          [31m-[0m[0m kind       = "ClusterSecretStore"
+          [31m-[0m[0m metadata   = {
+              [31m-[0m[0m annotations                = [90mnull[0m[0m
+              [31m-[0m[0m creationTimestamp          = [90mnull[0m[0m
+              [31m-[0m[0m deletionGracePeriodSeconds = [90mnull[0m[0m
+              [31m-[0m[0m deletionTimestamp          = [90mnull[0m[0m
+              [31m-[0m[0m finalizers                 = [90mnull[0m[0m
+              [31m-[0m[0m generateName               = [90mnull[0m[0m
+              [31m-[0m[0m generation                 = [90mnull[0m[0m
+              [31m-[0m[0m labels                     = [90mnull[0m[0m
+              [31m-[0m[0m managedFields              = [90mnull[0m[0m
+              [31m-[0m[0m name                       = "redis-dev-vault-store"
+              [31m-[0m[0m namespace                  = [90mnull[0m[0m
+              [31m-[0m[0m ownerReferences            = [90mnull[0m[0m
+              [31m-[0m[0m resourceVersion            = [90mnull[0m[0m
+              [31m-[0m[0m selfLink                   = [90mnull[0m[0m
+              [31m-[0m[0m uid                        = [90mnull[0m[0m
+            }
+          [31m-[0m[0m spec       = {
+              [31m-[0m[0m conditions      = [90mnull[0m[0m
+              [31m-[0m[0m controller      = [90mnull[0m[0m
+              [31m-[0m[0m provider        = {
+                  [31m-[0m[0m akeyless                 = {
+                      [31m-[0m[0m akeylessGWApiURL = [90mnull[0m[0m
+                      [31m-[0m[0m authSecretRef    = {
+                          [31m-[0m[0m kubernetesAuth = {
+                              [31m-[0m[0m accessID          = [90mnull[0m[0m
+                              [31m-[0m[0m k8sConfName       = [90mnull[0m[0m
+                              [31m-[0m[0m secretRef         = {
+                                  [31m-[0m[0m key       = [90mnull[0m[0m
+                                  [31m-[0m[0m name      = [90mnull[0m[0m
+                                  [31m-[0m[0m namespace = [90mnull[0m[0m
+                                }
+                              [31m-[0m[0m serviceAccountRef = {
+                                  [31m-[0m[0m audiences = [90mnull[0m[0m
+                                  [31m-[0m[0m name      = [90mnull[0m[0m
+                                  [31m-[0m[0m namespace = [90mnull[0m[0m
+                                }
+                            }
+                          [31m-[0m[0m secretRef      = {
+                              [31m-[0m[0m accessID        = {
+                                  [31m-[0m[0m key       = [90mnull[0m[0m
+                                  [31m-[0m[0m name      = [90mnull[0m[0m
+                                  [31m-[0m[0m namespace = [90mnull[0m[0m
+                                }
+                              [31m-[0m[0m accessType      = {
+                                  [31m-[0m[0m key       = [90mnull[0m[0m
+                                  [31m-[0m[0m name      = [90mnull[0m[0m
+                                  [31m-[0m[0m namespace = [90mnull[0m[0m
+                                }
+                              [31m-[0m[0m accessTypeParam = {
+                                  [31m-[0m[0m key       = [90mnull[0m[0m
+                                  [31m-[0m[0m name      = [90mnull[0m[0m
+                                  [31m-[0m[0m namespace = [90mnull[0m[0m
+                                }
+                            }
+                        }
+                      [31m-[0m[0m caBundle         = [90mnull[0m[0m
+                      [31m-[0m[0m caProvider       = {
+                          [31m-[0m[0m key       = [90mnull[0m[0m
+                          [31m-[0m[0m name      = [90mnull[0m[0m
+                          [31m-[0m[0m namespace = [90mnull[0m[0m
+                          [31m-[0m[0m type      = [90mnull[0m[0m
+                        }
+                    }
+                  [31m-[0m[0m alibaba                  = {
+                      [31m-[0m[0m auth     = {
+                          [31m-[0m[0m rrsa      = {
+                              [31m-[0m[0m oidcProviderArn   = [90mnull[0m[0m
+                              [31m-[0m[0m oidcTokenFilePath = [90mnull[0m[0m
+                              [31m-[0m[0m roleArn           = [90mnull[0m[0m
+                              [31m-[0m[0m sessionName       = [90mnull[0m[0m
+                            }
+                          [31m-[0m[0m secretRef = {
+                              [31m-[0m[0m accessKeyIDSecretRef     = {
+                                  [31m-[0m[0m key       = [90mnull[0m[0m
+                                  [31m-[0m[0m name      = [90mnull[0m[0m
+                                  [31m-[0m[0m namespace = [90mnull[0m[0m
+                                }
+                              [31m-[0m[0m accessKeySecretSecretRef = {
+                                  [31m-[0m[0m key       = [90mnull[0m[0m
+                                  [31m-[0m[0m name      = [90mnull[0m[0m
+                                  [31m-[0m[0m namespace = [90mnull[0m[0m
+                                }
+                            }
+                        }
+                      [31m-[0m[0m regionID = [90mnull[0m[0m
+                    }
+                  [31m-[0m[0m aws                      = {
+                      [31m-[0m[0m additionalRoles   = [90mnull[0m[0m
+                      [31m-[0m[0m auth              = {
+                          [31m-[0m[0m jwt       = {
+                              [31m-[0m[0m serviceAccountRef = {
+                                  [31m-[0m[0m audiences = [90mnull[0m[0m
+                                  [31m-[0m[0m name      = [90mnull[0m[0m
+                                  [31m-[0m[0m namespace = [90mnull[0m[0m
+                                }
+                            }
+                          [31m-[0m[0m secretRef = {
+                              [31m-[0m[0m accessKeyIDSecretRef     = {
+                                  [31m-[0m[0m key       = [90mnull[0m[0m
+                                  [31m-[0m[0m name      = [90mnull[0m[0m
+                                  [31m-[0m[0m namespace = [90mnull[0m[0m
+                                }
+                              [31m-[0m[0m secretAccessKeySecretRef = {
+                                  [31m-[0m[0m key       = [90mnull[0m[0m
+                                  [31m-[0m[0m name      = [90mnull[0m[0m
+                                  [31m-[0m[0m namespace = [90mnull[0m[0m
+                                }
+                              [31m-[0m[0m sessionTokenSecretRef    = {
+                                  [31m-[0m[0m key       = [90mnull[0m[0m
+                                  [31m-[0m[0m name      = [90mnull[0m[0m
+                                  [31m-[0m[0m namespace = [90mnull[0m[0m
+                                }
+                            }
+                        }
+                      [31m-[0m[0m externalID        = [90mnull[0m[0m
+                      [31m-[0m[0m prefix            = [90mnull[0m[0m
+                      [31m-[0m[0m region            = [90mnull[0m[0m
+                      [31m-[0m[0m role              = [90mnull[0m[0m
+                      [31m-[0m[0m secretsManager    = {
+                          [31m-[0m[0m forceDeleteWithoutRecovery = [90mnull[0m[0m
+                          [31m-[0m[0m recoveryWindowInDays       = [90mnull[0m[0m
+                        }
+                      [31m-[0m[0m service           = [90mnull[0m[0m
+                      [31m-[0m[0m sessionTags       = [90mnull[0m[0m
+                      [31m-[0m[0m transitiveTagKeys = [90mnull[0m[0m
+                    }
+                  [31m-[0m[0m azurekv                  = {
+                      [31m-[0m[0m authSecretRef     = {
+                          [31m-[0m[0m clientCertificate = {
+                              [31m-[0m[0m key       = [90mnull[0m[0m
+                              [31m-[0m[0m name      = [90mnull[0m[0m
+                              [31m-[0m[0m namespace = [90mnull[0m[0m
+                            }
+                          [31m-[0m[0m clientId          = {
+                              [31m-[0m[0m key       = [90mnull[0m[0m
+                              [31m-[0m[0m name      = [90mnull[0m[0m
+                              [31m-[0m[0m namespace = [90mnull[0m[0m
+                            }
+                          [31m-[0m[0m clientSecret      = {
+                              [31m-[0m[0m key       = [90mnull[0m[0m
+                              [31m-[0m[0m name      = [90mnull[0m[0m
+                              [31m-[0m[0m namespace = [90mnull[0m[0m
+                            }
+                          [31m-[0m[0m tenantId          = {
+                              [31m-[0m[0m key       = [90mnull[0m[0m
+                              [31m-[0m[0m name      = [90mnull[0m[0m
+                              [31m-[0m[0m namespace = [90mnull[0m[0m
+                            }
+                        }
+                      [31m-[0m[0m authType          = [90mnull[0m[0m
+                      [31m-[0m[0m customCloudConfig = {
+                          [31m-[0m[0m activeDirectoryEndpoint = [90mnull[0m[0m
+                          [31m-[0m[0m keyVaultDNSSuffix       = [90mnull[0m[0m
+                          [31m-[0m[0m keyVaultEndpoint        = [90mnull[0m[0m
+                          [31m-[0m[0m resourceManagerEndpoint = [90mnull[0m[0m
+                        }
+                      [31m-[0m[0m environmentType   = [90mnull[0m[0m
+                      [31m-[0m[0m identityId        = [90mnull[0m[0m
+                      [31m-[0m[0m serviceAccountRef = {
+                          [31m-[0m[0m audiences = [90mnull[0m[0m
+                          [31m-[0m[0m name      = [90mnull[0m[0m
+                          [31m-[0m[0m namespace = [90mnull[0m[0m
+                        }
+                      [31m-[0m[0m tenantId          = [90mnull[0m[0m
+                      [31m-[0m[0m useAzureSDK       = [90mnull[0m[0m
+                      [31m-[0m[0m vaultUrl          = [90mnull[0m[0m
+                    }
+                  [31m-[0m[0m beyondtrust              = {
+                      [31m-[0m[0m auth   = {
+                          [31m-[0m[0m apiKey         = {
+                              [31m-[0m[0m secretRef = {
+                                  [31m-[0m[0m key       = [90mnull[0m[0m
+                                  [31m-[0m[0m name      = [90mnull[0m[0m
+                                  [31m-[0m[0m namespace = [90mnull[0m[0m
+                                }
+                              [31m-[0m[0m value     = [90mnull[0m[0m
+                            }
+                          [31m-[0m[0m certificate    = {
+                              [31m-[0m[0m secretRef = {
+                                  [31m-[0m[0m key       = [90mnull[0m[0m
+                                  [31m-[0m[0m name      = [90mnull[0m[0m
+                                  [31m-[0m[0m namespace = [90mnull[0m[0m
+                                }
+                              [31m-[0m[0m value     = [90mnull[0m[0m
+                            }
+                          [31m-[0m[0m certificateKey = {
+                              [31m-[0m[0m secretRef = {
+                                  [31m-[0m[0m key       = [90mnull[0m[0m
+                                  [31m-[0m[0m name      = [90mnull[0m[0m
+                                  [31m-[0m[0m namespace = [90mnull[0m[0m
+                                }
+                              [31m-[0m[0m value     = [90mnull[0m[0m
+                            }
+                          [31m-[0m[0m clientId       = {
+                              [31m-[0m[0m secretRef = {
+                                  [31m-[0m[0m key       = [90mnull[0m[0m
+                                  [31m-[0m[0m name      = [90mnull[0m[0m
+                                  [31m-[0m[0m namespace = [90mnull[0m[0m
+                                }
+                              [31m-[0m[0m value     = [90mnull[0m[0m
+                            }
+                          [31m-[0m[0m clientSecret   = {
+                              [31m-[0m[0m secretRef = {
+                                  [31m-[0m[0m key       = [90mnull[0m[0m
+                                  [31m-[0m[0m name      = [90mnull[0m[0m
+                                  [31m-[0m[0m namespace = [90mnull[0m[0m
+                                }
+                              [31m-[0m[0m value     = [90mnull[0m[0m
+                            }
+                        }
+                      [31m-[0m[0m server = {
+                          [31m-[0m[0m apiUrl               = [90mnull[0m[0m
+                          [31m-[0m[0m apiVersion           = [90mnull[0m[0m
+                          [31m-[0m[0m clientTimeOutSeconds = [90mnull[0m[0m
+                          [31m-[0m[0m retrievalType        = [90mnull[0m[0m
+                          [31m-[0m[0m separator            = [90mnull[0m[0m
+                          [31m-[0m[0m verifyCA             = [90mnull[0m[0m
+                        }
+                    }
+                  [31m-[0m[0m bitwardensecretsmanager  = {
+                      [31m-[0m[0m apiURL                = [90mnull[0m[0m
+                      [31m-[0m[0m auth                  = {
+                          [31m-[0m[0m secretRef = {
+                              [31m-[0m[0m credentials = {
+                                  [31m-[0m[0m key       = [90mnull[0m[0m
+                                  [31m-[0m[0m name      = [90mnull[0m[0m
+                                  [31m-[0m[0m namespace = [90mnull[0m[0m
+                                }
+                            }
+                        }
+                      [31m-[0m[0m bitwardenServerSDKURL = [90mnull[0m[0m
+                      [31m-[0m[0m caBundle              = [90mnull[0m[0m
+                      [31m-[0m[0m caProvider            = {
+                          [31m-[0m[0m key       = [90mnull[0m[0m
+                          [31m-[0m[0m name      = [90mnull[0m[0m
+                          [31m-[0m[0m namespace = [90mnull[0m[0m
+                          [31m-[0m[0m type      = [90mnull[0m[0m
+                        }
+                      [31m-[0m[0m identityURL           = [90mnull[0m[0m
+                      [31m-[0m[0m organizationID        = [90mnull[0m[0m
+                      [31m-[0m[0m projectID             = [90mnull[0m[0m
+                    }
+                  [31m-[0m[0m chef                     = {
+                      [31m-[0m[0m auth      = {
+                          [31m-[0m[0m secretRef = {
+                              [31m-[0m[0m privateKeySecretRef = {
+                                  [31m-[0m[0m key       = [90mnull[0m[0m
+                                  [31m-[0m[0m name      = [90mnull[0m[0m
+                                  [31m-[0m[0m namespace = [90mnull[0m[0m
+                                }
+                            }
+                        }
+                      [31m-[0m[0m serverUrl = [90mnull[0m[0m
+                      [31m-[0m[0m username  = [90mnull[0m[0m
+                    }
+                  [31m-[0m[0m cloudrusm                = {
+                      [31m-[0m[0m auth      = {
+                          [31m-[0m[0m secretRef = {
+                              [31m-[0m[0m accessKeyIDSecretRef     = {
+                                  [31m-[0m[0m key       = [90mnull[0m[0m
+                                  [31m-[0m[0m name      = [90mnull[0m[0m
+                                  [31m-[0m[0m namespace = [90mnull[0m[0m
+                                }
+                              [31m-[0m[0m accessKeySecretSecretRef = {
+                                  [31m-[0m[0m key       = [90mnull[0m[0m
+                                  [31m-[0m[0m name      = [90mnull[0m[0m
+                                  [31m-[0m[0m namespace = [90mnull[0m[0m
+                                }
+                            }
+                        }
+                      [31m-[0m[0m projectID = [90mnull[0m[0m
+                    }
+                  [31m-[0m[0m conjur                   = {
+                      [31m-[0m[0m auth       = {
+                          [31m-[0m[0m apikey = {
+                              [31m-[0m[0m account   = [90mnull[0m[0m
+                              [31m-[0m[0m apiKeyRef = {
+                                  [31m-[0m[0m key       = [90mnull[0m[0m
+                                  [31m-[0m[0m name      = [90mnull[0m[0m
+                                  [31m-[0m[0m namespace = [90mnull[0m[0m
+                                }
+                              [31m-[0m[0m userRef   = {
+                                  [31m-[0m[0m key       = [90mnull[0m[0m
+                                  [31m-[0m[0m name      = [90mnull[0m[0m
+                                  [31m-[0m[0m namespace = [90mnull[0m[0m
+                                }
+                            }
+                          [31m-[0m[0m jwt    = {
+                              [31m-[0m[0m account           = [90mnull[0m[0m
+                              [31m-[0m[0m hostId            = [90mnull[0m[0m
+                              [31m-[0m[0m secretRef         = {
+                                  [31m-[0m[0m key       = [90mnull[0m[0m
+                                  [31m-[0m[0m name      = [90mnull[0m[0m
+                                  [31m-[0m[0m namespace = [90mnull[0m[0m
+                                }
+                              [31m-[0m[0m serviceAccountRef = {
+                                  [31m-[0m[0m audiences = [90mnull[0m[0m
+                                  [31m-[0m[0m name      = [90mnull[0m[0m
+                                  [31m-[0m[0m namespace = [90mnull[0m[0m
+                                }
+                              [31m-[0m[0m serviceID         = [90mnull[0m[0m
+                            }
+                        }
+                      [31m-[0m[0m caBundle   = [90mnull[0m[0m
+                      [31m-[0m[0m caProvider = {
+                          [31m-[0m[0m key       = [90mnull[0m[0m
+                          [31m-[0m[0m name      = [90mnull[0m[0m
+                          [31m-[0m[0m namespace = [90mnull[0m[0m
+                          [31m-[0m[0m type      = [90mnull[0m[0m
+                        }
+                      [31m-[0m[0m url        = [90mnull[0m[0m
+                    }
+                  [31m-[0m[0m delinea                  = {
+                      [31m-[0m[0m clientId     = {
+                          [31m-[0m[0m secretRef = {
+                              [31m-[0m[0m key       = [90mnull[0m[0m
+                              [31m-[0m[0m name      = [90mnull[0m[0m
+                              [31m-[0m[0m namespace = [90mnull[0m[0m
+                            }
+                          [31m-[0m[0m value     = [90mnull[0m[0m
+                        }
+                      [31m-[0m[0m clientSecret = {
+                          [31m-[0m[0m secretRef = {
+                              [31m-[0m[0m key       = [90mnull[0m[0m
+                              [31m-[0m[0m name      = [90mnull[0m[0m
+                              [31m-[0m[0m namespace = [90mnull[0m[0m
+                            }
+                          [31m-[0m[0m value     = [90mnull[0m[0m
+                        }
+                      [31m-[0m[0m tenant       = [90mnull[0m[0m
+                      [31m-[0m[0m tld          = [90mnull[0m[0m
+                      [31m-[0m[0m urlTemplate  = [90mnull[0m[0m
+                    }
+                  [31m-[0m[0m device42                 = {
+                      [31m-[0m[0m auth = {
+                          [31m-[0m[0m secretRef = {
+                              [31m-[0m[0m credentials = {
+                                  [31m-[0m[0m key       = [90mnull[0m[0m
+                                  [31m-[0m[0m name      = [90mnull[0m[0m
+                                  [31m-[0m[0m namespace = [90mnull[0m[0m
+                                }
+                            }
+                        }
+                      [31m-[0m[0m host = [90mnull[0m[0m
+                    }
+                  [31m-[0m[0m doppler                  = {
+                      [31m-[0m[0m auth            = {
+                          [31m-[0m[0m secretRef = {
+                              [31m-[0m[0m dopplerToken = {
+                                  [31m-[0m[0m key       = [90mnull[0m[0m
+                                  [31m-[0m[0m name      = [90mnull[0m[0m
+                                  [31m-[0m[0m namespace = [90mnull[0m[0m
+                                }
+                            }
+                        }
+                      [31m-[0m[0m config          = [90mnull[0m[0m
+                      [31m-[0m[0m format          = [90mnull[0m[0m
+                      [31m-[0m[0m nameTransformer = [90mnull[0m[0m
+                      [31m-[0m[0m project         = [90mnull[0m[0m
+                    }
+                  [31m-[0m[0m fake                     = {
+                      [31m-[0m[0m data             = [90mnull[0m[0m
+                      [31m-[0m[0m validationResult = [90mnull[0m[0m
+                    }
+                  [31m-[0m[0m fortanix                 = {
+                      [31m-[0m[0m apiKey = {
+                          [31m-[0m[0m secretRef = {
+                              [31m-[0m[0m key       = [90mnull[0m[0m
+                              [31m-[0m[0m name      = [90mnull[0m[0m
+                              [31m-[0m[0m namespace = [90mnull[0m[0m
+                            }
+                        }
+                      [31m-[0m[0m apiUrl = [90mnull[0m[0m
+                    }
+                  [31m-[0m[0m gcpsm                    = {
+                      [31m-[0m[0m auth                         = {
+                          [31m-[0m[0m secretRef                  = {
+                              [31m-[0m[0m secretAccessKeySecretRef = {
+                                  [31m-[0m[0m key       = [90mnull[0m[0m
+                                  [31m-[0m[0m name      = [90mnull[0m[0m
+                                  [31m-[0m[0m namespace = [90mnull[0m[0m
+                                }
+                            }
+                          [31m-[0m[0m workloadIdentity           = {
+                              [31m-[0m[0m clusterLocation   = [90mnull[0m[0m
+                              [31m-[0m[0m clusterName       = [90mnull[0m[0m
+                              [31m-[0m[0m clusterProjectID  = [90mnull[0m[0m
+                              [31m-[0m[0m serviceAccountRef = {
+                                  [31m-[0m[0m audiences = [90mnull[0m[0m
+                                  [31m-[0m[0m name      = [90mnull[0m[0m
+                                  [31m-[0m[0m namespace = [90mnull[0m[0m
+                                }
+                            }
+                          [31m-[0m[0m workloadIdentityFederation = {
+                              [31m-[0m[0m audience               = [90mnull[0m[0m
+                              [31m-[0m[0m awsSecurityCredentials = {
+                                  [31m-[0m[0m awsCredentialsSecretRef = {
+                                      [31m-[0m[0m name      = [90mnull[0m[0m
+                                      [31m-[0m[0m namespace = [90mnull[0m[0m
+                                    }
+                                  [31m-[0m[0m region                  = [90mnull[0m[0m
+                                }
+                              [31m-[0m[0m credConfig             = {
+                                  [31m-[0m[0m key       = [90mnull[0m[0m
+                                  [31m-[0m[0m name      = [90mnull[0m[0m
+                                  [31m-[0m[0m namespace = [90mnull[0m[0m
+                                }
+                              [31m-[0m[0m externalTokenEndpoint  = [90mnull[0m[0m
+                              [31m-[0m[0m serviceAccountRef      = {
+                                  [31m-[0m[0m audiences = [90mnull[0m[0m
+                                  [31m-[0m[0m name      = [90mnull[0m[0m
+                                  [31m-[0m[0m namespace = [90mnull[0m[0m
+                                }
+                            }
+                        }
+                      [31m-[0m[0m location                     = [90mnull[0m[0m
+                      [31m-[0m[0m projectID                    = [90mnull[0m[0m
+                      [31m-[0m[0m secretVersionSelectionPolicy = [90mnull[0m[0m
+                    }
+                  [31m-[0m[0m github                   = {
+                      [31m-[0m[0m appID          = [90mnull[0m[0m
+                      [31m-[0m[0m auth           = {
+                          [31m-[0m[0m privateKey = {
+                              [31m-[0m[0m key       = [90mnull[0m[0m
+                              [31m-[0m[0m name      = [90mnull[0m[0m
+                              [31m-[0m[0m namespace = [90mnull[0m[0m
+                            }
+                        }
+                      [31m-[0m[0m environment    = [90mnull[0m[0m
+                      [31m-[0m[0m installationID = [90mnull[0m[0m
+                      [31m-[0m[0m organization   = [90mnull[0m[0m
+                      [31m-[0m[0m repository     = [90mnull[0m[0m
+                      [31m-[0m[0m uploadURL      = [90mnull[0m[0m
+                      [31m-[0m[0m url            = [90mnull[0m[0m
+                    }
+                  [31m-[0m[0m gitlab                   = {
+                      [31m-[0m[0m auth              = {
+                          [31m-[0m[0m SecretRef = {
+                              [31m-[0m[0m accessToken = {
+                                  [31m-[0m[0m key       = [90mnull[0m[0m
+                                  [31m-[0m[0m name      = [90mnull[0m[0m
+                                  [31m-[0m[0m namespace = [90mnull[0m[0m
+                                }
+                            }
+                        }
+                      [31m-[0m[0m caBundle          = [90mnull[0m[0m
+                      [31m-[0m[0m caProvider        = {
+                          [31m-[0m[0m key       = [90mnull[0m[0m
+                          [31m-[0m[0m name      = [90mnull[0m[0m
+                          [31m-[0m[0m namespace = [90mnull[0m[0m
+                          [31m-[0m[0m type      = [90mnull[0m[0m
+                        }
+                      [31m-[0m[0m environment       = [90mnull[0m[0m
+                      [31m-[0m[0m groupIDs          = [90mnull[0m[0m
+                      [31m-[0m[0m inheritFromGroups = [90mnull[0m[0m
+                      [31m-[0m[0m projectID         = [90mnull[0m[0m
+                      [31m-[0m[0m url               = [90mnull[0m[0m
+                    }
+                  [31m-[0m[0m ibm                      = {
+                      [31m-[0m[0m auth       = {
+                          [31m-[0m[0m containerAuth = {
+                              [31m-[0m[0m iamEndpoint   = [90mnull[0m[0m
+                              [31m-[0m[0m profile       = [90mnull[0m[0m
+                              [31m-[0m[0m tokenLocation = [90mnull[0m[0m
+                            }
+                          [31m-[0m[0m secretRef     = {
+                              [31m-[0m[0m secretApiKeySecretRef = {
+                                  [31m-[0m[0m key       = [90mnull[0m[0m
+                                  [31m-[0m[0m name      = [90mnull[0m[0m
+                                  [31m-[0m[0m namespace = [90mnull[0m[0m
+                                }
+                            }
+                        }
+                      [31m-[0m[0m serviceUrl = [90mnull[0m[0m
+                    }
+                  [31m-[0m[0m infisical                = {
+                      [31m-[0m[0m auth         = {
+                          [31m-[0m[0m awsAuthCredentials        = {
+                              [31m-[0m[0m identityId = {
+                                  [31m-[0m[0m key       = [90mnull[0m[0m
+                                  [31m-[0m[0m name      = [90mnull[0m[0m
+                                  [31m-[0m[0m namespace = [90mnull[0m[0m
+                                }
+                            }
+                          [31m-[0m[0m azureAuthCredentials      = {
+                              [31m-[0m[0m identityId = {
+                                  [31m-[0m[0m key       = [90mnull[0m[0m
+                                  [31m-[0m[0m name      = [90mnull[0m[0m
+                                  [31m-[0m[0m namespace = [90mnull[0m[0m
+                                }
+                              [31m-[0m[0m resource   = {
+                                  [31m-[0m[0m key       = [90mnull[0m[0m
+                                  [31m-[0m[0m name      = [90mnull[0m[0m
+                                  [31m-[0m[0m namespace = [90mnull[0m[0m
+                                }
+                            }
+                          [31m-[0m[0m gcpIamAuthCredentials     = {
+                              [31m-[0m[0m identityId                = {
+                                  [31m-[0m[0m key       = [90mnull[0m[0m
+                                  [31m-[0m[0m name      = [90mnull[0m[0m
+                                  [31m-[0m[0m namespace = [90mnull[0m[0m
+                                }
+                              [31m-[0m[0m serviceAccountKeyFilePath = {
+                                  [31m-[0m[0m key       = [90mnull[0m[0m
+                                  [31m-[0m[0m name      = [90mnull[0m[0m
+                                  [31m-[0m[0m namespace = [90mnull[0m[0m
+                                }
+                            }
+                          [31m-[0m[0m gcpIdTokenAuthCredentials = {
+                              [31m-[0m[0m identityId = {
+                                  [31m-[0m[0m key       = [90mnull[0m[0m
+                                  [31m-[0m[0m name      = [90mnull[0m[0m
+                                  [31m-[0m[0m namespace = [90mnull[0m[0m
+                                }
+                            }
+                          [31m-[0m[0m jwtAuthCredentials        = {
+                              [31m-[0m[0m identityId = {
+                                  [31m-[0m[0m key       = [90mnull[0m[0m
+                                  [31m-[0m[0m name      = [90mnull[0m[0m
+                                  [31m-[0m[0m namespace = [90mnull[0m[0m
+                                }
+                              [31m-[0m[0m jwt        = {
+                                  [31m-[0m[0m key       = [90mnull[0m[0m
+                                  [31m-[0m[0m name      = [90mnull[0m[0m
+                                  [31m-[0m[0m namespace = [90mnull[0m[0m
+                                }
+                            }
+                          [31m-[0m[0m kubernetesAuthCredentials = {
+                              [31m-[0m[0m identityId              = {
+                                  [31m-[0m[0m key       = [90mnull[0m[0m
+                                  [31m-[0m[0m name      = [90mnull[0m[0m
+                                  [31m-[0m[0m namespace = [90mnull[0m[0m
+                                }
+                              [31m-[0m[0m serviceAccountTokenPath = {
+                                  [31m-[0m[0m key       = [90mnull[0m[0m
+                                  [31m-[0m[0m name      = [90mnull[0m[0m
+                                  [31m-[0m[0m namespace = [90mnull[0m[0m
+                                }
+                            }
+                          [31m-[0m[0m ldapAuthCredentials       = {
+                              [31m-[0m[0m identityId   = {
+                                  [31m-[0m[0m key       = [90mnull[0m[0m
+                                  [31m-[0m[0m name      = [90mnull[0m[0m
+                                  [31m-[0m[0m namespace = [90mnull[0m[0m
+                                }
+                              [31m-[0m[0m ldapPassword = {
+                                  [31m-[0m[0m key       = [90mnull[0m[0m
+                                  [31m-[0m[0m name      = [90mnull[0m[0m
+                                  [31m-[0m[0m namespace = [90mnull[0m[0m
+                                }
+                              [31m-[0m[0m ldapUsername = {
+                                  [31m-[0m[0m key       = [90mnull[0m[0m
+                                  [31m-[0m[0m name      = [90mnull[0m[0m
+                                  [31m-[0m[0m namespace = [90mnull[0m[0m
+                                }
+                            }
+                          [31m-[0m[0m ociAuthCredentials        = {
+                              [31m-[0m[0m fingerprint          = {
+                                  [31m-[0m[0m key       = [90mnull[0m[0m
+                                  [31m-[0m[0m name      = [90mnull[0m[0m
+                                  [31m-[0m[0m namespace = [90mnull[0m[0m
+                                }
+                              [31m-[0m[0m identityId           = {
+                                  [31m-[0m[0m key       = [90mnull[0m[0m
+                                  [31m-[0m[0m name      = [90mnull[0m[0m
+                                  [31m-[0m[0m namespace = [90mnull[0m[0m
+                                }
+                              [31m-[0m[0m privateKey           = {
+                                  [31m-[0m[0m key       = [90mnull[0m[0m
+                                  [31m-[0m[0m name      = [90mnull[0m[0m
+                                  [31m-[0m[0m namespace = [90mnull[0m[0m
+                                }
+                              [31m-[0m[0m privateKeyPassphrase = {
+                                  [31m-[0m[0m key       = [90mnull[0m[0m
+                                  [31m-[0m[0m name      = [90mnull[0m[0m
+                                  [31m-[0m[0m namespace = [90mnull[0m[0m
+                                }
+                              [31m-[0m[0m region               = {
+                                  [31m-[0m[0m key       = [90mnull[0m[0m
+                                  [31m-[0m[0m name      = [90mnull[0m[0m
+                                  [31m-[0m[0m namespace = [90mnull[0m[0m
+                                }
+                              [31m-[0m[0m tenancyId            = {
+                                  [31m-[0m[0m key       = [90mnull[0m[0m
+                                  [31m-[0m[0m name      = [90mnull[0m[0m
+                                  [31m-[0m[0m namespace = [90mnull[0m[0m
+                                }
+                              [31m-[0m[0m userId               = {
+                                  [31m-[0m[0m key       = [90mnull[0m[0m
+                                  [31m-[0m[0m name      = [90mnull[0m[0m
+                                  [31m-[0m[0m namespace = [90mnull[0m[0m
+                                }
+                            }
+                          [31m-[0m[0m tokenAuthCredentials      = {
+                              [31m-[0m[0m accessToken = {
+                                  [31m-[0m[0m key       = [90mnull[0m[0m
+                                  [31m-[0m[0m name      = [90mnull[0m[0m
+                                  [31m-[0m[0m namespace = [90mnull[0m[0m
+                                }
+                            }
+                          [31m-[0m[0m universalAuthCredentials  = {
+                              [31m-[0m[0m clientId     = {
+                                  [31m-[0m[0m key       = [90mnull[0m[0m
+                                  [31m-[0m[0m name      = [90mnull[0m[0m
+                                  [31m-[0m[0m namespace = [90mnull[0m[0m
+                                }
+                              [31m-[0m[0m clientSecret = {
+                                  [31m-[0m[0m key       = [90mnull[0m[0m
+                                  [31m-[0m[0m name      = [90mnull[0m[0m
+                                  [31m-[0m[0m namespace = [90mnull[0m[0m
+                                }
+                            }
+                        }
+                      [31m-[0m[0m hostAPI      = [90mnull[0m[0m
+                      [31m-[0m[0m secretsScope = {
+                          [31m-[0m[0m environmentSlug        = [90mnull[0m[0m
+                          [31m-[0m[0m expandSecretReferences = [90mnull[0m[0m
+                          [31m-[0m[0m projectSlug            = [90mnull[0m[0m
+                          [31m-[0m[0m recursive              = [90mnull[0m[0m
+                          [31m-[0m[0m secretsPath            = [90mnull[0m[0m
+                        }
+                    }
+                  [31m-[0m[0m keepersecurity           = {
+                      [31m-[0m[0m authRef  = {
+                          [31m-[0m[0m key       = [90mnull[0m[0m
+                          [31m-[0m[0m name      = [90mnull[0m[0m
+                          [31m-[0m[0m namespace = [90mnull[0m[0m
+                        }
+                      [31m-[0m[0m folderID = [90mnull[0m[0m
+                    }
+                  [31m-[0m[0m kubernetes               = {
+                      [31m-[0m[0m auth            = {
+                          [31m-[0m[0m cert           = {
+                              [31m-[0m[0m clientCert = {
+                                  [31m-[0m[0m key       = [90mnull[0m[0m
+                                  [31m-[0m[0m name      = [90mnull[0m[0m
+                                  [31m-[0m[0m namespace = [90mnull[0m[0m
+                                }
+                              [31m-[0m[0m clientKey  = {
+                                  [31m-[0m[0m key       = [90mnull[0m[0m
+                                  [31m-[0m[0m name      = [90mnull[0m[0m
+                                  [31m-[0m[0m namespace = [90mnull[0m[0m
+                                }
+                            }
+                          [31m-[0m[0m serviceAccount = {
+                              [31m-[0m[0m audiences = [90mnull[0m[0m
+                              [31m-[0m[0m name      = [90mnull[0m[0m
+                              [31m-[0m[0m namespace = [90mnull[0m[0m
+                            }
+                          [31m-[0m[0m token          = {
+                              [31m-[0m[0m bearerToken = {
+                                  [31m-[0m[0m key       = [90mnull[0m[0m
+                                  [31m-[0m[0m name      = [90mnull[0m[0m
+                                  [31m-[0m[0m namespace = [90mnull[0m[0m
+                                }
+                            }
+                        }
+                      [31m-[0m[0m authRef         = {
+                          [31m-[0m[0m key       = [90mnull[0m[0m
+                          [31m-[0m[0m name      = [90mnull[0m[0m
+                          [31m-[0m[0m namespace = [90mnull[0m[0m
+                        }
+                      [31m-[0m[0m remoteNamespace = [90mnull[0m[0m
+                      [31m-[0m[0m server          = {
+                          [31m-[0m[0m caBundle   = [90mnull[0m[0m
+                          [31m-[0m[0m caProvider = {
+                              [31m-[0m[0m key       = [90mnull[0m[0m
+                              [31m-[0m[0m name      = [90mnull[0m[0m
+                              [31m-[0m[0m namespace = [90mnull[0m[0m
+                              [31m-[0m[0m type      = [90mnull[0m[0m
+                            }
+                          [31m-[0m[0m url        = [90mnull[0m[0m
+                        }
+                    }
+                  [31m-[0m[0m ngrok                    = {
+                      [31m-[0m[0m apiUrl = [90mnull[0m[0m
+                      [31m-[0m[0m auth   = {
+                          [31m-[0m[0m apiKey = {
+                              [31m-[0m[0m secretRef = {
+                                  [31m-[0m[0m key       = [90mnull[0m[0m
+                                  [31m-[0m[0m name      = [90mnull[0m[0m
+                                  [31m-[0m[0m namespace = [90mnull[0m[0m
+                                }
+                            }
+                        }
+                      [31m-[0m[0m vault  = {
+                          [31m-[0m[0m name = [90mnull[0m[0m
+                        }
+                    }
+                  [31m-[0m[0m onboardbase              = {
+                      [31m-[0m[0m apiHost     = [90mnull[0m[0m
+                      [31m-[0m[0m auth        = {
+                          [31m-[0m[0m apiKeyRef   = {
+                              [31m-[0m[0m key       = [90mnull[0m[0m
+                              [31m-[0m[0m name      = [90mnull[0m[0m
+                              [31m-[0m[0m namespace = [90mnull[0m[0m
+                            }
+                          [31m-[0m[0m passcodeRef = {
+                              [31m-[0m[0m key       = [90mnull[0m[0m
+                              [31m-[0m[0m name      = [90mnull[0m[0m
+                              [31m-[0m[0m namespace = [90mnull[0m[0m
+                            }
+                        }
+                      [31m-[0m[0m environment = [90mnull[0m[0m
+                      [31m-[0m[0m project     = [90mnull[0m[0m
+                    }
+                  [31m-[0m[0m onepassword              = {
+                      [31m-[0m[0m auth        = {
+                          [31m-[0m[0m secretRef = {
+                              [31m-[0m[0m connectTokenSecretRef = {
+                                  [31m-[0m[0m key       = [90mnull[0m[0m
+                                  [31m-[0m[0m name      = [90mnull[0m[0m
+                                  [31m-[0m[0m namespace = [90mnull[0m[0m
+                                }
+                            }
+                        }
+                      [31m-[0m[0m connectHost = [90mnull[0m[0m
+                      [31m-[0m[0m vaults      = [90mnull[0m[0m
+                    }
+                  [31m-[0m[0m onepasswordSDK           = {
+                      [31m-[0m[0m auth            = {
+                          [31m-[0m[0m serviceAccountSecretRef = {
+                              [31m-[0m[0m key       = [90mnull[0m[0m
+                              [31m-[0m[0m name      = [90mnull[0m[0m
+                              [31m-[0m[0m namespace = [90mnull[0m[0m
+                            }
+                        }
+                      [31m-[0m[0m integrationInfo = {
+                          [31m-[0m[0m name    = [90mnull[0m[0m
+                          [31m-[0m[0m version = [90mnull[0m[0m
+                        }
+                      [31m-[0m[0m vault           = [90mnull[0m[0m
+                    }
+                  [31m-[0m[0m oracle                   = {
+                      [31m-[0m[0m auth              = {
+                          [31m-[0m[0m secretRef = {
+                              [31m-[0m[0m fingerprint = {
+                                  [31m-[0m[0m key       = [90mnull[0m[0m
+                                  [31m-[0m[0m name      = [90mnull[0m[0m
+                                  [31m-[0m[0m namespace = [90mnull[0m[0m
+                                }
+                              [31m-[0m[0m privatekey  = {
+                                  [31m-[0m[0m key       = [90mnull[0m[0m
+                                  [31m-[0m[0m name      = [90mnull[0m[0m
+                                  [31m-[0m[0m namespace = [90mnull[0m[0m
+                                }
+                            }
+                          [31m-[0m[0m tenancy   = [90mnull[0m[0m
+                          [31m-[0m[0m user      = [90mnull[0m[0m
+                        }
+                      [31m-[0m[0m compartment       = [90mnull[0m[0m
+                      [31m-[0m[0m encryptionKey     = [90mnull[0m[0m
+                      [31m-[0m[0m principalType     = [90mnull[0m[0m
+                      [31m-[0m[0m region            = [90mnull[0m[0m
+                      [31m-[0m[0m serviceAccountRef = {
+                          [31m-[0m[0m audiences = [90mnull[0m[0m
+                          [31m-[0m[0m name      = [90mnull[0m[0m
+                          [31m-[0m[0m namespace = [90mnull[0m[0m
+                        }
+                      [31m-[0m[0m vault             = [90mnull[0m[0m
+                    }
+                  [31m-[0m[0m passbolt                 = {
+                      [31m-[0m[0m auth = {
+                          [31m-[0m[0m passwordSecretRef   = {
+                              [31m-[0m[0m key       = [90mnull[0m[0m
+                              [31m-[0m[0m name      = [90mnull[0m[0m
+                              [31m-[0m[0m namespace = [90mnull[0m[0m
+                            }
+                          [31m-[0m[0m privateKeySecretRef = {
+                              [31m-[0m[0m key       = [90mnull[0m[0m
+                              [31m-[0m[0m name      = [90mnull[0m[0m
+                              [31m-[0m[0m namespace = [90mnull[0m[0m
+                            }
+                        }
+                      [31m-[0m[0m host = [90mnull[0m[0m
+                    }
+                  [31m-[0m[0m passworddepot            = {
+                      [31m-[0m[0m auth     = {
+                          [31m-[0m[0m secretRef = {
+                              [31m-[0m[0m credentials = {
+                                  [31m-[0m[0m key       = [90mnull[0m[0m
+                                  [31m-[0m[0m name      = [90mnull[0m[0m
+                                  [31m-[0m[0m namespace = [90mnull[0m[0m
+                                }
+                            }
+                        }
+                      [31m-[0m[0m database = [90mnull[0m[0m
+                      [31m-[0m[0m host     = [90mnull[0m[0m
+                    }
+                  [31m-[0m[0m previder                 = {
+                      [31m-[0m[0m auth    = {
+                          [31m-[0m[0m secretRef = {
+                              [31m-[0m[0m accessToken = {
+                                  [31m-[0m[0m key       = [90mnull[0m[0m
+                                  [31m-[0m[0m name      = [90mnull[0m[0m
+                                  [31m-[0m[0m namespace = [90mnull[0m[0m
+                                }
+                            }
+                        }
+                      [31m-[0m[0m baseUri = [90mnull[0m[0m
+                    }
+                  [31m-[0m[0m pulumi                   = {
+                      [31m-[0m[0m accessToken  = {
+                          [31m-[0m[0m secretRef = {
+                              [31m-[0m[0m key       = [90mnull[0m[0m
+                              [31m-[0m[0m name      = [90mnull[0m[0m
+                              [31m-[0m[0m namespace = [90mnull[0m[0m
+                            }
+                        }
+                      [31m-[0m[0m apiUrl       = [90mnull[0m[0m
+                      [31m-[0m[0m environment  = [90mnull[0m[0m
+                      [31m-[0m[0m organization = [90mnull[0m[0m
+                      [31m-[0m[0m project      = [90mnull[0m[0m
+                    }
+                  [31m-[0m[0m scaleway                 = {
+                      [31m-[0m[0m accessKey = {
+                          [31m-[0m[0m secretRef = {
+                              [31m-[0m[0m key       = [90mnull[0m[0m
+                              [31m-[0m[0m name      = [90mnull[0m[0m
+                              [31m-[0m[0m namespace = [90mnull[0m[0m
+                            }
+                          [31m-[0m[0m value     = [90mnull[0m[0m
+                        }
+                      [31m-[0m[0m apiUrl    = [90mnull[0m[0m
+                      [31m-[0m[0m projectId = [90mnull[0m[0m
+                      [31m-[0m[0m region    = [90mnull[0m[0m
+                      [31m-[0m[0m secretKey = {
+                          [31m-[0m[0m secretRef = {
+                              [31m-[0m[0m key       = [90mnull[0m[0m
+                              [31m-[0m[0m name      = [90mnull[0m[0m
+                              [31m-[0m[0m namespace = [90mnull[0m[0m
+                            }
+                          [31m-[0m[0m value     = [90mnull[0m[0m
+                        }
+                    }
+                  [31m-[0m[0m secretserver             = {
+                      [31m-[0m[0m domain    = [90mnull[0m[0m
+                      [31m-[0m[0m password  = {
+                          [31m-[0m[0m secretRef = {
+                              [31m-[0m[0m key       = [90mnull[0m[0m
+                              [31m-[0m[0m name      = [90mnull[0m[0m
+                              [31m-[0m[0m namespace = [90mnull[0m[0m
+                            }
+                          [31m-[0m[0m value     = [90mnull[0m[0m
+                        }
+                      [31m-[0m[0m serverURL = [90mnull[0m[0m
+                      [31m-[0m[0m username  = {
+                          [31m-[0m[0m secretRef = {
+                              [31m-[0m[0m key       = [90mnull[0m[0m
+                              [31m-[0m[0m name      = [90mnull[0m[0m
+                              [31m-[0m[0m namespace = [90mnull[0m[0m
+                            }
+                          [31m-[0m[0m value     = [90mnull[0m[0m
+                        }
+                    }
+                  [31m-[0m[0m senhasegura              = {
+                      [31m-[0m[0m auth                 = {
+                          [31m-[0m[0m clientId              = [90mnull[0m[0m
+                          [31m-[0m[0m clientSecretSecretRef = {
+                              [31m-[0m[0m key       = [90mnull[0m[0m
+                              [31m-[0m[0m name      = [90mnull[0m[0m
+                              [31m-[0m[0m namespace = [90mnull[0m[0m
+                            }
+                        }
+                      [31m-[0m[0m ignoreSslCertificate = [90mnull[0m[0m
+                      [31m-[0m[0m module               = [90mnull[0m[0m
+                      [31m-[0m[0m url                  = [90mnull[0m[0m
+                    }
+                  [31m-[0m[0m vault                    = {
+                      [31m-[0m[0m auth                = {
+                          [31m-[0m[0m appRole        = {
+                              [31m-[0m[0m path      = [90mnull[0m[0m
+                              [31m-[0m[0m roleId    = [90mnull[0m[0m
+                              [31m-[0m[0m roleRef   = {
+                                  [31m-[0m[0m key       = [90mnull[0m[0m
+                                  [31m-[0m[0m name      = [90mnull[0m[0m
+                                  [31m-[0m[0m namespace = [90mnull[0m[0m
+                                }
+                              [31m-[0m[0m secretRef = {
+                                  [31m-[0m[0m key       = [90mnull[0m[0m
+                                  [31m-[0m[0m name      = [90mnull[0m[0m
+                                  [31m-[0m[0m namespace = [90mnull[0m[0m
+                                }
+                            }
+                          [31m-[0m[0m cert           = {
+                              [31m-[0m[0m clientCert = {
+                                  [31m-[0m[0m key       = [90mnull[0m[0m
+                                  [31m-[0m[0m name      = [90mnull[0m[0m
+                                  [31m-[0m[0m namespace = [90mnull[0m[0m
+                                }
+                              [31m-[0m[0m path       = [90mnull[0m[0m
+                              [31m-[0m[0m secretRef  = {
+                                  [31m-[0m[0m key       = [90mnull[0m[0m
+                                  [31m-[0m[0m name      = [90mnull[0m[0m
+                                  [31m-[0m[0m namespace = [90mnull[0m[0m
+                                }
+                            }
+                          [31m-[0m[0m iam            = {
+                              [31m-[0m[0m externalID          = [90mnull[0m[0m
+                              [31m-[0m[0m jwt                 = {
+                                  [31m-[0m[0m serviceAccountRef = {
+                                      [31m-[0m[0m audiences = [90mnull[0m[0m
+                                      [31m-[0m[0m name      = [90mnull[0m[0m
+                                      [31m-[0m[0m namespace = [90mnull[0m[0m
+                                    }
+                                }
+                              [31m-[0m[0m path                = [90mnull[0m[0m
+                              [31m-[0m[0m region              = [90mnull[0m[0m
+                              [31m-[0m[0m role                = [90mnull[0m[0m
+                              [31m-[0m[0m secretRef           = {
+                                  [31m-[0m[0m accessKeyIDSecretRef     = {
+                                      [31m-[0m[0m key       = [90mnull[0m[0m
+                                      [31m-[0m[0m name      = [90mnull[0m[0m
+                                      [31m-[0m[0m namespace = [90mnull[0m[0m
+                                    }
+                                  [31m-[0m[0m secretAccessKeySecretRef = {
+                                      [31m-[0m[0m key       = [90mnull[0m[0m
+                                      [31m-[0m[0m name      = [90mnull[0m[0m
+                                      [31m-[0m[0m namespace = [90mnull[0m[0m
+                                    }
+                                  [31m-[0m[0m sessionTokenSecretRef    = {
+                                      [31m-[0m[0m key       = [90mnull[0m[0m
+                                      [31m-[0m[0m name      = [90mnull[0m[0m
+                                      [31m-[0m[0m namespace = [90mnull[0m[0m
+                                    }
+                                }
+                              [31m-[0m[0m vaultAwsIamServerID = [90mnull[0m[0m
+                              [31m-[0m[0m vaultRole           = [90mnull[0m[0m
+                            }
+                          [31m-[0m[0m jwt            = {
+                              [31m-[0m[0m kubernetesServiceAccountToken = {
+                                  [31m-[0m[0m audiences         = [90mnull[0m[0m
+                                  [31m-[0m[0m expirationSeconds = [90mnull[0m[0m
+                                  [31m-[0m[0m serviceAccountRef = {
+                                      [31m-[0m[0m audiences = [90mnull[0m[0m
+                                      [31m-[0m[0m name      = [90mnull[0m[0m
+                                      [31m-[0m[0m namespace = [90mnull[0m[0m
+                                    }
+                                }
+                              [31m-[0m[0m path                          = [90mnull[0m[0m
+                              [31m-[0m[0m role                          = [90mnull[0m[0m
+                              [31m-[0m[0m secretRef                     = {
+                                  [31m-[0m[0m key       = [90mnull[0m[0m
+                                  [31m-[0m[0m name      = [90mnull[0m[0m
+                                  [31m-[0m[0m namespace = [90mnull[0m[0m
+                                }
+                            }
+                          [31m-[0m[0m kubernetes     = {
+                              [31m-[0m[0m mountPath         = "kubernetes"
+                              [31m-[0m[0m role              = "redis-dev"
+                              [31m-[0m[0m secretRef         = {
+                                  [31m-[0m[0m key       = [90mnull[0m[0m
+                                  [31m-[0m[0m name      = [90mnull[0m[0m
+                                  [31m-[0m[0m namespace = [90mnull[0m[0m
+                                }
+                              [31m-[0m[0m serviceAccountRef = {
+                                  [31m-[0m[0m audiences = [90mnull[0m[0m
+                                  [31m-[0m[0m name      = "external-secrets-sa"
+                                  [31m-[0m[0m namespace = "external-secrets-system"
+                                }
+                            }
+                          [31m-[0m[0m ldap           = {
+                              [31m-[0m[0m path      = [90mnull[0m[0m
+                              [31m-[0m[0m secretRef = {
+                                  [31m-[0m[0m key       = [90mnull[0m[0m
+                                  [31m-[0m[0m name      = [90mnull[0m[0m
+                                  [31m-[0m[0m namespace = [90mnull[0m[0m
+                                }
+                              [31m-[0m[0m username  = [90mnull[0m[0m
+                            }
+                          [31m-[0m[0m namespace      = [90mnull[0m[0m
+                          [31m-[0m[0m tokenSecretRef = {
+                              [31m-[0m[0m key       = [90mnull[0m[0m
+                              [31m-[0m[0m name      = [90mnull[0m[0m
+                              [31m-[0m[0m namespace = [90mnull[0m[0m
+                            }
+                          [31m-[0m[0m userPass       = {
+                              [31m-[0m[0m path      = [90mnull[0m[0m
+                              [31m-[0m[0m secretRef = {
+                                  [31m-[0m[0m key       = [90mnull[0m[0m
+                                  [31m-[0m[0m name      = [90mnull[0m[0m
+                                  [31m-[0m[0m namespace = [90mnull[0m[0m
+                                }
+                              [31m-[0m[0m username  = [90mnull[0m[0m
+                            }
+                        }
+                      [31m-[0m[0m caBundle            = [90mnull[0m[0m
+                      [31m-[0m[0m caProvider          = {
+                          [31m-[0m[0m key       = [90mnull[0m[0m
+                          [31m-[0m[0m name      = [90mnull[0m[0m
+                          [31m-[0m[0m namespace = [90mnull[0m[0m
+                          [31m-[0m[0m type      = [90mnull[0m[0m
+                        }
+                      [31m-[0m[0m checkAndSet         = {
+                          [31m-[0m[0m required = [90mnull[0m[0m
+                        }
+                      [31m-[0m[0m forwardInconsistent = [90mnull[0m[0m
+                      [31m-[0m[0m headers             = [90mnull[0m[0m
+                      [31m-[0m[0m namespace           = [90mnull[0m[0m
+                      [31m-[0m[0m path                = "secret"
+                      [31m-[0m[0m readYourWrites      = [90mnull[0m[0m
+                      [31m-[0m[0m server              = "http://vault.vault.svc.cluster.local:8200"
+                      [31m-[0m[0m tls                 = {
+                          [31m-[0m[0m certSecretRef = {
+                              [31m-[0m[0m key       = [90mnull[0m[0m
+                              [31m-[0m[0m name      = [90mnull[0m[0m
+                              [31m-[0m[0m namespace = [90mnull[0m[0m
+                            }
+                          [31m-[0m[0m keySecretRef  = {
+                              [31m-[0m[0m key       = [90mnull[0m[0m
+                              [31m-[0m[0m name      = [90mnull[0m[0m
+                              [31m-[0m[0m namespace = [90mnull[0m[0m
+                            }
+                        }
+                      [31m-[0m[0m version             = "v2"
+                    }
+                  [31m-[0m[0m volcengine               = {
+                      [31m-[0m[0m auth   = {
+                          [31m-[0m[0m secretRef = {
+                              [31m-[0m[0m accessKeyID     = {
+                                  [31m-[0m[0m key       = [90mnull[0m[0m
+                                  [31m-[0m[0m name      = [90mnull[0m[0m
+                                  [31m-[0m[0m namespace = [90mnull[0m[0m
+                                }
+                              [31m-[0m[0m secretAccessKey = {
+                                  [31m-[0m[0m key       = [90mnull[0m[0m
+                                  [31m-[0m[0m name      = [90mnull[0m[0m
+                                  [31m-[0m[0m namespace = [90mnull[0m[0m
+                                }
+                              [31m-[0m[0m token           = {
+                                  [31m-[0m[0m key       = [90mnull[0m[0m
+                                  [31m-[0m[0m name      = [90mnull[0m[0m
+                                  [31m-[0m[0m namespace = [90mnull[0m[0m
+                                }
+                            }
+                        }
+                      [31m-[0m[0m region = [90mnull[0m[0m
+                    }
+                  [31m-[0m[0m webhook                  = {
+                      [31m-[0m[0m auth       = {
+                          [31m-[0m[0m ntlm = {
+                              [31m-[0m[0m passwordSecret = {
+                                  [31m-[0m[0m key       = [90mnull[0m[0m
+                                  [31m-[0m[0m name      = [90mnull[0m[0m
+                                  [31m-[0m[0m namespace = [90mnull[0m[0m
+                                }
+                              [31m-[0m[0m usernameSecret = {
+                                  [31m-[0m[0m key       = [90mnull[0m[0m
+                                  [31m-[0m[0m name      = [90mnull[0m[0m
+                                  [31m-[0m[0m namespace = [90mnull[0m[0m
+                                }
+                            }
+                        }
+                      [31m-[0m[0m body       = [90mnull[0m[0m
+                      [31m-[0m[0m caBundle   = [90mnull[0m[0m
+                      [31m-[0m[0m caProvider = {
+                          [31m-[0m[0m key       = [90mnull[0m[0m
+                          [31m-[0m[0m name      = [90mnull[0m[0m
+                          [31m-[0m[0m namespace = [90mnull[0m[0m
+                          [31m-[0m[0m type      = [90mnull[0m[0m
+                        }
+                      [31m-[0m[0m headers    = [90mnull[0m[0m
+                      [31m-[0m[0m method     = [90mnull[0m[0m
+                      [31m-[0m[0m result     = {
+                          [31m-[0m[0m jsonPath = [90mnull[0m[0m
+                        }
+                      [31m-[0m[0m secrets    = [90mnull[0m[0m
+                      [31m-[0m[0m timeout    = [90mnull[0m[0m
+                      [31m-[0m[0m url        = [90mnull[0m[0m
+                    }
+                  [31m-[0m[0m yandexcertificatemanager = {
+                      [31m-[0m[0m apiEndpoint = [90mnull[0m[0m
+                      [31m-[0m[0m auth        = {
+                          [31m-[0m[0m authorizedKeySecretRef = {
+                              [31m-[0m[0m key       = [90mnull[0m[0m
+                              [31m-[0m[0m name      = [90mnull[0m[0m
+                              [31m-[0m[0m namespace = [90mnull[0m[0m
+                            }
+                        }
+                      [31m-[0m[0m caProvider  = {
+                          [31m-[0m[0m certSecretRef = {
+                              [31m-[0m[0m key       = [90mnull[0m[0m
+                              [31m-[0m[0m name      = [90mnull[0m[0m
+                              [31m-[0m[0m namespace = [90mnull[0m[0m
+                            }
+                        }
+                      [31m-[0m[0m fetching    = {
+                          [31m-[0m[0m byID   = [90mnull[0m[0m
+                          [31m-[0m[0m byName = {
+                              [31m-[0m[0m folderID = [90mnull[0m[0m
+                            }
+                        }
+                    }
+                  [31m-[0m[0m yandexlockbox            = {
+                      [31m-[0m[0m apiEndpoint = [90mnull[0m[0m
+                      [31m-[0m[0m auth        = {
+                          [31m-[0m[0m authorizedKeySecretRef = {
+                              [31m-[0m[0m key       = [90mnull[0m[0m
+                              [31m-[0m[0m name      = [90mnull[0m[0m
+                              [31m-[0m[0m namespace = [90mnull[0m[0m
+                            }
+                        }
+                      [31m-[0m[0m caProvider  = {
+                          [31m-[0m[0m certSecretRef = {
+                              [31m-[0m[0m key       = [90mnull[0m[0m
+                              [31m-[0m[0m name      = [90mnull[0m[0m
+                              [31m-[0m[0m namespace = [90mnull[0m[0m
+                            }
+                        }
+                      [31m-[0m[0m fetching    = {
+                          [31m-[0m[0m byID   = [90mnull[0m[0m
+                          [31m-[0m[0m byName = {
+                              [31m-[0m[0m folderID = [90mnull[0m[0m
+                            }
+                        }
+                    }
+                }
+              [31m-[0m[0m refreshInterval = [90mnull[0m[0m
+              [31m-[0m[0m retrySettings   = {
+                  [31m-[0m[0m maxRetries    = [90mnull[0m[0m
+                  [31m-[0m[0m retryInterval = [90mnull[0m[0m
+                }
+            }
+        } [90m-> null[0m[0m
+
+      [31m-[0m[0m field_manager {
+          [31m-[0m[0m force_conflicts = true [90m-> null[0m[0m
+        }
+    }
+
+[1m  # module.redis_vault.vault_kubernetes_auth_backend_role.this[0][0m will be [1m[31mdestroyed[0m
+  # (because index [0] is out of range for count)
+[0m  [31m-[0m[0m resource "vault_kubernetes_auth_backend_role" "this" {
+      [31m-[0m[0m alias_metadata                           = {} [90m-> null[0m[0m
+      [31m-[0m[0m alias_name_source                        = "serviceaccount_uid" [90m-> null[0m[0m
+      [31m-[0m[0m backend                                  = "kubernetes" [90m-> null[0m[0m
+      [31m-[0m[0m bound_service_account_names              = [
+          [31m-[0m[0m "external-secrets-sa",
+        ] [90m-> null[0m[0m
+      [31m-[0m[0m bound_service_account_namespaces         = [
+          [31m-[0m[0m "external-secrets-system",
+        ] [90m-> null[0m[0m
+      [31m-[0m[0m id                                       = "auth/kubernetes/role/redis-dev" [90m-> null[0m[0m
+      [31m-[0m[0m role_name                                = "redis-dev" [90m-> null[0m[0m
+      [31m-[0m[0m token_bound_cidrs                        = [] [90m-> null[0m[0m
+      [31m-[0m[0m token_explicit_max_ttl                   = 0 [90m-> null[0m[0m
+      [31m-[0m[0m token_max_ttl                            = 0 [90m-> null[0m[0m
+      [31m-[0m[0m token_no_default_policy                  = false [90m-> null[0m[0m
+      [31m-[0m[0m token_num_uses                           = 0 [90m-> null[0m[0m
+      [31m-[0m[0m token_period                             = 0 [90m-> null[0m[0m
+      [31m-[0m[0m token_policies                           = [
+          [31m-[0m[0m "redis-dev",
+        ] [90m-> null[0m[0m
+      [31m-[0m[0m token_ttl                                = 3600 [90m-> null[0m[0m
+      [31m-[0m[0m token_type                               = "default" [90m-> null[0m[0m
+        [90m# (1 unchanged attribute hidden)[0m[0m
+    }
+
+[1m  # module.redis_vault.vault_policy.this[0][0m will be [1m[31mdestroyed[0m
+  # (because index [0] is out of range for count)
+[0m  [31m-[0m[0m resource "vault_policy" "this" {
+      [31m-[0m[0m id     = "redis-dev" [90m-> null[0m[0m
+      [31m-[0m[0m name   = "redis-dev" [90m-> null[0m[0m
+      [31m-[0m[0m policy = <<-EOT
+            path "secret/data/redis/dev" {
+              capabilities = ["read"]
+            }
+            path "secret/metadata/redis/dev" {
+              capabilities = ["read", "list"]
+            }
+        EOT [90m-> null[0m[0m
+    }
+
+[1mPlan:[0m [0m0 to add, 0 to change, 3 to destroy.
+[33m╷[0m[0m
+[33m│[0m [0m[1m[33mWarning: [0m[0m[1mValue for undeclared variable[0m
+[33m│[0m [0m
+[33m│[0m [0m[0mThe root module does not declare a variable named "external_network" but a
+[33m│[0m [0mvalue was found in file "terraform.tfvars". If you meant to use this value,
+[33m│[0m [0madd a "variable" block to the configuration.
+[33m│[0m [0m
+[33m│[0m [0mTo silence these warnings, use TF_VAR_... environment variables to provide
+[33m│[0m [0mcertain "global" settings to all configurations in your organization. To
+[33m│[0m [0mreduce the verbosity of these warnings, use the -compact-warnings option.
+[33m╵[0m[0m
+[33m╷[0m[0m
+[33m│[0m [0m[1m[33mWarning: [0m[0m[1mValue for undeclared variable[0m
+[33m│[0m [0m
+[33m│[0m [0m[0mThe root module does not declare a variable named "worker_node_min_size"
+[33m│[0m [0mbut a value was found in file "terraform.tfvars". If you meant to use this
+[33m│[0m [0mvalue, add a "variable" block to the configuration.
+[33m│[0m [0m
+[33m│[0m [0mTo silence these warnings, use TF_VAR_... environment variables to provide
+[33m│[0m [0mcertain "global" settings to all configurations in your organization. To
+[33m│[0m [0mreduce the verbosity of these warnings, use the -compact-warnings option.
+[33m╵[0m[0m
+[33m╷[0m[0m
+[33m│[0m [0m[1m[33mWarning: [0m[0m[1mValues for undeclared variables[0m
+[33m│[0m [0m
+[33m│[0m [0m[0mIn addition to the other similar warnings shown, 18 other variable(s)
+[33m│[0m [0mdefined without being declared.
+[33m╵[0m[0m
+[33m╷[0m[0m
+[33m│[0m [0m[1m[33mWarning: [0m[0m[1mDeprecated Resource[0m
+[33m│[0m [0m
+[33m│[0m [0m[0m  with kubernetes_namespace.harbor,
+[33m│[0m [0m  on main.tf line 81, in resource "kubernetes_namespace" "harbor":
+[33m│[0m [0m  81: resource "kubernetes_namespace" "harbor" [4m{[0m[0m
+[33m│[0m [0m
+[33m│[0m [0mDeprecated; use kubernetes_namespace_v1.
+[33m│[0m [0m
+[33m│[0m [0m(and 48 more similar warnings elsewhere)
+[33m╵[0m[0m
+[90m
+─────────────────────────────────────────────────────────────────────────────[0m
+
+Saved the plan to: tfplan.binary
+
+To perform exactly these actions, run the following command to apply:
+    terraform apply "tfplan.binary"

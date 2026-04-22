@@ -223,7 +223,7 @@ module "grafana_vault" {
 module "redis_vault" {
   source = "../../../modules/vault-service-secret"
 
-  enabled             = var.deploy_external_secrets_operator
+  enabled             = var.deploy_external_secrets_operator && var.redis_enable_deployment
   service_name        = "redis-${var.environment}"
   vault_path          = "redis/${var.environment}"
   target_namespace    = var.redis_namespace
