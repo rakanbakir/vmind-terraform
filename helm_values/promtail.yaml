@@ -148,12 +148,10 @@ tolerations:
 # Resource limits and requests for Promtail pods
 resources:
   limits:
-    cpu: 200m
-    memory: 256Mi
+    memory: 146Mi
   requests:
-    # Tuned to actual usage — DaemonSet runs on every node
-    cpu: 50m
-    memory: 64Mi
+    cpu: 46m
+    memory: 146Mi
 
 # Priority class for Promtail pods
 priorityClassName: system-node-critical

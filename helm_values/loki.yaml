@@ -34,11 +34,10 @@ singleBinary:
     storageClassName: "${var_loki_storage_class}"
   resources:
     limits:
-      cpu: "${var_loki_cpu_limit}"
-      memory: "${var_loki_memory_limit}"
+      memory: "572Mi"
     requests:
-      cpu: "${var_loki_cpu_request}"
-      memory: "${var_loki_memory_request}"
+      cpu: "78m"
+      memory: "572Mi"
 
 # Explicitly disable simple scalable components
 write:
@@ -57,8 +56,20 @@ indexGateway:
   enabled: false
 memcachedChunks:
   enabled: false
+  resources:
+    limits:
+      memory: 1486Mi
+    requests:
+      cpu: 10m
+      memory: 1486Mi
 memcachedFrontend:
   enabled: false
+  resources:
+    limits:
+      memory: 100Mi
+    requests:
+      cpu: 10m
+      memory: 100Mi
 memcachedIndexQueries:
   enabled: false
 memcachedIndexWrites:
@@ -71,6 +82,10 @@ gateway:
   nginxConfig:
     # RKE2/VKE uses CoreDNS at 10.43.0.10 — not the EKS "kube-dns.kube-system" hostname
     resolver: 10.43.0.10
+  resources:
+    requests:
+      cpu: 10m
+      memory: 100Mi
 
 # Enable monitoring for kube-prometheus-stack
 monitoring:

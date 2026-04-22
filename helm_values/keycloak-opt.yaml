@@ -35,6 +35,10 @@ postgres:
     enabled: true
     size: "${postgres_storage_size}"
     storageClass: "${storage_class}"
+  resources:
+    requests:
+      cpu: 22m
+      memory: 109Mi
 
 # Disable MariaDB (not needed)
 mariadb:
@@ -78,11 +82,10 @@ persistence:
 # Resources
 resources:
   requests:
-    cpu: "${cpu_request}"
-    memory: "${memory_request}"
+    cpu: "10m"
+    memory: "681Mi"
   limits:
-    cpu: "${cpu_limit}"
-    memory: "${memory_limit}"
+    memory: "681Mi"
 
 # Replica configuration
 replicaCount: ${replicas}

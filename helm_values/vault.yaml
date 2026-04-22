@@ -59,11 +59,10 @@ server:
   # Resource limits
   resources:
     requests:
-      memory: "${vault_memory_request}"
-      cpu: "${vault_cpu_request}"
+      memory: "188Mi"
+      cpu: "12m"
     limits:
-      memory: "${vault_memory_limit}"
-      cpu: "${vault_cpu_limit}"
+      memory: "188Mi"
   
   # Readiness probe
   readinessProbe:

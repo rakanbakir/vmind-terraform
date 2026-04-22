@@ -8,28 +8,25 @@ serviceAccount:
 
 resources:
   requests:
-    cpu: 50m
-    memory: 64Mi
+    cpu: 10m
+    memory: 100Mi
   limits:
-    cpu: 100m
-    memory: 128Mi
+    memory: 100Mi
 
 webhook:
   enabled: true
   resources:
     requests:
-      cpu: 20m
-      memory: 32Mi
+      cpu: 10m
+      memory: 100Mi
     limits:
-      cpu: 50m
-      memory: 64Mi
+      memory: 100Mi
 
 cainjector:
   enabled: true
   resources:
     requests:
-      cpu: 20m
-      memory: 64Mi
+      cpu: 200m
+      memory: 100Mi
     limits:
-      cpu: 200m  # increased from 50m — CPUThrottlingHigh alert
-      memory: 256Mi  # increased from 64Mi — OOMKilled, blocks webhook CA injection
+      memory: 100Mi

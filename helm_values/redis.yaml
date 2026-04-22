@@ -33,11 +33,26 @@ metrics:
       release: kube-prometheus-stack
   resources:
     limits:
-      memory: 64Mi
-      cpu: 100m
+      memory: 100Mi
     requests:
-      memory: 64Mi
-      cpu: 50m
+      memory: 100Mi
+      cpu: 10m
+
+master:
+  resources:
+    limits:
+      memory: 100Mi
+    requests:
+      memory: 100Mi
+      cpu: 37m
+
+replica:
+  resources:
+    limits:
+      memory: 100Mi
+    requests:
+      memory: 100Mi
+      cpu: 44m
 
 # Common labels
 commonLabels:

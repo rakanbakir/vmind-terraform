@@ -32,12 +32,10 @@ prometheus:
               storage: "${var_kube_prometheus_stack_prometheus_storage_size}"
     resources:
       limits:
-        cpu: "2000m"  # increased from 800m — CPUThrottlingHigh alert
-        memory: "2Gi"
+        memory: "2347Mi"
       requests:
-        # Tuned to actual usage — was 500m/2Gi (caused KubeCPUOvercommit/KubeMemoryOvercommit)
-        cpu: "200m"
-        memory: "1Gi"
+        cpu: "311m"
+        memory: "2347Mi"
     serviceAccount:
       annotations: {}
     # Enable resource metrics scraping for VKE
@@ -66,6 +64,10 @@ alertmanager:
           resources:
             requests:
               storage: "${var_kube_prometheus_stack_alertmanager_storage_size}"
+    resources:
+      requests:
+        cpu: 3625m
+        memory: 3235Mi
   config:
     global:
       resolve_timeout: 5m
@@ -147,6 +149,10 @@ grafana:
               # values:
               # - grafana
           # topologyKey: kubernetes.io/hostname
+  resources:
+    requests:
+      cpu: 72m
+      memory: 226Mi
   ingress:
     enabled: true
     ingressClassName: "nginx"
@@ -238,6 +244,10 @@ grafana:
       port: 8081
       targetPort: 8081
       appProtocol: http
+    resources:
+      requests:
+        cpu: 10m
+        memory: 100Mi
 
   
   
@@ -609,12 +619,9 @@ grafana:
 nodeExporter:
   enabled: true
   resources:
-    limits:
-      cpu: 50m
-      memory: 50Mi
     requests:
       cpu: 10m
-      memory: 20Mi
+      memory: 100Mi
   livenessProbe:
     httpGet:
       path: /
@@ -631,9 +638,23 @@ nodeExporter:
     darwin:
       enabled: false
 
+# Blackbox Exporter configuration
+blackboxExporter:
+  enabled: true
+  resources:
+    requests:
+      cpu: 10m
+      memory: 100Mi
+    limits:
+      memory: 100Mi
+
 # Kube State Metrics configuration
 kubeStateMetrics:
   enabled: true
+  resources:
+    requests:
+      cpu: 10m
+      memory: 100Mi
 
 # Default rules configuration
 defaultRules:

@@ -69,11 +69,10 @@ consoleIngress:
 # Resource requests and limits
 resources:
   requests:
-    memory: "512Mi"
-    cpu: "250m"
+    memory: "641Mi"
+    cpu: "22m"
   limits:
-    memory: "1Gi"
-    cpu: "500m"
+    memory: "641Mi"
 
 # Persistence
 persistence:

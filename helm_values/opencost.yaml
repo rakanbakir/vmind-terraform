@@ -41,10 +41,9 @@ opencost:
 
 resources:
   limits:
-    cpu: "100m"
-    memory: "256Mi"
+    memory: "100Mi"
   requests:
-    cpu: "50m"
+    cpu: "10m"
     memory: "100Mi"
 
 nodeSelector:

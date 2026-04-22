@@ -35,11 +35,10 @@ ingress:
 # Resource Limits
 resources:
   requests:
-    cpu: "${cpu_request}"
-    memory: "${memory_request}"
+    cpu: "31m"
+    memory: "2142Mi"
   limits:
-    cpu: "${cpu_limit}"
-    memory: "${memory_limit}"
+    memory: "2142Mi"
 
 # Persistence Configuration — uses OpenStack Cinder
 persistence:
@@ -58,11 +57,10 @@ postgresql:
     size: "${postgresql_persistence_size}"
   resources:
     requests:
-      cpu: "${postgresql_cpu_request}"
-      memory: "${postgresql_memory_request}"
+      cpu: "16m"
+      memory: "171Mi"
     limits:
-      cpu: "${postgresql_cpu_limit}"
-      memory: "${postgresql_memory_limit}"
+      memory: "171Mi"
 
 # SonarQube Properties
 sonarProperties:

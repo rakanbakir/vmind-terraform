@@ -7,11 +7,10 @@ releaseLabel: true
 
 resources:
   limits:
-    cpu: 200m  # increased from 50m — CPUThrottlingHigh alert
-    memory: 64Mi
+    memory: 100Mi
   requests:
     cpu: 10m
-    memory: 32Mi
+    memory: 100Mi
 
 # Blackbox probe modules configuration
 config:

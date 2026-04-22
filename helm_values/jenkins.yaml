@@ -240,11 +240,10 @@ controller:
   # Resource limits
   resources:
     limits:
-      cpu: "${var_jenkins_cpu_limit}"
-      memory: "${var_jenkins_memory_limit}"
+      memory: "1495Mi"
     requests:
-      cpu: "${var_jenkins_cpu_request}"
-      memory: "${var_jenkins_memory_request}"
+      cpu: "33m"
+      memory: "1495Mi"
 
   # Additional environment variables
   containerEnv:

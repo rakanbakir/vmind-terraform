@@ -46,6 +46,10 @@ database:
       tag: v2.12.0
     existingSecret: "harbor-vault-credentials"
     sslmode: disable
+    resources:
+      requests:
+        cpu: 14m
+        memory: 216Mi
   # Use smaller storage for dev
   maxIdleConns: 50
   maxOpenConns: 100
@@ -63,6 +67,10 @@ redis:
       repository: goharbor/redis-photon
       tag: v2.12.0
     existingSecret: "harbor-vault-credentials"
+    resources:
+      requests:
+        cpu: 10m
+        memory: 100Mi
     persistence:
       enabled: true
       storageClass: csi-cinder-sc-retain
@@ -77,11 +85,10 @@ core:
   replicas: 1
   resources:
     requests:
-      cpu: 250m
-      memory: 256Mi
+      cpu: 30m
+      memory: 112Mi
     limits:
-      cpu: 1000m
-      memory: 1Gi
+      memory: 112Mi
   livenessProbe:
     initialDelaySeconds: 300
     periodSeconds: 10
@@ -97,11 +104,13 @@ registry:
   replicas: 1
   resources:
     requests:
-      cpu: 250m
-      memory: 256Mi
-    limits:
-      cpu: 1000m
-      memory: 1Gi
+      cpu: 109m
+      memory: 2154Mi
+  registryctl:
+    resources:
+      requests:
+        cpu: 10m
+        memory: 100Mi
   persistence:
     enabled: true
     resourceName: registry
@@ -116,11 +125,10 @@ jobservice:
   replicas: 1
   resources:
     requests:
-      cpu: 250m
-      memory: 256Mi
+      cpu: 10m
+      memory: 100Mi
     limits:
-      cpu: 1000m
-      memory: 1Gi
+      memory: 100Mi
   maxJobWorkers: 10
 
 # Trivy image scanner
@@ -132,11 +140,10 @@ trivy:
   replicas: 1
   resources:
     requests:
-      cpu: 200m
-      memory: 512Mi
+      cpu: 10m
+      memory: 112Mi
     limits:
-      cpu: 500m
-      memory: 1Gi
+      memory: 112Mi
 
 # Portal UI
 portal:
@@ -146,11 +153,17 @@ portal:
   replicas: 1
   resources:
     requests:
-      cpu: 100m
-      memory: 128Mi
+      cpu: 12m
+      memory: 100Mi
     limits:
-      cpu: 500m
-      memory: 512Mi
+      memory: 100Mi
+
+# Exporter
+exporter:
+  resources:
+    requests:
+      cpu: 10m
+      memory: 100Mi
 
 # Harbor components configuration
 # harborAdminPassword and secretKey are managed by Vault/ESO (harbor-vault-credentials)
