@@ -66,8 +66,8 @@ alertmanager:
               storage: "${var_kube_prometheus_stack_alertmanager_storage_size}"
     resources:
       requests:
-        cpu: 3625m
-        memory: 3235Mi
+        cpu: 10m
+        memory: 100Mi
   config:
     global:
       resolve_timeout: 5m
