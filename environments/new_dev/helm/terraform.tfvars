@@ -39,7 +39,7 @@ worker_node_disk_size     = 90
 
 
 # Certificate Manager Configuration
-acme_email = "rakan.bakir@ics.jo" # Email for ACME registration (Let's Encrypt)
+acme_email                         = "rakan.bakir@ics.jo" # Email for ACME registration (Let's Encrypt)
 cert_manager_enable_servicemonitor = true
 
 # Monitoring Stack Configuration
@@ -49,24 +49,24 @@ alertmanager_storage_size = "10Gi"
 grafana_storage_size      = "10Gi"
 
 # Monitoring feature flags
-deploy_opencost          = true
+deploy_opencost                 = true
 deploy_blackbox_exporter        = true
 blackbox_exporter_chart_version = "11.8.0"
 
 # Prometheus MSTeams (set deploy_prometheus_msteams=true and provide webhook URL to enable)
 deploy_prometheus_msteams      = true
 prometheus_msteams_webhook_url = "https://defaultdc466238c581426aa521db08478864.5d.environment.api.powerplatform.com:443/powerautomate/automations/direct/workflows/6f179018f23c4c718c8af6f512b8da2b/triggers/manual/paths/invoke?api-version=1&sp=%2Ftriggers%2Fmanual%2Frun&sv=1.0&sig=6tgqFIfaH8Tm9ckoDVMwqT2A0o8S4JFxIBfGLQLTzvM"
-cert_issuer               = "http-01-dev"
-default_timezone          = "UTC"
-storage_class             = "csi-cinder-sc-retain" # OpenStack Cinder storage class with Retain policy (safer)
+cert_issuer                    = "http-01-dev"
+default_timezone               = "UTC"
+storage_class                  = "csi-cinder-sc-retain" # OpenStack Cinder storage class with Retain policy (safer)
 
 # ArgoCD Configuration
-argocd_namespace          = "argocd"
-argocd_enable_deployment  = true
-argocd_hostname           = "argocd-dev.workspace.icsdev.net"
-argocd_admin_password     = "changeme-argocd" # Change this securely in production
-argocd_chart_version      = "7.3.4"
-enable_argocd_monitoring  = true
+argocd_namespace         = "argocd"
+argocd_enable_deployment = true
+argocd_hostname          = "argocd-dev.workspace.icsdev.net"
+argocd_admin_password    = "changeme-argocd" # Change this securely in production
+argocd_chart_version     = "7.3.4"
+enable_argocd_monitoring = true
 
 # Harbor Container Registry Configuration
 harbor_namespace         = "harbor"
@@ -86,11 +86,11 @@ jenkins_enable_ingress    = true
 jenkins_hostname          = "jenkins-dev.workspace.icsdev.net"
 jenkins_admin_username    = "admin"
 # jenkins_admin_password = ""  # managed by Vault at secret/jenkins/dev → admin_password
-jenkins_cpu_limit         = "2000m"
-jenkins_cpu_request       = "1000m"
-jenkins_memory_limit      = "2Gi"
-jenkins_memory_request    = "1Gi"
-jenkins_storage_size      = "20Gi"
+jenkins_cpu_limit             = "2000m"
+jenkins_cpu_request           = "1000m"
+jenkins_memory_limit          = "2Gi"
+jenkins_memory_request        = "1Gi"
+jenkins_storage_size          = "20Gi"
 jenkins_enable_servicemonitor = true
 
 # Keycloak-Opt Configuration
@@ -135,22 +135,22 @@ opencost_enable_ingress = false
 opencost_hostname       = "opencost-dev.workspace.icsdev.net"
 
 # Loki Log Aggregation + Promtail
-loki_deploy_loki         = true
-loki_deploy_promtail     = true
-loki_namespace           = "loki"
-loki_chart_version       = "6.18.0"
+loki_deploy_loki            = true
+loki_deploy_promtail        = true
+loki_namespace              = "loki"
+loki_chart_version          = "6.18.0"
 loki_promtail_chart_version = "6.16.6"
-loki_storage_size        = "50Gi"
-loki_cpu_request         = "200m"
-loki_cpu_limit           = "500m"
-loki_memory_request      = "256Mi"
-loki_memory_limit        = "512Mi"
+loki_storage_size           = "50Gi"
+loki_cpu_request            = "200m"
+loki_cpu_limit              = "500m"
+loki_memory_request         = "256Mi"
+loki_memory_limit           = "512Mi"
 
 # MinIO Configuration (S3-compatible object storage)
-minio_namespace              = "minio"
-minio_enable_deployment      = true
-minio_chart_version          = "0.11.0"
-minio_root_user              = "admin"
+minio_namespace         = "minio"
+minio_enable_deployment = true
+minio_chart_version     = "0.11.0"
+minio_root_user         = "admin"
 # minio root_password is managed by Vault at secret/minio/dev → root_password
 minio_storage_size           = "10Gi"
 minio_enable_ingress         = true
@@ -166,18 +166,18 @@ minio_default_buckets        = ""
 # Redis Configuration
 # Password is managed by Vault at secret/redis/dev → password key
 # Vault command: vault kv put secret/redis/dev password="<redis-password>"
-redis_enable_deployment      = true
-redis_namespace              = "redis"
-redis_chart_version          = "23.1.3"
-redis_replica_count          = 1
-redis_persistence_enabled    = true
-redis_persistence_size       = "8Gi"
-redis_cpu_request            = "100m"
-redis_cpu_limit              = "250m"
-redis_memory_request         = "128Mi"
-redis_memory_limit           = "256Mi"
-redis_enable_metrics         = true
-redis_enable_servicemonitor  = false
+redis_enable_deployment     = true
+redis_namespace             = "redis"
+redis_chart_version         = "23.1.3"
+redis_replica_count         = 1
+redis_persistence_enabled   = true
+redis_persistence_size      = "8Gi"
+redis_cpu_request           = "100m"
+redis_cpu_limit             = "250m"
+redis_memory_request        = "128Mi"
+redis_memory_limit          = "256Mi"
+redis_enable_metrics        = true
+redis_enable_servicemonitor = false
 
 # ============================================================================
 # SonarQube Configuration

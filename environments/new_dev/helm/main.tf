@@ -15,13 +15,13 @@ locals {
 }
 
 module "cert_manager" {
-  source               = "../../../modules/cert-manager"
-  namespace            = "cert-manager"
-  values_file          = "../../../helm_values/cert-manager-values.yaml"
-  cert_manager_version = var.cert_manager_version
-  acme_email           = var.acme_email
-  environment          = var.environment
-  ingress_class        = "nginx"
+  source                = "../../../modules/cert-manager"
+  namespace             = "cert-manager"
+  values_file           = "../../../helm_values/cert-manager-values.yaml"
+  cert_manager_version  = var.cert_manager_version
+  acme_email            = var.acme_email
+  environment           = var.environment
+  ingress_class         = "nginx"
   enable_servicemonitor = var.cert_manager_enable_servicemonitor
 }
 
@@ -54,12 +54,12 @@ module "monitoring" {
   default_timezone          = var.default_timezone
 
   # Feature flags — dashboard ConfigMaps are only created when the component is deployed
-  deploy_opencost           = var.deploy_opencost
-  deploy_blackbox_exporter        = var.deploy_blackbox_exporter
-  blackbox_exporter_dependency    = module.blackbox_exporter.blackbox_exporter_release
+  deploy_opencost              = var.deploy_opencost
+  deploy_blackbox_exporter     = var.deploy_blackbox_exporter
+  blackbox_exporter_dependency = module.blackbox_exporter.blackbox_exporter_release
 
   # Grafana users
-  grafana_users             = var.grafana_users
+  grafana_users = var.grafana_users
 
   # Prometheus MSTeams
   deploy_prometheus_msteams      = var.deploy_prometheus_msteams
@@ -93,19 +93,19 @@ data "vault_kv_secret_v2" "harbor" {
 }
 
 module "harbor" {
-  source          = "../../../modules/harbor"
-  count           = var.harbor_enable_deployment ? 1 : 0
-  namespace       = var.harbor_namespace
-  values_file     = "../../../helm_values/harbor.yaml"
-  chart_version   = var.harbor_chart_version
-  harbor_hostname = var.harbor_hostname
-  admin_password  = data.vault_kv_secret_v2.harbor.data["HARBOR_ADMIN_PASSWORD"]
-  environment     = var.environment
-  storage_class   = var.storage_class
-  storage_size    = var.harbor_storage_size
-  cert_issuer     = var.cert_issuer
-  enable_ingress  = var.harbor_enable_ingress
-  ingress_class   = "nginx"
+  source                  = "../../../modules/harbor"
+  count                   = var.harbor_enable_deployment ? 1 : 0
+  namespace               = var.harbor_namespace
+  values_file             = "../../../helm_values/harbor.yaml"
+  chart_version           = var.harbor_chart_version
+  harbor_hostname         = var.harbor_hostname
+  admin_password          = data.vault_kv_secret_v2.harbor.data["HARBOR_ADMIN_PASSWORD"]
+  environment             = var.environment
+  storage_class           = var.storage_class
+  storage_size            = var.harbor_storage_size
+  cert_issuer             = var.cert_issuer
+  enable_ingress          = var.harbor_enable_ingress
+  ingress_class           = "nginx"
   skip_namespace_creation = true
 
   # Ensure ESO pre-creates harbor-database secret with the correct Vault password
@@ -121,29 +121,29 @@ data "vault_kv_secret_v2" "jenkins" {
 }
 
 module "jenkins" {
-  source                 = "../../../modules/jenkins"
-  count                  = var.jenkins_enable_deployment ? 1 : 0
-  namespace              = var.jenkins_namespace
-  values_file            = "../../../helm_values/jenkins.yaml"
-  jenkins_chart_version  = var.jenkins_chart_version
-  jenkins_service_type   = var.jenkins_service_type
-  jenkins_enable_ingress = var.jenkins_enable_ingress
-  jenkins_hostname       = var.jenkins_hostname
-  jenkins_admin_username = var.jenkins_admin_username
-  jenkins_admin_password = data.vault_kv_secret_v2.jenkins.data["admin_password"]
-  jenkins_cpu_limit      = var.jenkins_cpu_limit
-  jenkins_cpu_request    = var.jenkins_cpu_request
-  jenkins_memory_limit   = var.jenkins_memory_limit
-  jenkins_memory_request = var.jenkins_memory_request
-  storage_class          = var.storage_class
-  storage_size           = var.jenkins_storage_size
-  cert_issuer            = var.cert_issuer
-  ingress_class          = "nginx"
-  environment            = var.environment
-  enable_jenkins_viewer  = var.jenkins_enable_viewer
-  jenkins_site_name      = var.jenkins_site_name
-  jenkins_webhook_url    = var.jenkins_webhook_url
-  redis_password         = var.jenkins_redis_password
+  source                      = "../../../modules/jenkins"
+  count                       = var.jenkins_enable_deployment ? 1 : 0
+  namespace                   = var.jenkins_namespace
+  values_file                 = "../../../helm_values/jenkins.yaml"
+  jenkins_chart_version       = var.jenkins_chart_version
+  jenkins_service_type        = var.jenkins_service_type
+  jenkins_enable_ingress      = var.jenkins_enable_ingress
+  jenkins_hostname            = var.jenkins_hostname
+  jenkins_admin_username      = var.jenkins_admin_username
+  jenkins_admin_password      = data.vault_kv_secret_v2.jenkins.data["admin_password"]
+  jenkins_cpu_limit           = var.jenkins_cpu_limit
+  jenkins_cpu_request         = var.jenkins_cpu_request
+  jenkins_memory_limit        = var.jenkins_memory_limit
+  jenkins_memory_request      = var.jenkins_memory_request
+  storage_class               = var.storage_class
+  storage_size                = var.jenkins_storage_size
+  cert_issuer                 = var.cert_issuer
+  ingress_class               = "nginx"
+  environment                 = var.environment
+  enable_jenkins_viewer       = var.jenkins_enable_viewer
+  jenkins_site_name           = var.jenkins_site_name
+  jenkins_webhook_url         = var.jenkins_webhook_url
+  redis_password              = var.jenkins_redis_password
   enable_servicemonitor       = var.jenkins_enable_servicemonitor
   prometheus_stack_dependency = module.monitoring.kube_prometheus_stack_release
 }
@@ -229,20 +229,20 @@ module "minio" {
 module "loki" {
   source = "../../../modules/loki"
 
-  deploy_loki          = var.loki_deploy_loki
-  deploy_promtail      = var.loki_deploy_promtail
-  loki_namespace       = var.loki_namespace
-  loki_chart_version   = var.loki_chart_version
-  loki_values_file     = "../../../helm_values/loki.yaml"
-  promtail_values_file = "../../../helm_values/promtail.yaml"
-  promtail_namespace   = var.loki_namespace
+  deploy_loki            = var.loki_deploy_loki
+  deploy_promtail        = var.loki_deploy_promtail
+  loki_namespace         = var.loki_namespace
+  loki_chart_version     = var.loki_chart_version
+  loki_values_file       = "../../../helm_values/loki.yaml"
+  promtail_values_file   = "../../../helm_values/promtail.yaml"
+  promtail_namespace     = var.loki_namespace
   promtail_chart_version = var.loki_promtail_chart_version
-  loki_storage_size    = var.loki_storage_size
-  loki_storage_class   = var.storage_class
-  loki_cpu_request     = var.loki_cpu_request
-  loki_cpu_limit       = var.loki_cpu_limit
-  loki_memory_request  = var.loki_memory_request
-  loki_memory_limit    = var.loki_memory_limit
+  loki_storage_size      = var.loki_storage_size
+  loki_storage_class     = var.storage_class
+  loki_cpu_request       = var.loki_cpu_request
+  loki_cpu_limit         = var.loki_cpu_limit
+  loki_memory_request    = var.loki_memory_request
+  loki_memory_limit      = var.loki_memory_limit
 
   deploy_kube_prometheus_stack = true
   monitoring_dependency        = module.monitoring.kube_prometheus_stack_release
@@ -263,21 +263,21 @@ module "redis" {
   source = "../../../modules/redis"
   count  = var.redis_enable_deployment ? 1 : 0
 
-  namespace             = var.redis_namespace
-  values_file           = "../../../helm_values/redis.yaml"
-  chart_version         = var.redis_chart_version
-  environment           = var.environment
-  auth_enabled          = true
-  persistence_enabled   = var.redis_persistence_enabled
-  persistence_size      = var.redis_persistence_size
-  storage_class         = var.storage_class
-  replica_count         = var.redis_replica_count
-  memory_limit          = var.redis_memory_limit
-  cpu_limit             = var.redis_cpu_limit
-  memory_request        = var.redis_memory_request
-  cpu_request           = var.redis_cpu_request
-  enable_metrics        = var.redis_enable_metrics
-  enable_servicemonitor = var.redis_enable_servicemonitor
+  namespace                   = var.redis_namespace
+  values_file                 = "../../../helm_values/redis.yaml"
+  chart_version               = var.redis_chart_version
+  environment                 = var.environment
+  auth_enabled                = true
+  persistence_enabled         = var.redis_persistence_enabled
+  persistence_size            = var.redis_persistence_size
+  storage_class               = var.storage_class
+  replica_count               = var.redis_replica_count
+  memory_limit                = var.redis_memory_limit
+  cpu_limit                   = var.redis_cpu_limit
+  memory_request              = var.redis_memory_request
+  cpu_request                 = var.redis_cpu_request
+  enable_metrics              = var.redis_enable_metrics
+  enable_servicemonitor       = var.redis_enable_servicemonitor
   prometheus_stack_dependency = module.monitoring.kube_prometheus_stack_release
 
   # ESO must create redis-vault-credentials secret before Helm deploys Redis
@@ -330,26 +330,26 @@ resource "kubernetes_namespace" "sonarqube" {
 }
 
 module "sonarqube" {
-  source          = "../../../modules/sonarqube"
-  count           = var.deploy_sonarqube ? 1 : 0
+  source                  = "../../../modules/sonarqube"
+  count                   = var.deploy_sonarqube ? 1 : 0
   deploy_sonarqube        = var.deploy_sonarqube
   skip_namespace_creation = true
   namespace               = var.sonarqube_namespace
-  values_file     = "../../../helm_values/sonarqube.yaml"
-  chart_version   = var.sonarqube_chart_version
-  environment     = var.environment
+  values_file             = "../../../helm_values/sonarqube.yaml"
+  chart_version           = var.sonarqube_chart_version
+  environment             = var.environment
 
   # Ingress
-  hostname        = var.sonarqube_hostname
-  enable_ingress  = var.sonarqube_enable_ingress
-  cert_issuer     = var.cert_issuer
+  hostname       = var.sonarqube_hostname
+  enable_ingress = var.sonarqube_enable_ingress
+  cert_issuer    = var.cert_issuer
 
   # Credentials
   admin_username      = var.sonarqube_admin_username
   monitoring_passcode = var.sonarqube_monitoring_passcode
 
   # Storage
-  storage_class    = var.storage_class
+  storage_class = var.storage_class
 
   # Resource sizing
   cpu_request      = var.sonarqube_cpu_request
