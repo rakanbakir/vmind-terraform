@@ -1,9 +1,12 @@
 configs:
+  cm:
+    url: https://argocd-dev.workspace.icsdev.net
   repositories:
     bitbucket-helm-appofapps:
       url: https://bitbucket.org/icsjo/helm-appofapps.git
       type: git
   cm:
+    url: https://argocd-dev.workspace.icsdev.net
     accounts.holmesgpt: apiKey, login
   rbac:
     policy.default: role:readonly
