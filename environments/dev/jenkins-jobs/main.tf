@@ -138,6 +138,14 @@
 # Note: jenkins-agent-token secret is created by main infrastructure deployment
 
 # ============================================================================
+# Vault: Read Jenkins credentials at apply time
+# ============================================================================
+data "vault_kv_secret_v2" "jenkins" {
+  mount = "secret"
+  name  = "jenkins/${var.environment}"
+}
+
+# ============================================================================
 # ClusterRoleBinding for Jenkins Agents
 # ============================================================================
 resource "kubernetes_cluster_role_binding_v1" "jenkins_agent" {
@@ -207,19 +215,19 @@ resource "kubernetes_job_v1" "create_jenkins_jobs" {
             apt-get update && apt-get install -y curl > /dev/null 2>&1
 
             echo "Waiting for Jenkins to be ready..."
-            until curl -f -u ${var.jenkins_admin_username}:'${var.jenkins_admin_password}' ${var.jenkins_url}/api/json > /dev/null 2>&1; do
+            until curl -f -u ${var.jenkins_admin_username}:'${data.vault_kv_secret_v2.jenkins.data["admin_password"]}' ${var.jenkins_url}/api/json > /dev/null 2>&1; do
               sleep 10
             done
 
             echo "Jenkins is ready. Creating job: ${each.key}..."
-            curl -s -u ${var.jenkins_admin_username}:'${var.jenkins_admin_password}' ${var.jenkins_url}/jnlpJars/jenkins-cli.jar -o /tmp/jenkins-cli.jar
+            curl -s -u ${var.jenkins_admin_username}:'${data.vault_kv_secret_v2.jenkins.data["admin_password"]}' ${var.jenkins_url}/jnlpJars/jenkins-cli.jar -o /tmp/jenkins-cli.jar
 
             JOB_XML=$(cat /tmp/job-template.xml)
             echo "$JOB_XML" > /tmp/job.xml
 
             # Try to create, if exists then update
-            java -jar /tmp/jenkins-cli.jar -s ${var.jenkins_url} -auth ${var.jenkins_admin_username}:'${var.jenkins_admin_password}' create-job ${each.key} < /tmp/job.xml 2>/dev/null || \
-            java -jar /tmp/jenkins-cli.jar -s ${var.jenkins_url} -auth ${var.jenkins_admin_username}:'${var.jenkins_admin_password}' update-job ${each.key} < /tmp/job.xml
+            java -jar /tmp/jenkins-cli.jar -s ${var.jenkins_url} -auth ${var.jenkins_admin_username}:'${data.vault_kv_secret_v2.jenkins.data["admin_password"]}' create-job ${each.key} < /tmp/job.xml 2>/dev/null || \
+            java -jar /tmp/jenkins-cli.jar -s ${var.jenkins_url} -auth ${var.jenkins_admin_username}:'${data.vault_kv_secret_v2.jenkins.data["admin_password"]}' update-job ${each.key} < /tmp/job.xml
 
             echo "✅ Jenkins job '${each.key}' created/updated successfully!"
           EOT

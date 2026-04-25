@@ -22,7 +22,7 @@ locals {
       use_template  = true
       template_vars = {
         git_repository_url  = "https://bitbucket.org/icsjo/magic-ai.git"
-        git_branch          = "DEV"
+        git_branch          = "DEV-vmind"
         jenkinsfile_path    = "JenkinsfileDEV"
         environment         = "dev"
         environment_choices = ["dev"]
@@ -53,12 +53,12 @@ locals {
         environment                    = "dev"
         environment_choices            = ["dev"]
         target_namespace               = "academy-platform-dev"
-        next_public_app_url            = "https://academyplatform-api.dev.magicai-testing-domain.work"
-        next_public_file_url           = "https://fe-academy-file.dev.magicai-testing-domain.work"
-        next_public_keycloak_url       = "https://keycloak-dev.dev.magicai-testing-domain.work"
+        next_public_app_url            = "https://be-academy-dev.workspace.icsdev.net"
+        next_public_file_url           = "https://minio-dev.workspace.icsdev.net/icsjo-dev-fe-academy-assets"
+        next_public_keycloak_url       = "https://keycloak-dev.workspace.icsdev.net"
         next_public_keycloak_realm     = "academy-dev"
         next_public_keycloak_client_id = "frontend-app"
-        next_public_redirect_uri       = "http://fe-academy.dev.magicai-testing-domain.work/auth/callback"
+        next_public_redirect_uri       = "https://fe-academy-dev.workspace.icsdev.net/auth/callback"
       }
     }
     "fe-academy-demo-pipeline" = {
@@ -73,12 +73,12 @@ locals {
         environment                    = "demo"
         environment_choices            = ["demo"]
         target_namespace               = "academy-platform-demo"
-        next_public_app_url            = "https://demo-be-academy.workspace.icsdev.net"
-        next_public_file_url           = "https://file-demo-fe-academy.workspace.icsdev.net"
-        next_public_keycloak_url       = "https://keycloak-demo.demo.magicai-testing-domain.work"
+        next_public_app_url            = "https://be-academy-demo.workspace.icsdev.net"
+        next_public_file_url           = "https://minio-dev.workspace.icsdev.net/icsjo-demo-fe-academy-assets"
+        next_public_keycloak_url       = "https://keycloak-dev.workspace.icsdev.net"
         next_public_keycloak_realm     = "academy-demo"
         next_public_keycloak_client_id = "frontend-app"
-        next_public_redirect_uri       = "http://fe-academy-demo.demo.magicai-testing-domain.work/auth/callback"
+        next_public_redirect_uri       = "http://fe-academy-demo.workspace.icsdev.net/auth/callback"
       }
     }
     "be-academy-demo-pipeline" = {
@@ -102,7 +102,7 @@ locals {
       use_template  = true
       template_vars = {
         git_repository_url  = "https://bitbucket.org/icsjo/landing_page_academy_platform.git"
-        git_branch          = "DEV"
+        git_branch          = "DEV-vmind"
         jenkinsfile_path    = "JenkinsfileDEV"
         environment         = "dev"
         environment_choices = ["dev"]
@@ -164,7 +164,7 @@ locals {
       use_template  = true
       template_vars = {
         git_repository_url  = "https://bitbucket.org/icsjo/strapi.git"
-        git_branch          = "DEV"
+        git_branch          = "DEV-vmind"
         jenkinsfile_path    = "JenkinsfileDEV"
         environment         = "dev"
         environment_choices = ["dev"]
