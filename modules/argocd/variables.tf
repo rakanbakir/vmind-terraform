@@ -15,6 +15,11 @@ variable "values_file" {
   description = "Path to the values file"
 }
 
+variable "argocd_hostname" {
+  type        = string
+  description = "ArgoCD hostname for ingress and config"
+}
+
 variable "enable_argocd_monitoring" {
   description = "Enable ArgoCD metrics services and Prometheus ServiceMonitors"
   type        = bool

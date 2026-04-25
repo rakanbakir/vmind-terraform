@@ -72,6 +72,7 @@ module "argocd" {
   namespace                   = var.argocd_namespace
   values_file                 = "../../../helm_values/argocd-values.yaml"
   argocd_version              = var.argocd_chart_version
+  argocd_hostname             = var.argocd_hostname
   enable_argocd_monitoring    = var.enable_argocd_monitoring
   prometheus_stack_dependency = module.monitoring.kube_prometheus_stack_release
 }

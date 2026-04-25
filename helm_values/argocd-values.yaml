@@ -1,13 +1,10 @@
 configs:
   cm:
-    url: https://argocd-dev.workspace.icsdev.net
+    accounts.holmesgpt: apiKey, login
   repositories:
     bitbucket-helm-appofapps:
       url: https://bitbucket.org/icsjo/helm-appofapps.git
       type: git
-  cm:
-    url: https://argocd-dev.workspace.icsdev.net
-    accounts.holmesgpt: apiKey, login
   rbac:
     policy.default: role:readonly
     policy.csv: |
@@ -28,7 +25,6 @@ server:
   ingress:
     enabled: true
     ingressClassName: nginx
-    hostname: argocd-dev.workspace.icsdev.net
     tls: true
     certificateIssuer: http-01-dev
     annotations:

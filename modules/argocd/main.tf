@@ -8,6 +8,16 @@ resource "helm_release" "argocd" {
   create_namespace = true
 
   values = [file(var.values_file)]
+
+  set {
+    name  = "server.ingress.hostname"
+    value = var.argocd_hostname
+  }
+
+  set {
+    name  = "configs.cm.url"
+    value = "https://${var.argocd_hostname}"
+  }
 }
 
 # ============================================================================
