@@ -12,11 +12,11 @@ expose:
   #       clusterIssuer: "letsencrypt-staging"
   ingress:
     hosts:
-      core: registry-dev.workspace.icsdev.net
+      core: "${var_harbor_hostname}"
     tls:
       - secretName: harbor-tls
         hosts:
-          - registry-dev.workspace.icsdev.net
+          - "${var_harbor_hostname}"
     className: nginx
     annotations:
       cert-manager.io/cluster-issuer: "zerossl-dns01"
@@ -28,7 +28,7 @@ expose:
   core:
     serviceType: ClusterIP
 
-externalURL: https://registry-dev.workspace.icsdev.net
+externalURL: "https://${var_harbor_hostname}"
 
 internalTLS:
   enabled: false

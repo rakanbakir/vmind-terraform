@@ -1,3 +1,8 @@
+variable "argocd_hostname" {
+  type        = string
+  description = "ArgoCD hostname for URL configuration"
+}
+
 variable "argocd_version" {
   type        = string
   default     = "7.3.11"
@@ -13,11 +18,6 @@ variable "namespace" {
 variable "values_file" {
   type        = string
   description = "Path to the values file"
-}
-
-variable "argocd_hostname" {
-  type        = string
-  description = "ArgoCD hostname for ingress and config"
 }
 
 variable "enable_argocd_monitoring" {
