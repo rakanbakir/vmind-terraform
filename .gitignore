@@ -10,3 +10,6 @@
 # Other common ignores
 *.log
 .DS_Store
+
+# Stakpak session files
+.stakpak/session*

@@ -70,7 +70,7 @@ Registry Endpoint: registry-dev.workspace.icsdev.net:443
 **To Speed Up Resolution**:
 ```bash
 # Monitor progress
-export KUBECONFIG=/home/rakan/Bitbucket/vmind-terraform/vke-dev-cluster.yaml
+export KUBECONFIG=~/Bitbucket/vmind-terraform/vke-dev-cluster.yaml
 kubectl get certificate -n harbor
 kubectl describe certificate harbor-ingress -n harbor
 
@@ -169,7 +169,7 @@ terraform apply --auto-approve -var-file=terraform.tfvars
 ### View Logs
 
 ```bash
-export KUBECONFIG=/home/rakan/Bitbucket/vmind-terraform/vke-dev-cluster.yaml
+export KUBECONFIG=~/Bitbucket/vmind-terraform/vke-dev-cluster.yaml
 
 # Harbor Core logs
 kubectl logs -f deployment/harbor-core -n harbor

@@ -17,7 +17,7 @@ Vault is already installed and initialized with:
 If you encounter AWS authentication errors, set the correct kubeconfig:
 
 ```bash
-export KUBECONFIG=/home/rakan/Bitbucket/vmind-terraform/vke-dev-cluster.yaml
+export KUBECONFIG=~/Bitbucket/vmind-terraform/vke-dev-cluster.yaml
 ```
 
 ### 2. Check Vault Status
@@ -122,4 +122,4 @@ kubectl port-forward -n vault svc/vault 8200:8200
 
 - [External Secrets Setup](../terraform-aws-eks-environments/ESO-QUICKSTART.md) - Using Vault with External Secrets Operator
 - [Application Secrets](../terraform-aws-eks-environments/EXTERNAL-SECRETS-USAGE.md) - Managing application secrets</content>
-<parameter name="filePath">/home/rakan/Bitbucket/vmind-terraform/VAULT-README.md
+<parameter name="filePath">~/Bitbucket/vmind-terraform/VAULT-README.md

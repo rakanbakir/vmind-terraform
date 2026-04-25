@@ -70,7 +70,7 @@ Migration of HashiCorp Vault from AWS EKS to OpenStack VKE cluster.
 ### Step 1: Set Kubeconfig
 
 ```bash
-export KUBECONFIG=/home/rakan/Bitbucket/vmind-terraform/vke-dev-cluster.yaml
+export KUBECONFIG=~/Bitbucket/vmind-terraform/vke-dev-cluster.yaml
 ```
 
 ### Step 2: Unseal Destination Vault (if sealed)
