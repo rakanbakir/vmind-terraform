@@ -177,6 +177,7 @@ module "jenkins_vault" {
   secret_keys = [
     { secret_key = "jenkins-admin-user", property = "admin_user" },
     { secret_key = "jenkins-admin-password", property = "admin_password" },
+    { secret_key = "jenkins-ahmad-password", property = "ahmad_password" },
     { secret_key = "jenkins-viewer-password", property = "viewer_password" },
     { secret_key = "datadog-api-key", property = "datadog_api_key" },
     { secret_key = "jira-webhook-secret", property = "jira_webhook_secret" },

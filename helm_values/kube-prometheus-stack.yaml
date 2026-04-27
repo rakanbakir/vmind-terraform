@@ -1233,14 +1233,43 @@ additionalPrometheusRulesMap:
           - alert: CertManagerHittingRateLimits
             annotations:
               dashboard_url: "https://grafana.example.com/d/TvuRo2iMk/cert-manager"
-              description: "Depending on the rate limit, cert-manager may be unable to generate certificates for up to a week."
+              description: "Cert-manager hit a LetsEncrypt 429 rate limit on host {{ $labels.host }} (path: {{ $labels.path }}). Affected certificate: namespace={{ $labels.namespace }} pod={{ $labels.pod }}. Cert-manager may be unable to issue/renew certificates for up to a week."
               runbook_url: "https://github.com/imusmanmalik/cert-manager-mixin/blob/main/RUNBOOK.md#certmanagerhittingratelimits"
-              summary: "Cert manager hitting LetsEncrypt rate limits."
+              summary: "Cert-manager hitting LetsEncrypt rate limits on {{ $labels.host }}."
             expr: |
-              sum by (host) (
-                rate(certmanager_http_acme_client_request_count{status="429"}[5m])
+              sum by (host, path, namespace, pod) (
+                certmanager_http_acme_client_request_count{status="429"}
               ) > 0
+            for: 0m
+            labels:
+              severity: critical
+              folder: alerts
+
+  pod-alerts:
+    groups:
+      - name: pod.restarts
+        rules:
+          - alert: PodRestarting
+            annotations:
+              description: "Pod {{ $labels.pod }} (container: {{ $labels.container }}) in namespace {{ $labels.namespace }} has restarted {{ printf \"%.0f\" $value }} times in the last 15 minutes."
+              summary: "Pod {{ $labels.namespace }}/{{ $labels.pod }} is restarting abnormally."
+            expr: |
+              increase(
+                kube_pod_container_status_restarts_total[15m]
+              ) > 3
             for: 5m
+            labels:
+              severity: warning
+              folder: alerts
+          - alert: PodCrashLooping
+            annotations:
+              description: "Pod {{ $labels.pod }} (container: {{ $labels.container }}) in namespace {{ $labels.namespace }} is crash-looping with {{ printf \"%.0f\" $value }} restarts in the last hour. Immediate investigation required."
+              summary: "Pod {{ $labels.namespace }}/{{ $labels.pod }} is crash-looping."
+            expr: |
+              increase(
+                kube_pod_container_status_restarts_total[1h]
+              ) > 5
+            for: 10m
             labels:
               severity: critical
               folder: alerts

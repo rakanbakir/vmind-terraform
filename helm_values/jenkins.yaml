@@ -74,7 +74,22 @@ controller:
                     providerId: "default"
                 - "timezone"
                 - "experimentalFlags"
-%{ if var_enable_jenkins_viewer ~}
+              - id: "ahmad"
+                name: " Ahmad Al-Maharmeh"
+                password: "$${JENKINS_AHMAD_PASSWORD}"
+                properties:
+                - "consoleUrlProvider"
+                - "viewsTabBar"
+                - "favorite"
+                - myView:
+                    viewsTabBar: "standard"
+                - preferredProvider:
+                    providerId: "default"
+                - "timezone"
+                - "experimentalFlags"
+                - mailer:
+                    emailAddress: "ahmad.almaharmeh@ics.jo"
+                - "apiToken"
               - id: "viewer"
                 name: "viewer"
                 password: "$${JENKINS_VIEWER_PASSWORD}"
@@ -91,7 +106,6 @@ controller:
                 - "experimentalFlags"
                 - mailer:
                     emailAddress: "viewer@viewer.com"
-%{ endif ~}
           authorizationStrategy:
             roleBased:
               roles:
@@ -102,7 +116,19 @@ controller:
                   pattern: ".*"
                   permissions:
                   - "Overall/Administer"
-%{ if var_enable_jenkins_viewer ~}
+                - entries:
+                  - user: "ahmad"
+                  name: "ahmad"
+                  pattern: ".*"
+                  permissions:
+                  - "Job/Cancel"
+                  - "Overall/Read"
+                  - "Job/Build"
+                  - "Job/Read"
+                  - "Agent/Build"
+                  - "Metrics/View"
+                  - "View/Read"
+                  - "Credentials/View"
                 - entries:
                   - user: "viewer"
                   name: "viewer"
@@ -113,19 +139,15 @@ controller:
                   - "Metrics/View"
                   - "View/Read"
                   - "Credentials/View"
-%{ endif ~}
                 items:
-%{ if var_enable_jenkins_viewer ~}
                 - entries:
                   - user: "viewer"
                   name: "viewer"
-                  pattern: "^(magic-ai-(?!dev-pipeline).*|redis-cache-clear.*)$"
+                  pattern: ".*"
                   permissions:
-                  - "Job/Build"
                   - "Job/Read"
                   - "View/Read"
                   - "Credentials/View"
-%{ endif ~}
 
           clouds:
             - kubernetes:
@@ -267,6 +289,11 @@ controller:
         secretKeyRef:
           name: jenkins-vault-credentials
           key: jenkins-admin-password
+    - name: JENKINS_AHMAD_PASSWORD
+      valueFrom:
+        secretKeyRef:
+          name: jenkins-vault-credentials
+          key: jenkins-ahmad-password
     - name: JENKINS_VIEWER_PASSWORD
       valueFrom:
         secretKeyRef:
