@@ -263,6 +263,7 @@ controller:
   resources:
     limits:
       memory: "1495Mi"
+      cpu: "1000m"
     requests:
       cpu: "33m"
       memory: "1495Mi"

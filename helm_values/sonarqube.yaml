@@ -61,6 +61,7 @@ postgresql:
       memory: "171Mi"
     limits:
       memory: "171Mi"
+      cpu: "500m"
 
 # SonarQube Properties
 sonarProperties:

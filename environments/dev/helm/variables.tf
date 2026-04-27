@@ -97,6 +97,36 @@ variable "cert_issuer" {
   description = "Cert-manager cluster issuer name"
 }
 
+variable "deploy_opencost" {
+  type        = bool
+  description = "Deploy OpenCost for cost monitoring"
+  default     = true
+}
+
+variable "opencost_hostname" {
+  type        = string
+  description = "Hostname for OpenCost UI"
+  default     = "opencost-dev.workspace.icsdev.net"
+}
+
+variable "opencost_chart_version" {
+  description = "OpenCost Helm chart version"
+  type        = string
+  default     = "2.5.7"
+}
+
+variable "opencost_namespace" {
+  description = "Namespace for OpenCost"
+  type        = string
+  default     = "opencost"
+}
+
+variable "opencost_enable_ingress" {
+  description = "Enable ingress for OpenCost"
+  type        = bool
+  default     = false
+}
+
 variable "default_timezone" {
   type        = string
   description = "Grafana default timezone"
@@ -688,37 +718,6 @@ variable "loki_memory_limit" {
   type        = string
   description = "Loki memory limit"
   default     = "512Mi"
-}
-
-# opencost variables
-variable "deploy_opencost" {
-  description = "Deploy OpenCost for Kubernetes cost monitoring"
-  type        = bool
-  default     = false
-}
-
-variable "opencost_chart_version" {
-  description = "OpenCost Helm chart version"
-  type        = string
-  default     = "2.5.7"
-}
-
-variable "opencost_namespace" {
-  description = "Namespace for OpenCost"
-  type        = string
-  default     = "opencost"
-}
-
-variable "opencost_enable_ingress" {
-  description = "Enable ingress for OpenCost"
-  type        = bool
-  default     = false
-}
-
-variable "opencost_hostname" {
-  description = "Hostname for OpenCost ingress"
-  type        = string
-  default     = ""
 }
 
 # ============================================================================
