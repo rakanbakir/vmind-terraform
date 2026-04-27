@@ -114,7 +114,7 @@ registry:
   persistence:
     enabled: true
     resourceName: registry
-    size: 80Gi
+    size: 200Gi
     storageClass: csi-cinder-sc-retain
 
 # Jobservice for garbage collection and hooks
