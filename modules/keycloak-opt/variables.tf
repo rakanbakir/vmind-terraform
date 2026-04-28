@@ -136,8 +136,4 @@ variable "postgres_backup_enabled" {
   default     = false
 }
 
-variable "postgres_backup_swift_container" {
-  type        = string
-  description = "OpenStack Swift container name for backups"
-  default     = ""
-}
+

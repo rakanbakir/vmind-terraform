@@ -302,14 +302,31 @@ module "minio_vault" {
 # ── be-academy Swift backup credentials → academy-platform-<env> namespace ────────
 # All keys (Swift creds + pgpassword) live in secret/swift-backup.
 # pgpassword is stored as plain-text there — NOT the encrypted DB_PASSWORD from be-academy/app.
+#
+#  Vault key layout (all under secret/swift-backup):
+#    os_auth_url                      – shared across all environments
+#    os_application_credential_id     – shared across all environments
+#    os_application_credential_secret – shared across all environments
+#    swift_container_dev              – icsjo-dev-academy-postgress-backup
+#    swift_container_demo             – icsjo-demo-academy-postgress-backup
 
-module "be_academy_swift_backup_vault" {
+locals {
+  # Map of academy environments → their Vault property names for container
+  academy_swift_envs = {
+    "dev"  = { namespace = "academy-platform-dev",  container_property = "swift_container_dev"  }
+    "demo" = { namespace = "academy-platform-demo", container_property = "swift_container_demo" }
+  }
+}
+
+module "academy_swift_backup_vault" {
+  for_each = var.deploy_external_secrets_operator ? local.academy_swift_envs : {}
+
   source = "../../../modules/vault-service-secret"
 
-  enabled             = var.deploy_external_secrets_operator
-  service_name        = "be-academy-swift-backup-${var.environment}"
+  enabled             = true
+  service_name        = "academy-swift-backup-${each.key}"
   vault_path          = "swift-backup"
-  target_namespace    = "academy-platform-${var.environment}"
+  target_namespace    = each.value.namespace
   target_secret_name  = "openstack-swift-credentials"
   eso_service_account = "external-secrets-sa"
   eso_namespace       = var.external_secrets_operator_namespace
@@ -318,9 +335,10 @@ module "be_academy_swift_backup_vault" {
     { secret_key = "os_auth_url",                      property = "os_auth_url" },
     { secret_key = "os_application_credential_id",     property = "os_application_credential_id" },
     { secret_key = "os_application_credential_secret", property = "os_application_credential_secret" },
-    { secret_key = "swift_container",                  property = "swift_container" },
+    { secret_key = "swift_container",                  property = each.value.container_property },
   ]
 }
+
 
 # ── Keycloak Swift backup credentials → keycloak-opt namespace ─────────────────
 # Reuses the same Swift creds (secret/swift-backup) + pgpassword from secret/keycloak/<env>
@@ -339,28 +357,28 @@ module "keycloak_swift_backup_vault" {
     { secret_key = "os_auth_url",                      property = "os_auth_url" },
     { secret_key = "os_application_credential_id",     property = "os_application_credential_id" },
     { secret_key = "os_application_credential_secret", property = "os_application_credential_secret" },
-    { secret_key = "swift_container",                  property = "swift_container" },
+    { secret_key = "swift_container",                  property = "swift_container_keycloak" },
   ]
 }
 
-# Merge pgpassword from secret/keycloak/<env> into the same K8s secret
-module "keycloak_swift_backup_pgpassword_vault" {
+# ── Strapi Swift backup credentials → strapi-dev namespace ────────────────────
+module "strapi_swift_backup_vault" {
   source = "../../../modules/vault-service-secret"
 
   enabled             = var.deploy_external_secrets_operator
-  service_name        = "keycloak-swift-backup-pgpassword-${var.environment}"
-  vault_path          = "keycloak/${var.environment}"
-  target_namespace    = var.keycloak_opt_namespace
+  service_name        = "strapi-swift-backup-${var.environment}"
+  vault_path          = "swift-backup"
+  target_namespace    = "strapi-dev"
   target_secret_name  = "openstack-swift-credentials"
-  creation_policy     = "Merge"
   eso_service_account = "external-secrets-sa"
   eso_namespace       = var.external_secrets_operator_namespace
 
   secret_keys = [
-    { secret_key = "pgpassword", property = "postgres_password" },
+    { secret_key = "os_auth_url",                      property = "os_auth_url" },
+    { secret_key = "os_application_credential_id",     property = "os_application_credential_id" },
+    { secret_key = "os_application_credential_secret", property = "os_application_credential_secret" },
+    { secret_key = "swift_container",                  property = "swift_container_strapi" },
   ]
-
-  depends_on = [module.keycloak_swift_backup_vault]
 }
 
 # ── SonarQube credentials from Vault ───────────────────────────────────────────

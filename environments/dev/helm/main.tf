@@ -194,7 +194,6 @@ module "keycloak_opt" {
   enable_metrics                   = var.keycloak_opt_enable_metrics
   enable_servicemonitor            = var.keycloak_opt_enable_servicemonitor
   postgres_backup_enabled          = var.keycloak_opt_postgres_backup_enabled
-  postgres_backup_swift_container  = var.keycloak_opt_postgres_backup_swift_container
 }
 
 # MinIO module for S3-compatible object storage

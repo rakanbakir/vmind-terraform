@@ -916,9 +916,3 @@ variable "keycloak_opt_postgres_backup_enabled" {
   type        = bool
   default     = false
 }
-
-variable "keycloak_opt_postgres_backup_swift_container" {
-  description = "OpenStack Swift container for Keycloak postgres backups"
-  type        = string
-  default     = "icsjo-dev-keycloak-postgress-backup"
-}

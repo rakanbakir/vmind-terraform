@@ -102,9 +102,9 @@ resource "kubernetes_manifest" "keycloak_postgres_backup_cronjob" {
                 command = ["/bin/bash", "-c"]
                 args = [<<-EOT
                   set -e
-                  echo ">>> Installing Swift client..."
-                  apt-get update -qq && apt-get install -y -qq gzip 2>/dev/null | tail -2
-                  pip install --quiet --break-system-packages python-swiftclient python-keystoneclient
+                  echo ">>> Installing dependencies..."
+                  apt-get update -qq && apt-get install -y -qq python3 python3-pip gzip 2>/dev/null | tail -2
+                  pip3 install --quiet --break-system-packages python-swiftclient python-keystoneclient
 
                   echo ">>> Running pg_dumpall..."
                   TIMESTAMP=$(date +%Y-%m-%d-%H-%M-%S)
@@ -131,12 +131,12 @@ resource "kubernetes_manifest" "keycloak_postgres_backup_cronjob" {
                 EOT
                 ]
                 env = [
-                  { name = "PGPASSWORD", valueFrom = { secretKeyRef = { name = "openstack-swift-credentials", key = "pgpassword" } } },
+                  { name = "PGPASSWORD", valueFrom = { secretKeyRef = { name = "keycloak-vault-credentials", key = "postgres_password" } } },
                   { name = "PGOPTIONS", value = "-c statement_timeout=0 -c lock_timeout=0" },
                   { name = "OS_AUTH_URL", valueFrom = { secretKeyRef = { name = "openstack-swift-credentials", key = "os_auth_url" } } },
                   { name = "OS_APPLICATION_CREDENTIAL_ID", valueFrom = { secretKeyRef = { name = "openstack-swift-credentials", key = "os_application_credential_id" } } },
                   { name = "OS_APPLICATION_CREDENTIAL_SECRET", valueFrom = { secretKeyRef = { name = "openstack-swift-credentials", key = "os_application_credential_secret" } } },
-                  { name = "SWIFT_CONTAINER", value = var.postgres_backup_swift_container },
+                  { name = "SWIFT_CONTAINER", valueFrom = { secretKeyRef = { name = "openstack-swift-credentials", key = "swift_container" } } },
                 ]
                 resources = {
                   requests = { cpu = "100m", memory = "256Mi" }
