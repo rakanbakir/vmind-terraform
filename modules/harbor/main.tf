@@ -10,7 +10,10 @@ resource "helm_release" "harbor" {
   wait_for_jobs    = true
   
   values = [
-    templatefile(var.values_file, { var_harbor_hostname = var.harbor_hostname })
+    templatefile(var.values_file, {
+      var_harbor_hostname = var.harbor_hostname
+      var_cert_issuer     = var.cert_issuer
+    })
   ]
 
   depends_on = [
