@@ -48,6 +48,16 @@ prometheus_storage_size   = "50Gi"
 alertmanager_storage_size = "10Gi"
 grafana_storage_size      = "10Gi"
 
+# Grafana users – actual passwords are stored in Vault (secret/grafana/dev)
+# The CronJob reads viewer-password directly from the grafana-vault-credentials K8s secret
+grafana_users = {
+  viewer = {
+    password = "VAULT_MANAGED"
+    role     = "Viewer"
+    email    = "viewer@vmind.local"
+  }
+}
+
 # Monitoring feature flags
 deploy_opencost                 = true
 deploy_blackbox_exporter        = true
@@ -113,7 +123,8 @@ keycloak_opt_postgres_storage_size = "10Gi"
 keycloak_opt_persistence_size      = "10Gi"
 keycloak_opt_enable_metrics        = true
 keycloak_opt_enable_servicemonitor = false
-
+keycloak_opt_postgres_backup_enabled = true            
+keycloak_opt_postgres_backup_swift_container = "icsjo-dev-keycloak-postgress-backup"
 # Vault Configuration
 vault_namespace             = "vault"
 vault_chart_version         = "0.31.0"

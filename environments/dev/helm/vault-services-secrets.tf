@@ -299,8 +299,9 @@ module "minio_vault" {
   depends_on = [module.minio]
 }
 
-# ── be-academy Swift backup credentials → academy-platform-dev namespace ────────
-# Swift credentials from secret/swift-backup; pgpassword merged from secret/be-academy/app
+# ── be-academy Swift backup credentials → academy-platform-<env> namespace ────────
+# All keys (Swift creds + pgpassword) live in secret/swift-backup.
+# pgpassword is stored as plain-text there — NOT the encrypted DB_PASSWORD from be-academy/app.
 
 module "be_academy_swift_backup_vault" {
   source = "../../../modules/vault-service-secret"
@@ -308,7 +309,7 @@ module "be_academy_swift_backup_vault" {
   enabled             = var.deploy_external_secrets_operator
   service_name        = "be-academy-swift-backup-${var.environment}"
   vault_path          = "swift-backup"
-  target_namespace    = "academy-platform-dev"
+  target_namespace    = "academy-platform-${var.environment}"
   target_secret_name  = "openstack-swift-credentials"
   eso_service_account = "external-secrets-sa"
   eso_namespace       = var.external_secrets_operator_namespace
@@ -321,24 +322,45 @@ module "be_academy_swift_backup_vault" {
   ]
 }
 
-# Merge pgpassword from secret/be-academy/app into the same K8s secret
-module "be_academy_swift_backup_pgpassword_vault" {
+# ── Keycloak Swift backup credentials → keycloak-opt namespace ─────────────────
+# Reuses the same Swift creds (secret/swift-backup) + pgpassword from secret/keycloak/<env>
+module "keycloak_swift_backup_vault" {
   source = "../../../modules/vault-service-secret"
 
   enabled             = var.deploy_external_secrets_operator
-  service_name        = "be-academy-swift-backup-pgpassword-${var.environment}"
-  vault_path          = "be-academy/app"
-  target_namespace    = "academy-platform-dev"
+  service_name        = "keycloak-swift-backup-${var.environment}"
+  vault_path          = "swift-backup"
+  target_namespace    = var.keycloak_opt_namespace
+  target_secret_name  = "openstack-swift-credentials"
+  eso_service_account = "external-secrets-sa"
+  eso_namespace       = var.external_secrets_operator_namespace
+
+  secret_keys = [
+    { secret_key = "os_auth_url",                      property = "os_auth_url" },
+    { secret_key = "os_application_credential_id",     property = "os_application_credential_id" },
+    { secret_key = "os_application_credential_secret", property = "os_application_credential_secret" },
+    { secret_key = "swift_container",                  property = "swift_container" },
+  ]
+}
+
+# Merge pgpassword from secret/keycloak/<env> into the same K8s secret
+module "keycloak_swift_backup_pgpassword_vault" {
+  source = "../../../modules/vault-service-secret"
+
+  enabled             = var.deploy_external_secrets_operator
+  service_name        = "keycloak-swift-backup-pgpassword-${var.environment}"
+  vault_path          = "keycloak/${var.environment}"
+  target_namespace    = var.keycloak_opt_namespace
   target_secret_name  = "openstack-swift-credentials"
   creation_policy     = "Merge"
   eso_service_account = "external-secrets-sa"
   eso_namespace       = var.external_secrets_operator_namespace
 
   secret_keys = [
-    { secret_key = "pgpassword", property = "DB_PASSWORD" },
+    { secret_key = "pgpassword", property = "postgres_password" },
   ]
 
-  depends_on = [module.be_academy_swift_backup_vault]
+  depends_on = [module.keycloak_swift_backup_vault]
 }
 
 # ── SonarQube credentials from Vault ───────────────────────────────────────────

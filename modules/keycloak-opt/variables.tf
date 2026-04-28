@@ -129,3 +129,15 @@ variable "enable_servicemonitor" {
   description = "Enable ServiceMonitor for Prometheus"
   default     = false
 }
+
+variable "postgres_backup_enabled" {
+  type        = bool
+  description = "Enable PostgreSQL backup CronJob"
+  default     = false
+}
+
+variable "postgres_backup_swift_container" {
+  type        = string
+  description = "OpenStack Swift container name for backups"
+  default     = ""
+}
