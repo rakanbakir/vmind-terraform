@@ -104,6 +104,12 @@ variable "blackbox_exporter_dependency" {
 # Grafana Users
 # ============================================================================
 
+variable "grafana_viewer_cronjob_schedule" {
+  description = "Cron schedule for the Grafana viewer-user reconciliation CronJob (e.g. '0 */6 * * *' = every 6 hours)"
+  type        = string
+  default     = "0 */6 * * *"
+}
+
 variable "grafana_users" {
   description = "Map of Grafana users to create. Each entry: { password, email (optional), role }"
   type = map(object({

@@ -59,7 +59,8 @@ module "monitoring" {
   blackbox_exporter_dependency = module.blackbox_exporter.blackbox_exporter_release
 
   # Grafana users
-  grafana_users = var.grafana_users
+  grafana_users                   = var.grafana_users
+  grafana_viewer_cronjob_schedule = var.grafana_viewer_cronjob_schedule
 
   # Prometheus MSTeams
   deploy_prometheus_msteams      = var.deploy_prometheus_msteams
@@ -190,8 +191,10 @@ module "keycloak_opt" {
   postgres_password          = data.vault_kv_secret_v2.keycloak.data["postgres_password"]
   postgres_storage_size      = var.keycloak_opt_postgres_storage_size
   persistence_size           = var.keycloak_opt_persistence_size
-  enable_metrics             = var.keycloak_opt_enable_metrics
-  enable_servicemonitor      = var.keycloak_opt_enable_servicemonitor
+  enable_metrics                   = var.keycloak_opt_enable_metrics
+  enable_servicemonitor            = var.keycloak_opt_enable_servicemonitor
+  postgres_backup_enabled          = var.keycloak_opt_postgres_backup_enabled
+  postgres_backup_swift_container  = var.keycloak_opt_postgres_backup_swift_container
 }
 
 # MinIO module for S3-compatible object storage

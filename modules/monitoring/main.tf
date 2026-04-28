@@ -405,3 +405,147 @@ EOF
 
   depends_on = [helm_release.kube_prometheus_stack]
 }
+# ============================================================================
+# Grafana Viewer User – Reconciliation CronJob
+# ============================================================================
+# Runs on a configurable schedule to ensure the "viewer" user always exists
+# in the vmind Grafana instance with the Viewer role.
+# Password is read from the same 'grafana-vault-credentials' secret used by
+# the one-shot job above.
+
+resource "kubernetes_cron_job_v1" "grafana_viewer_user" {
+  count = contains(keys(var.grafana_users), "viewer") ? 1 : 0
+
+  metadata {
+    name      = "grafana-ensure-viewer-user"
+    namespace = var.namespace
+    labels = {
+      "app.kubernetes.io/name"       = "grafana-ensure-viewer-user"
+      "app.kubernetes.io/managed-by" = "terraform"
+    }
+  }
+
+  spec {
+    schedule                      = var.grafana_viewer_cronjob_schedule
+    concurrency_policy            = "Forbid"
+    successful_jobs_history_limit = 3
+    failed_jobs_history_limit     = 3
+
+    job_template {
+      metadata {
+        labels = {
+          "app.kubernetes.io/name" = "grafana-ensure-viewer-user"
+        }
+      }
+
+      spec {
+        backoff_limit = 2
+
+        template {
+          metadata {}
+
+          spec {
+            restart_policy = "OnFailure"
+
+            container {
+              name    = "ensure-viewer"
+              image   = "curlimages/curl:8.9.1"
+              command = ["/bin/sh", "-c"]
+              args = [<<-EOF
+#!/bin/sh
+set -e
+
+GRAFANA_URL="http://kube-prometheus-stack-grafana.${var.namespace}.svc.cluster.local:80"
+USERNAME="viewer"
+EMAIL="viewer@grafana.local"
+ROLE="Viewer"
+
+echo "=== Grafana viewer-user reconciliation ==="
+echo "Waiting for Grafana to be ready..."
+RETRIES=0
+until curl -s -f "$GRAFANA_URL/api/health" > /dev/null 2>&1; do
+  RETRIES=$((RETRIES + 1))
+  if [ "$RETRIES" -ge 18 ]; then
+    echo "ERROR: Grafana not ready after 3 minutes, aborting."
+    exit 1
+  fi
+  echo "  Not ready yet (attempt $RETRIES), retrying in 10s..."
+  sleep 10
+done
+echo "Grafana is ready."
+
+# Look up existing user
+CHECK=$(curl -s -u "admin:$GRAFANA_ADMIN_PASSWORD" \
+  "$GRAFANA_URL/api/users/lookup?loginOrEmail=$USERNAME")
+
+if echo "$CHECK" | grep -q '"id"'; then
+  USER_ID=$(echo "$CHECK" | grep -o '"id":[0-9]*' | head -1 | cut -d':' -f2)
+  echo "User '$USERNAME' already exists (id=$USER_ID). Syncing password..."
+  curl -s -u "admin:$GRAFANA_ADMIN_PASSWORD" -X PUT \
+    "$GRAFANA_URL/api/admin/users/$USER_ID/password" \
+    -H "Content-Type: application/json" \
+    -d "{\"password\":\"$GRAFANA_VIEWER_PASSWORD\"}"
+  echo "Password synced."
+else
+  echo "User '$USERNAME' not found. Creating..."
+  RESP=$(curl -s -u "admin:$GRAFANA_ADMIN_PASSWORD" -X POST \
+    "$GRAFANA_URL/api/admin/users" \
+    -H "Content-Type: application/json" \
+    -d "{\"name\":\"$USERNAME\",\"email\":\"$EMAIL\",\"login\":\"$USERNAME\",\"password\":\"$GRAFANA_VIEWER_PASSWORD\"}")
+  echo "Create response: $RESP"
+  USER_ID=$(echo "$RESP" | grep -o '"id":[0-9]*' | head -1 | cut -d':' -f2)
+  if [ -z "$USER_ID" ]; then
+    echo "ERROR: Failed to create user '$USERNAME'."
+    exit 1
+  fi
+  echo "User '$USERNAME' created with id=$USER_ID."
+fi
+
+# Ensure correct org role
+ORG_USERS=$(curl -s -u "admin:$GRAFANA_ADMIN_PASSWORD" "$GRAFANA_URL/api/org/users")
+if echo "$ORG_USERS" | grep -q "\"login\":\"$USERNAME\""; then
+  echo "Patching org role to '$ROLE'..."
+  curl -s -u "admin:$GRAFANA_ADMIN_PASSWORD" -X PATCH \
+    "$GRAFANA_URL/api/org/users/$USER_ID" \
+    -H "Content-Type: application/json" \
+    -d "{\"role\":\"$ROLE\"}"
+else
+  echo "Adding user to org with role '$ROLE'..."
+  curl -s -u "admin:$GRAFANA_ADMIN_PASSWORD" -X POST \
+    "$GRAFANA_URL/api/org/users" \
+    -H "Content-Type: application/json" \
+    -d "{\"loginOrEmail\":\"$USERNAME\",\"role\":\"$ROLE\"}"
+fi
+
+echo "=== Done: viewer user is healthy. ==="
+EOF
+              ]
+
+              env {
+                name = "GRAFANA_ADMIN_PASSWORD"
+                value_from {
+                  secret_key_ref {
+                    name = "grafana-vault-credentials"
+                    key  = "admin-password"
+                  }
+                }
+              }
+
+              env {
+                name = "GRAFANA_VIEWER_PASSWORD"
+                value_from {
+                  secret_key_ref {
+                    name = "grafana-vault-credentials"
+                    key  = "viewer-password"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+
+  depends_on = [helm_release.kube_prometheus_stack]
+}

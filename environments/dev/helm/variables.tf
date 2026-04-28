@@ -75,6 +75,12 @@ variable "grafana_users" {
   sensitive = true
 }
 
+variable "grafana_viewer_cronjob_schedule" {
+  description = "Cron schedule for the Grafana viewer-user reconciliation CronJob (default: every 6 hours)"
+  type        = string
+  default     = "0 */6 * * *"
+}
+
 # ============================================================================
 # Prometheus MSTeams
 # ============================================================================
@@ -903,4 +909,16 @@ variable "sonarqube_postgresql_persistence_size" {
   description = "Persistence size for SonarQube PostgreSQL"
   type        = string
   default     = "2Gi"
+}
+
+variable "keycloak_opt_postgres_backup_enabled" {
+  description = "Enable PostgreSQL backup CronJob for Keycloak"
+  type        = bool
+  default     = false
+}
+
+variable "keycloak_opt_postgres_backup_swift_container" {
+  description = "OpenStack Swift container for Keycloak postgres backups"
+  type        = string
+  default     = "icsjo-dev-keycloak-postgress-backup"
 }
