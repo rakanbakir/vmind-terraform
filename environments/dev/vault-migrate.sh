@@ -7,7 +7,7 @@ set -euo pipefail
 # Destination: https://vault-dev.workspace.icsdev.net (Shamir, File standalone)
 # ============================================================================
 
-SOURCE_VAULT="https://vault-dev.dev.magicai-testing-domain.work"
+SOURCE_VAULT="https://vault-dev.workspace.icsdev.net"
 DEST_VAULT="https://vault-dev.workspace.icsdev.net"
 
 EXPORT_DIR="./vault-export"
@@ -39,7 +39,7 @@ POLICIES=(
 
 for policy in "${POLICIES[@]}"; do
   echo "  Exporting policy: $policy"
-  vault policy read "$policy" > "$EXPORT_DIR/policies/${policy}.hcl"
+  vault policy read "$policy" > "$EXPORT_DIR/policies/${policy}.hcl" 2>/dev/null || echo "  WARNING: Policy not found, skipping: $policy"
 done
 echo "  -> Exported ${#POLICIES[@]} policies"
 
