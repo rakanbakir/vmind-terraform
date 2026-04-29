@@ -368,5 +368,8 @@ module "sonarqube" {
   postgresql_memory_limit     = var.sonarqube_postgresql_memory_limit
   postgresql_persistence_size = var.sonarqube_postgresql_persistence_size
 
+  postgres_backup_enabled  = var.sonarqube_postgres_backup_enabled
+  postgres_backup_schedule = var.sonarqube_postgres_backup_schedule
+
   depends_on = [module.sonarqube_vault, kubernetes_namespace.sonarqube]
 }

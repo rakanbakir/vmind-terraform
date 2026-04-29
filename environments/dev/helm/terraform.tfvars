@@ -211,3 +211,4 @@ sonarqube_postgresql_memory_request   = "128Mi"
 sonarqube_postgresql_cpu_limit        = "200m"
 sonarqube_postgresql_memory_limit     = "256Mi"
 sonarqube_postgresql_persistence_size = "2Gi"
+sonarqube_postgres_backup_enabled     = true

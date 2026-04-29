@@ -916,3 +916,15 @@ variable "keycloak_opt_postgres_backup_enabled" {
   type        = bool
   default     = false
 }
+
+variable "sonarqube_postgres_backup_enabled" {
+  description = "Enable PostgreSQL backup CronJob for SonarQube"
+  type        = bool
+  default     = false
+}
+
+variable "sonarqube_postgres_backup_schedule" {
+  description = "Cron schedule for SonarQube PostgreSQL backup"
+  type        = string
+  default     = "0 3 * * *"
+}

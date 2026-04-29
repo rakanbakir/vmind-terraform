@@ -147,3 +147,15 @@ variable "postgresql_persistence_size" {
   type        = string
   default     = "2Gi"
 }
+
+variable "postgres_backup_enabled" {
+  description = "Enable PostgreSQL backup CronJob for SonarQube"
+  type        = bool
+  default     = false
+}
+
+variable "postgres_backup_schedule" {
+  description = "Cron schedule for SonarQube PostgreSQL backup"
+  type        = string
+  default     = "0 3 * * *"
+}

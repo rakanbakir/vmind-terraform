@@ -381,6 +381,28 @@ module "strapi_swift_backup_vault" {
   ]
 }
 
+# ── SonarQube Swift backup credentials → sonarqube namespace ─────────────────
+module "sonarqube_swift_backup_vault" {
+  source = "../../../modules/vault-service-secret"
+
+  enabled             = var.deploy_external_secrets_operator && var.deploy_sonarqube
+  service_name        = "sonarqube-swift-backup-${var.environment}"
+  vault_path          = "swift-backup"
+  target_namespace    = var.sonarqube_namespace
+  target_secret_name  = "openstack-swift-credentials"
+  eso_service_account = "external-secrets-sa"
+  eso_namespace       = var.external_secrets_operator_namespace
+
+  secret_keys = [
+    { secret_key = "os_auth_url",                      property = "os_auth_url" },
+    { secret_key = "os_application_credential_id",     property = "os_application_credential_id" },
+    { secret_key = "os_application_credential_secret", property = "os_application_credential_secret" },
+    { secret_key = "swift_container",                  property = "swift_container_sonarqube" },
+  ]
+
+  depends_on = [kubernetes_namespace.sonarqube]
+}
+
 # ── SonarQube credentials from Vault ───────────────────────────────────────────
 module "sonarqube_vault" {
   source = "../../../modules/vault-service-secret"
