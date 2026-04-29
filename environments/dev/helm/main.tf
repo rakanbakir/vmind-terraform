@@ -1,7 +1,18 @@
 data "terraform_remote_state" "global" {
-  backend = "local"
+  backend = "s3"
   config = {
-    path = "../global/terraform.tfstate"
+    bucket                      = "vmind-terraform-state"
+    key                         = "dev/global/terraform.tfstate"
+    region                      = "tr-ist-01"
+    access_key                  = "ef67054b4d53466d976a89dfe199e459"
+    secret_key                  = "c3ad39706f8e4fe4a5b32afdaa59bdf0"
+    endpoint                    = "https://pvos-tr-ist-01.portvmind.com"
+    skip_credentials_validation = true
+    skip_metadata_api_check     = true
+    skip_region_validation      = true
+    skip_requesting_account_id  = true
+    force_path_style            = true
+    insecure                    = true
   }
 }
 

@@ -13,3 +13,6 @@
 
 # Stakpak session files
 .stakpak/session*
+*.env
+*.tfstate
+*.tfstate.backup
