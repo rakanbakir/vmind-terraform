@@ -7,6 +7,23 @@ clusterName: "${cluster_name}"
 opencost:
   cloudIntegrationSecret: ""
 
+  customPricing:
+    enabled: true
+    createConfigmap: true
+    provider: custom
+    costModel:
+      description: "VMind custom pricing"
+      CPU: 0.0
+      spotCPU: 0.0
+      RAM: 0.0
+      spotRAM: 0.0
+      GPU: 0.0
+      storage: 0.0
+      zoneNetworkEgress: 0.0
+      regionNetworkEgress: 0.0
+      internetNetworkEgress: 0.0
+      LB: 0.0
+
   exporter:
     defaultClusterId: "${cluster_name}"
     cloudProviderApiKey: "AWS_ACCESS_KEY_ID,AWS_SECRET_ACCESS_KEY"
