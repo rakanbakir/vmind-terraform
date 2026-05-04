@@ -83,6 +83,7 @@ module "argocd" {
   values_file                 = "../../../helm_values/argocd-values.yaml"
   argocd_version              = var.argocd_chart_version
   argocd_hostname             = var.argocd_hostname
+  cert_issuer                 = var.cert_issuer
   enable_argocd_monitoring    = var.enable_argocd_monitoring
   prometheus_stack_dependency = module.monitoring.kube_prometheus_stack_release
 }
@@ -190,6 +191,7 @@ module "keycloak_opt" {
   service_type               = var.keycloak_opt_service_type
   enable_ingress             = var.keycloak_opt_enable_ingress
   hostname                   = var.keycloak_opt_hostname
+  cert_issuer                = var.cert_issuer
   cpu_limit                  = var.keycloak_opt_cpu_limit
   cpu_request                = var.keycloak_opt_cpu_request
   memory_limit               = var.keycloak_opt_memory_limit
