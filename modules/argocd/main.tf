@@ -7,7 +7,10 @@ resource "helm_release" "argocd" {
   namespace        = var.namespace
   create_namespace = true
 
-  values = [templatefile(var.values_file, { var_argocd_hostname = var.argocd_hostname })]
+  values = [templatefile(var.values_file, { 
+    var_argocd_hostname = var.argocd_hostname
+    cert_issuer         = var.cert_issuer
+  })]
 
   set {
     name  = "server.ingress.hostname"

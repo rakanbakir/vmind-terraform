@@ -37,6 +37,11 @@ variable "grafana_hostname" {
   type        = string
 }
 
+variable "cert_issuer" {
+  description = "Cert-manager cluster issuer name for ingress annotations"
+  type        = string
+}
+
 variable "prometheus_storage_size" {
   description = "Prometheus storage size"
   type        = string
@@ -65,11 +70,6 @@ variable "ingress_class" {
   description = "Ingress class name"
   type        = string
   default     = "nginx"
-}
-
-variable "cert_issuer" {
-  description = "Cert-manager cluster issuer name"
-  type        = string
 }
 
 variable "default_timezone" {

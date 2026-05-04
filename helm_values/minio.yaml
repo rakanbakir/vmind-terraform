@@ -26,9 +26,10 @@ service:
 # Ingress for MinIO API
 ingress:
   enabled: true
-  ingressClassName: nginx
+  className: nginx
   annotations:
-    cert-manager.io/cluster-issuer: "http-01-dev"
+    kubernetes.io/ingress.class: nginx
+    cert-manager.io/cluster-issuer: "${cert_issuer}"
     nginx.ingress.kubernetes.io/force-ssl-redirect: "true"
     nginx.ingress.kubernetes.io/ssl-redirect: "true"
     nginx.ingress.kubernetes.io/backend-protocol: "HTTP"
@@ -37,34 +38,35 @@ ingress:
     nginx.ingress.kubernetes.io/proxy-send-timeout: "600"
     kubernetes.io/ingress.allow-http: "false"
   hosts:
-    - host: "minio-dev.workspace.icsdev.net"
+    - host: "${var_minio_hostname}"
       paths:
         - path: /
           pathType: Prefix
   tls:
     - secretName: minio-tls
       hosts:
-        - "minio-dev.workspace.icsdev.net"
+        - "${var_minio_hostname}"
 
 # Ingress for MinIO Console
 consoleIngress:
   enabled: true
-  ingressClassName: nginx
+  className: nginx
   annotations:
-    cert-manager.io/cluster-issuer: "http-01-dev"
+    kubernetes.io/ingress.class: nginx
+    cert-manager.io/cluster-issuer: "${cert_issuer}"
     nginx.ingress.kubernetes.io/force-ssl-redirect: "true"
     nginx.ingress.kubernetes.io/ssl-redirect: "true"
     nginx.ingress.kubernetes.io/backend-protocol: "HTTP"
     kubernetes.io/ingress.allow-http: "false"
   hosts:
-    - host: "minio-console-dev.workspace.icsdev.net"
+    - host: "${var_minio_console_hostname}"
       paths:
         - path: /
           pathType: Prefix
   tls:
     - secretName: minio-console-tls
       hosts:
-        - "minio-console-dev.workspace.icsdev.net"
+        - "${var_minio_console_hostname}"
 
 # Resource requests and limits
 resources:

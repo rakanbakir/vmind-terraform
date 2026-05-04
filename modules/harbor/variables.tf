@@ -48,7 +48,6 @@ variable "storage_size" {
 variable "cert_issuer" {
   description = "Certificate issuer for TLS"
   type        = string
-  default     = "http-01-dev"
 }
 
 variable "enable_ingress" {

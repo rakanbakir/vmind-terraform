@@ -61,7 +61,8 @@ ingress:
         - path: /
           pathType: Prefix
   annotations:
-    cert-manager.io/cluster-issuer: "http-01-${environment}"
+    kubernetes.io/ingress.class: nginx
+    cert-manager.io/cluster-issuer: "${cert_issuer}"
     nginx.ingress.kubernetes.io/force-ssl-redirect: "true"
     nginx.ingress.kubernetes.io/ssl-redirect: "true"
     nginx.ingress.kubernetes.io/proxy-buffer-size: "8k"

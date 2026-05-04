@@ -10,14 +10,55 @@ resource "helm_release" "minio" {
   wait_for_jobs    = true
 
   values = [
-    file(var.values_file),
+    templatefile(var.values_file, {
+      var_minio_hostname         = var.minio_hostname
+      var_minio_console_hostname = var.minio_console_hostname
+      cert_issuer                = var.cert_issuer
+    }),
     yamlencode({
       auth = {
         rootUser     = var.root_user
         rootPassword = var.root_password
       }
+      persistence = {
+        storageClass = var.storage_class
+      }
+      config = {
+        extraEnvVars = [
+          {
+            name  = "MINIO_BROWSER_REDIRECT_URL"
+            value = "https://${var.minio_console_hostname}"
+          }
+        ]
+      }
+      ingress = {
+        className = "nginx"
+      }
+      consoleIngress = {
+        className = "nginx"
+      }
     })
   ]
+
+  set {
+    name  = "ingress.hosts[0].host"
+    value = var.minio_hostname
+  }
+
+  set {
+    name  = "ingress.tls[0].hosts[0]"
+    value = var.minio_hostname
+  }
+
+  set {
+    name  = "consoleIngress.hosts[0].host"
+    value = var.minio_console_hostname
+  }
+
+  set {
+    name  = "consoleIngress.tls[0].hosts[0]"
+    value = var.minio_console_hostname
+  }
 
   depends_on = [
     kubernetes_namespace.minio

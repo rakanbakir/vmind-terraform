@@ -136,4 +136,8 @@ variable "postgres_backup_enabled" {
   default     = false
 }
 
+variable "cert_issuer" {
+  description = "Certificate issuer for TLS"
+  type        = string
+}
 
