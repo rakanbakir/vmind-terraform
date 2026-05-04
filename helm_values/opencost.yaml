@@ -22,8 +22,13 @@ opencost:
       zoneNetworkEgress: 0.0
       regionNetworkEgress: 0.0
       internetNetworkEgress: 0.0
-      LB: 0.0
 
+
+pricing:
+  loadBalancer:
+    enabled: false
+
+    
   exporter:
     defaultClusterId: "${cluster_name}"
     cloudProviderApiKey: "AWS_ACCESS_KEY_ID,AWS_SECRET_ACCESS_KEY"
