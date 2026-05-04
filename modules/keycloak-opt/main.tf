@@ -28,6 +28,7 @@ resource "helm_release" "keycloak_opt" {
       enable_metrics           = var.enable_metrics
       enable_servicemonitor    = var.enable_servicemonitor
       environment              = var.environment
+      cert_issuer               = var.cert_issuer
       irsa_role_arn            = ""
     })
   ]

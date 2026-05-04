@@ -26,10 +26,10 @@ server:
     enabled: true
     ingressClassName: nginx
     tls: true
-    certificateIssuer: http-01-dev
+    certificateIssuer: ${cert_issuer}
     annotations:
       kubernetes.io/ingress.class: nginx
-      cert-manager.io/cluster-issuer: http-01-dev
+      cert-manager.io/cluster-issuer: ${cert_issuer}
       nginx.ingress.kubernetes.io/backend-protocol: HTTPS
       nginx.ingress.kubernetes.io/ssl-passthrough: "true"
       nginx.ingress.kubernetes.io/force-ssl-redirect: "true"

@@ -31,3 +31,8 @@ variable "prometheus_stack_dependency" {
   type        = any
   default     = null
 }
+
+variable "cert_issuer" {
+  description = "Certificate issuer for TLS"
+  type        = string
+}
