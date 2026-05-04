@@ -41,6 +41,19 @@ locals {
         environment_choices = ["dev"]
       }
     }
+    "be-ics-academy-dev-pipeline" = {
+      xml_file      = "be-ics-academy-cicd-job.xml"
+      configmap_key = "jenkins-job-template.xml"
+      description   = "BE CI/CD pipeline for ICS Academy Platform"
+      use_template  = true
+      template_vars = {
+        git_repository_url  = "https://bitbucket.org/icsjo/be-ics-academy.git"
+        git_branch          = "DEV-vmind"
+        jenkinsfile_path    = "JenkinsfileDEV"
+        environment         = "dev"
+        environment_choices = ["dev"]
+      }
+    }
     "fe-academy-dev-pipeline" = {
       xml_file      = "fe-academy-cicd-job.xml"
       configmap_key = "jenkins-job-template.xml"
