@@ -13,7 +13,8 @@ expose:
       core: "${var_harbor_hostname}"
     className: nginx
     annotations:
-      cert-manager.io/cluster-issuer: "${var_cert_issuer}"
+      kubernetes.io/ingress.class: nginx
+      cert-manager.io/cluster-issuer: "${cert_issuer}"
       nginx.ingress.kubernetes.io/ssl-redirect: "true"
       nginx.ingress.kubernetes.io/force-ssl-redirect: "true"
       nginx.ingress.kubernetes.io/proxy-body-size: "0"
@@ -27,9 +28,9 @@ externalURL: "https://${var_harbor_hostname}"
 internalTLS:
   enabled: false
 
-# harborAdminPassword managed by Vault/ESO via existingSecretAdminPassword below
-existingSecretAdminPassword: "harbor-vault-credentials"
-existingSecretAdminPasswordKey: "HARBOR_ADMIN_PASSWORD"
+# harborAdminPassword managed by Harbor (not Vault/ESO)
+# existingSecretAdminPassword: "harbor-vault-credentials"
+# existingSecretAdminPasswordKey: "HARBOR_ADMIN_PASSWORD"
 
 # Database configuration
 database:
@@ -38,7 +39,7 @@ database:
     image:
       repository: goharbor/harbor-db
       tag: v2.12.0
-    existingSecret: "harbor-vault-credentials"
+    # existingSecret: "harbor-vault-credentials"
     sslmode: disable
     resources:
       requests:
@@ -51,7 +52,7 @@ database:
     enabled: true
     resourceName: database
     size: 5Gi
-    storageClass: csi-cinder-sc-retain
+    storageClass: "${var_storage_class}"
 
 # Redis configuration
 redis:
@@ -60,14 +61,14 @@ redis:
     image:
       repository: goharbor/redis-photon
       tag: v2.12.0
-    existingSecret: "harbor-vault-credentials"
+    # existingSecret: "harbor-vault-credentials"
     resources:
       requests:
         cpu: 100m
         memory: 100Mi
     persistence:
       enabled: true
-      storageClass: csi-cinder-sc-retain
+      storageClass: "${var_storage_class}"
       resourceName: redis
       size: 2Gi
 
@@ -109,7 +110,7 @@ registry:
     enabled: true
     resourceName: registry
     size: 200Gi
-    storageClass: csi-cinder-sc-retain
+    storageClass: "${var_storage_class}"
 
 # Jobservice for garbage collection and hooks
 jobservice:
@@ -119,7 +120,7 @@ jobservice:
   replicas: 1
   resources:
     requests:
-      cpu: 10m
+      cpu: 100m
       memory: 100Mi
     limits:
       memory: 100Mi
@@ -160,8 +161,8 @@ exporter:
       memory: 100Mi
 
 # Harbor components configuration
-# harborAdminPassword and secretKey are managed by Vault/ESO (harbor-vault-credentials)
-existingSecretSecretKey: "harbor-vault-credentials"
+# harborAdminPassword and secretKey are managed by Harbor (not Vault/ESO)
+# existingSecretSecretKey: "harbor-vault-credentials"
 
 # Network policies and RBAC
 rbac:
@@ -185,11 +186,11 @@ metrics:
 persistence:
   enabled: true
   persistencePolicy: ""
-  storageClass: csi-cinder-sc-retain
+  storageClass: "${var_storage_class}"
   # Sizes must match existing PVC capacities — Kubernetes forbids shrinking PVCs
   persistentVolumeClaim:
     registry:
-      storageClass: csi-cinder-sc-retain
+      storageClass: "${var_storage_class}"
       size: 80Gi
 
 # Image retention policies
