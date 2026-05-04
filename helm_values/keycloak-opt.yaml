@@ -83,10 +83,11 @@ persistence:
 # Resources
 resources:
   requests:
-    cpu: "10m"
-    memory: "681Mi"
+    cpu: "${cpu_request}"
+    memory: "${memory_request}"
   limits:
-    memory: "681Mi"
+    cpu: "${cpu_limit}"
+    memory: "${memory_limit}"
 
 # Replica configuration
 replicaCount: ${replicas}
