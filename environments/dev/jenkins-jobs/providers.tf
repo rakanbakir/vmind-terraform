@@ -8,10 +8,6 @@ terraform {
       source  = "hashicorp/helm"
       version = "= 2.16.1" # Exact version
     }
-    template = {
-      source  = "hashicorp/template"
-      version = "~> 2.2"
-    }
     vault = {
       source  = "hashicorp/vault"
       version = "~> 5.8.0"

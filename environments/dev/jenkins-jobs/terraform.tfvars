@@ -11,7 +11,7 @@ create_jenkins_job    = true
 # Jenkins Credentials
 jenkons_admin_username = "admin"
 # jenkins_admin_password = ""  # managed by Vault at secret/jenkins/dev → admin_password
-jenkons_url            = "http://jenkins.jenkins.svc.cluster.local:8080"
+jenkons_url = "http://jenkins.jenkins.svc.cluster.local:8080"
 
 # Vault Configuration
 # vault_hostname defaults to "vault-dev.workspace.icsdev.net" (set in variables.tf)
