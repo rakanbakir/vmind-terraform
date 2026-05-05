@@ -6,8 +6,8 @@ set -euo pipefail
 # Destination: https://vault-dev.workspace.icsdev.net
 # ============================================================================
 
-DEST_VAULT="https://vault-dev.workspace.icsdev.net"
-DEST_TOKEN="xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx" # Replace with actual token
+DEST_VAULT="https://vault-prod.workspace.icsdev.net"
+DEST_TOKEN="" # Replace with actual token
 EXPORT_DIR="./vault-export"
 
 export VAULT_ADDR="$DEST_VAULT"
@@ -28,36 +28,46 @@ echo ""
 echo "[2/6] Importing policies..."
 for policy_file in "$EXPORT_DIR"/policies/*.hcl; do
   policy_name=$(basename "$policy_file" .hcl)
+    # Skip if file is empty or does not exist
+    if [ ! -s "$policy_file" ]; then
+        echo "  Skipping empty or missing policy: $policy_name"
+        continue
+    fi
   echo "  Importing policy: $policy_name"
   vault policy write "$policy_name" "$policy_file"
 done
 echo "  -> Policies imported"
+# --- Step 2: Import policies (dynamic) ---
+echo ""
+echo "[2/6] Importing policies..."
+POLICY_COUNT=0
+for policy_file in "$EXPORT_DIR"/policies/*.hcl; do
+  policy_name=$(basename "$policy_file" .hcl)
+  if [ ! -s "$policy_file" ]; then
+    echo "  Skipping empty or missing policy: $policy_name"
+    continue
+  fi
+  echo "  Importing policy: $policy_name"
+  vault policy write "$policy_name" "$policy_file"
+  POLICY_COUNT=$((POLICY_COUNT+1))
+done
+echo "  -> Imported $POLICY_COUNT policies"
 
 # --- Step 3: Import secrets ---
 echo ""
 echo "[3/6] Importing secrets..."
 
-SECRET_PATHS=(
-  "secret/argocd/dev"
-  "secret/be-academy/app"
-  "secret/be-academy/demo/app"
-  "secret/grafana/dev"
-  "secret/jenkins/dev"
-  "secret/magic-ai/dev/all"
-  "secret/redis/dev"
-  "secret/secret/grafana/dev"
-  "secret/strapi/dev"
-)
-
-for spath in "${SECRET_PATHS[@]}"; do
-  safe_name=$(echo "$spath" | sed 's|/|__|g')
-  json_file="$EXPORT_DIR/secrets/${safe_name}.json"
+# Dynamically import all secrets from exported files
+SECRET_COUNT=0
+for json_file in "$EXPORT_DIR"/secrets/*.json; do
+  safe_name=$(basename "$json_file" .json)
+  spath=$(echo "$safe_name" | sed 's|__|/|g')
   if [ -f "$json_file" ]; then
     echo "  Importing: $spath"
-    # Extract just the data from the KV v2 response
     data=$(jq -c '.data.data' "$json_file")
     if [ "$data" != "null" ] && [ -n "$data" ]; then
       echo "$data" | vault kv put "$spath" -
+      SECRET_COUNT=$((SECRET_COUNT+1))
     else
       echo "  WARNING: No data found in $json_file, skipping"
     fi
@@ -65,7 +75,29 @@ for spath in "${SECRET_PATHS[@]}"; do
     echo "  WARNING: Export file not found for $spath"
   fi
 done
-echo "  -> Secrets imported"
+echo "  -> Imported $SECRET_COUNT secrets"
+# --- Step 3: Import secrets (dynamic) ---
+echo ""
+echo "[3/6] Importing secrets..."
+SECRET_COUNT=0
+for json_file in "$EXPORT_DIR"/secrets/*.json; do
+  # Derive the secret path from the filename
+  safe_name=$(basename "$json_file" .json)
+  spath=$(echo "$safe_name" | sed 's|__|/|g')
+  if [ -f "$json_file" ]; then
+    echo "  Importing: $spath"
+    data=$(jq -c '.data.data' "$json_file")
+    if [ "$data" != "null" ] && [ -n "$data" ]; then
+      echo "$data" | vault kv put "$spath" -
+      SECRET_COUNT=$((SECRET_COUNT+1))
+    else
+      echo "  WARNING: No data found in $json_file, skipping"
+    fi
+  else
+    echo "  WARNING: Export file not found for $spath"
+  fi
+done
+echo "  -> Imported $SECRET_COUNT secrets"
 
 # --- Step 4: Enable and configure Kubernetes auth ---
 echo ""

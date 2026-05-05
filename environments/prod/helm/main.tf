@@ -18,6 +18,19 @@ module "cert_manager" {
   enable_servicemonitor = var.cert_manager_enable_servicemonitor
 }
 
+# External Secrets Operator module for secrets management
+module "external_secrets_operator" {
+  source = "../../../modules/eso"
+
+  cluster_name      = local.cluster_name
+  namespace         = var.external_secrets_operator_namespace
+  chart_version     = var.external_secrets_operator_chart_version
+  deploy_monitoring = true
+  environment       = var.environment
+  common_tags       = local.common_tags
+  helm_values_path  = "${path.module}/../../../helm_values/external-secrets-operator.yaml"
+}
+
 # Monitoring stack module (Prometheus + Grafana + AlertManager)
 module "monitoring" {
   source                    = "../../../modules/monitoring"
@@ -46,6 +59,9 @@ module "monitoring" {
   # Prometheus MSTeams
   deploy_prometheus_msteams      = var.deploy_prometheus_msteams
   prometheus_msteams_webhook_url = var.prometheus_msteams_webhook_url
+
+  depends_on = [module.vault, module.external_secrets_operator]
+
 }
 
 # ArgoCD module for GitOps deployments
@@ -86,9 +102,8 @@ module "harbor" {
   ingress_class           = "nginx"
   skip_namespace_creation = true
 
-  # Ensure ESO pre-creates harbor-database secret with the correct Vault password
-  # before Helm installs, so PostgreSQL initializes with the right password.
-  # depends_on = [module.harbor_database_vault, kubernetes_namespace.harbor]
+  # Ensure namespace exists before Harbor module resources are created
+  depends_on = [kubernetes_namespace.harbor]
 }
 
 # Jenkins module for CI/CD
@@ -120,18 +135,7 @@ module "jenkins" {
   prometheus_stack_dependency = module.monitoring.kube_prometheus_stack_release
 }
 
-# External Secrets Operator module for secrets management
-module "external_secrets_operator" {
-  source = "../../../modules/eso"
 
-  cluster_name      = local.cluster_name
-  namespace         = var.external_secrets_operator_namespace
-  chart_version     = var.external_secrets_operator_chart_version
-  deploy_monitoring = true
-  environment       = var.environment
-  common_tags       = local.common_tags
-  helm_values_path  = "${path.module}/../../../helm_values/external-secrets-operator.yaml"
-}
 # Keycloak-Opt module for identity management
 module "keycloak_opt" {
   source = "../../../modules/keycloak-opt"
@@ -264,6 +268,7 @@ module "vault" {
   memory_limit          = var.vault_memory_limit
   memory_request        = var.vault_memory_request
   ha_replicas           = var.vault_ha_replicas
+  vault_ha_enabled      = var.vault_ha_enabled
   service_type          = var.vault_service_type
   enable_servicemonitor = var.vault_enable_servicemonitor
   vault_enable_ingress  = var.vault_enable_ingress

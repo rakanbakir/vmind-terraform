@@ -59,7 +59,18 @@ sonarqube_monitoring_passcode = "changeme-sonarqube"
 # Vault Configuration
 vault_enable_ingress = true
 vault_hostname       = "vault-prod.workspace.icsdev.net"
-
+vault_namespace             = "vault"
+vault_chart_version         = "0.31.0"
+vault_enable_ui             = true
+vault_storage_size          = "10Gi"
+vault_cpu_limit             = "1000m"
+vault_cpu_request           = "500m"
+vault_memory_limit          = "1Gi"
+vault_memory_request        = "512Mi"
+vault_ha_replicas           = 1 # Set to 3 or more for HA in production
+vault_service_type          = "ClusterIP"
+vault_enable_servicemonitor = false
+vault_ha_enabled            = true
 # Other defaults
 deploy_opencost           = false
 deploy_blackbox_exporter  = false

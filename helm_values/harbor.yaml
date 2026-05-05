@@ -29,8 +29,8 @@ internalTLS:
   enabled: false
 
 # harborAdminPassword managed by Harbor (not Vault/ESO)
-# existingSecretAdminPassword: "harbor-vault-credentials"
-# existingSecretAdminPasswordKey: "HARBOR_ADMIN_PASSWORD"
+existingSecretAdminPassword: "harbor-vault-credentials"
+existingSecretAdminPasswordKey: "HARBOR_ADMIN_PASSWORD"
 
 # Database configuration
 database:
@@ -39,7 +39,7 @@ database:
     image:
       repository: goharbor/harbor-db
       tag: v2.12.0
-    # existingSecret: "harbor-vault-credentials"
+    existingSecret: "harbor-vault-credentials"
     sslmode: disable
     resources:
       requests:
@@ -61,7 +61,7 @@ redis:
     image:
       repository: goharbor/redis-photon
       tag: v2.12.0
-    # existingSecret: "harbor-vault-credentials"
+    existingSecret: "harbor-vault-credentials"
     resources:
       requests:
         cpu: 100m
@@ -162,7 +162,7 @@ exporter:
 
 # Harbor components configuration
 # harborAdminPassword and secretKey are managed by Harbor (not Vault/ESO)
-# existingSecretSecretKey: "harbor-vault-credentials"
+existingSecretSecretKey: "harbor-vault-credentials"
 
 # Network policies and RBAC
 rbac:
