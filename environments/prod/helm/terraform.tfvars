@@ -57,8 +57,8 @@ sonarqube_admin_username      = "admin"
 sonarqube_monitoring_passcode = "changeme-sonarqube"
 
 # Vault Configuration
-vault_enable_ingress = true
-vault_hostname       = "vault-prod.workspace.icsdev.net"
+vault_enable_ingress        = true
+vault_hostname              = "vault-prod.workspace.icsdev.net"
 vault_namespace             = "vault"
 vault_chart_version         = "0.31.0"
 vault_enable_ui             = true

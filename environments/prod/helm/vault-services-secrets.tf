@@ -406,10 +406,10 @@ module "sonarqube_swift_backup_vault" {
   eso_namespace       = var.external_secrets_operator_namespace
 
   secret_keys = [
-    { secret_key = "os_auth_url",                      property = "os_auth_url" },
-    { secret_key = "os_application_credential_id",     property = "os_application_credential_id" },
+    { secret_key = "os_auth_url", property = "os_auth_url" },
+    { secret_key = "os_application_credential_id", property = "os_application_credential_id" },
     { secret_key = "os_application_credential_secret", property = "os_application_credential_secret" },
-    { secret_key = "swift_container",                  property = "swift_container_sonarqube" },
+    { secret_key = "swift_container", property = "swift_container_sonarqube" },
   ]
 
   depends_on = [kubernetes_namespace.sonarqube, module.external_secrets_operator]
