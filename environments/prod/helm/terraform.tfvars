@@ -75,4 +75,4 @@ vault_ha_enabled            = true
 deploy_opencost                = false
 deploy_blackbox_exporter       = false
 deploy_prometheus_msteams      = true
-prometheus_msteams_webhook_url = "https://defaultdc466238c581426aa521db08478864.5d.environment.api.powerplatform.com:443/powerautomate/automations/direct/workflows/6f179018f23c4c718c8af6f512b8da2b/triggers/manual/paths/invoke?api-version=1&sp=%2Ftriggers%2Fmanual%2Frun&sv=1.0&sig=6tgqFIfaH8Tm9ckoDVMwqT2A0o8S4JFxIBfGLQLTzvM"
+prometheus_msteams_webhook_url = "https://defaultdc466238c581426aa521db08478864.5d.environment.api.powerplatform.com:443/powerautomate/automations/direct/workflows/1c4bca7f35454ac4a5f3000fe1e0d42b/triggers/manual/paths/invoke?api-version=1&sp=%2Ftriggers%2Fmanual%2Frun&sv=1.0&sig=VXDK-DzDzM8j19ufsZqDElZO77xbA8WdzDlWe8SE7RQ"
