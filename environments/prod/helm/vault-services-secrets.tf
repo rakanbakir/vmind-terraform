@@ -102,42 +102,64 @@ module "harbor_exporter_vault" {
 #   imagePullSecrets:
 #     - name: harbor-pull-secret
 
-# locals {
-#   # Add every namespace whose pods pull images from Harbor.
-#   harbor_pull_secret_namespaces = toset([
-#     var.harbor_namespace,
-#     "academy-platform-demo",
-#     "academy-platform-dev",
-#     "strapi-dev",
-#   ])
-# }
+locals {
+  # Add every namespace whose pods pull images from Harbor.
+  harbor_pull_secret_namespaces = toset([
+    var.harbor_namespace,
+    "academy-platform-prod",
+    "strapi-prod",
+  ])
+}
 
-# module "harbor_pull_secret_vault" {
-#   for_each = var.deploy_external_secrets_operator ? local.harbor_pull_secret_namespaces : toset([])
+module "harbor_pull_secret_vault" {
+  for_each = var.deploy_external_secrets_operator ? local.harbor_pull_secret_namespaces : toset([])
 
-#   source = "../../../modules/vault-service-secret"
+  source = "../../../modules/vault-service-secret"
 
-#   enabled             = true
-#   service_name        = "harbor-pull-secret-${each.key}-${var.environment}"
-#   vault_path          = "harbor/${var.environment}"
-#   target_namespace    = each.key
-#   target_secret_name  = "harbor-pull-secret"
-#   eso_service_account = "external-secrets-sa"
-#   eso_namespace       = var.external_secrets_operator_namespace
-#   creation_policy     = "Owner"
-#   secret_type         = "kubernetes.io/dockerconfigjson"
+  enabled             = true
+  service_name        = "harbor-pull-secret-${each.key}-${var.environment}"
+  vault_path          = "harbor/${var.environment}"
+  target_namespace    = each.key
+  target_secret_name  = "harbor-pull-secret"
+  eso_service_account = "external-secrets-sa"
+  eso_namespace       = var.external_secrets_operator_namespace
+  creation_policy     = "Owner"
+  secret_type         = "kubernetes.io/dockerconfigjson"
 
-#   template_data = {
-#     ".dockerconfigjson" = "{\"auths\":{\"${var.harbor_hostname}\":{\"username\":\"{{ .harbor_pull_username }}\",\"password\":\"{{ .harbor_pull_password }}\",\"auth\":\"{{ printf \"%s:%s\" .harbor_pull_username .harbor_pull_password | b64enc }}\"}}}"
-#   }
+  template_data = {
+    ".dockerconfigjson" = "{\"auths\":{\"${var.harbor_hostname}\":{\"username\":\"{{ .harbor_pull_username }}\",\"password\":\"{{ .harbor_pull_password }}\",\"auth\":\"{{ printf \"%s:%s\" .harbor_pull_username .harbor_pull_password | b64enc }}\"}}}"
+  }
 
-#   secret_keys = [
-#     { secret_key = "harbor_pull_username", property = "harbor_pull_username" },
-#     { secret_key = "harbor_pull_password", property = "harbor_pull_password" },
-#   ]
+  secret_keys = [
+    { secret_key = "harbor_pull_username", property = "harbor_pull_username" },
+    { secret_key = "harbor_pull_password", property = "harbor_pull_password" },
+  ]
 
-#   depends_on = [module.harbor_vault, kubernetes_namespace.harbor]
-# }
+  depends_on = [module.harbor_vault, kubernetes_namespace.harbor]
+}
+
+# The ArgoCD Helm chart auto-creates argocd-repo-bitbucket-helm-appofapps with
+# only url+type (no credentials). ESO merges the Bitbucket username/password into
+# it so ArgoCD can authenticate to the helm-appofapps repository.
+module "argocd_helmrepo_credentials_vault" {
+  source = "../../../modules/vault-service-secret"
+
+  enabled             = var.deploy_external_secrets_operator
+  service_name        = "argocd-helmrepo-credentials-${var.environment}"
+  vault_path          = "bitbucket/${var.environment}"
+  target_namespace    = "argocd"
+  target_secret_name  = "argocd-repo-bitbucket-helm-appofapps"
+  eso_service_account = "external-secrets-sa"
+  eso_namespace       = var.external_secrets_operator_namespace
+  creation_policy     = "Merge"
+
+  secret_keys = [
+    { secret_key = "username", property = "username" },
+    { secret_key = "password", property = "password" },
+  ]
+
+  depends_on = [module.argocd, module.external_secrets_operator]
+}
 
 module "argocd_vault" {
   source = "../../../modules/vault-service-secret"
@@ -149,6 +171,10 @@ module "argocd_vault" {
   target_secret_name  = "argocd-secret"
   eso_service_account = "external-secrets-sa"
   eso_namespace       = var.external_secrets_operator_namespace
+  # Helm creates argocd-secret with its own ownership metadata.
+  # Using Merge prevents ESO from taking ownership and triggering the
+  # "invalid ownership metadata" error on subsequent helm installs/upgrades.
+  creation_policy     = "Merge"
 
   secret_keys = [
     { secret_key = "admin.password", property = "admin_password" },
