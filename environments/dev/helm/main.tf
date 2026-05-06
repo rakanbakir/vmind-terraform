@@ -202,9 +202,9 @@ module "keycloak_opt" {
   postgres_password          = data.vault_kv_secret_v2.keycloak.data["postgres_password"]
   postgres_storage_size      = var.keycloak_opt_postgres_storage_size
   persistence_size           = var.keycloak_opt_persistence_size
-  enable_metrics                   = var.keycloak_opt_enable_metrics
-  enable_servicemonitor            = var.keycloak_opt_enable_servicemonitor
-  postgres_backup_enabled          = var.keycloak_opt_postgres_backup_enabled
+  enable_metrics             = var.keycloak_opt_enable_metrics
+  enable_servicemonitor      = var.keycloak_opt_enable_servicemonitor
+  postgres_backup_enabled    = var.keycloak_opt_postgres_backup_enabled
 }
 
 # MinIO module for S3-compatible object storage
