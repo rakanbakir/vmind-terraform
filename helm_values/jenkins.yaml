@@ -356,6 +356,12 @@ controller:
     configAutoReload:
       enabled: true
       reqRetryConnect: 60
+      # Pin to Python 3.12-based image to avoid SSL regression in Python 3.13
+      # where CA certs without Key Usage extension are rejected (_ssl.c:1028)
+      image:
+        registry: docker.io
+        repository: kiwigrid/k8s-sidecar
+        tag: "1.27.6"
 
 # Metrics configuration
 metrics:

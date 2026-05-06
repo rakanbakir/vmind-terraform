@@ -24,19 +24,35 @@ enable_argocd_monitoring = true
 
 # Harbor Configuration
 harbor_enable_deployment = true # Enable Harbor deployment
-harbor_hostname          = "harbor-prod.workspace.icsdev.net"
+harbor_hostname          = "registry-prod.workspace.icsdev.net"
 harbor_admin_password    = "changeme-harbor"
 harbor_storage_size      = "20Gi" # Reduced
 
 # Jenkins Configuration
-jenkins_enable_deployment = false     # Disable for now
-jenkins_chart_version     = "5.8.101" # Use same version as dev
-jenkins_hostname          = "jenkins-prod.yourdomain.com"
+# jenkins_enable_deployment = false     # Disable for now
+# jenkins_chart_version     = "5.8.101" # Use same version as dev
+# jenkins_hostname          = "jenkins-prod.yourdomain.com"
+# jenkins_admin_username    = "admin"
+# jenkins_admin_password    = "changeme-jenkins"
+# jenkins_storage_size      = "20Gi" # Reduced
+
+jenkins_namespace         = "jenkins"
+jenkins_chart_version     = "5.8.101"
+jenkins_enable_deployment = true
+jenkins_service_type      = "ClusterIP"
+jenkins_enable_ingress    = true
+jenkins_hostname          = "jenkins-prod.workspace.icsdev.net"
 jenkins_admin_username    = "admin"
-jenkins_admin_password    = "changeme-jenkins"
-jenkins_storage_size      = "20Gi" # Reduced
+# jenkins_admin_password = ""  # managed by Vault at secret/jenkins/dev → admin_password
+jenkins_cpu_limit             = "2000m"
+jenkins_cpu_request           = "1000m"
+jenkins_memory_limit          = "2Gi"
+jenkins_memory_request        = "1Gi"
+jenkins_storage_size          = "20Gi"
+jenkins_enable_servicemonitor = true
 
 # Keycloak Configuration
+keycloak_opt_chart_version     = "0.13.6"  # Chart version for Keycloak app 26.5.2
 keycloak_opt_hostname          = "keycloak-prod.workspace.icsdev.net"
 keycloak_opt_admin_username    = "admin"
 keycloak_opt_admin_password    = "changeme-keycloak"

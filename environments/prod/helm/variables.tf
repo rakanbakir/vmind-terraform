@@ -388,7 +388,7 @@ variable "keycloak_opt_namespace" {
 variable "keycloak_opt_chart_version" {
   type        = string
   description = "Keycloak-Opt Helm chart version"
-  default     = "0.1.0"
+  default     = "0.13.6"
 }
 
 variable "keycloak_opt_admin_username" {
