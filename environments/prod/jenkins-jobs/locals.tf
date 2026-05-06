@@ -5,8 +5,7 @@ locals {
     Component   = "jenkins"
   }
 
-  # Derive the full branch name from the suffix variable (e.g. "vmind" → "PROD-vmind", "" → "PROD")
-  git_branch = var.git_branch_suffix != "" ? "PROD-${var.git_branch_suffix}" : "PROD"
+  git_branch = "PROD"
 
   # ============================================================================
   # Jenkins Jobs Configuration — Prod

@@ -24,7 +24,7 @@ enable_argocd_monitoring = true
 
 # Harbor Configuration
 harbor_enable_deployment = true # Enable Harbor deployment
-harbor_hostname          = "harbor-prod.workspace.icsdev.net"
+harbor_hostname          = "registry-prod.workspace.icsdev.net"
 harbor_admin_password    = "changeme-harbor"
 harbor_storage_size      = "20Gi" # Reduced
 
@@ -52,6 +52,7 @@ jenkins_storage_size          = "20Gi"
 jenkins_enable_servicemonitor = true
 
 # Keycloak Configuration
+keycloak_opt_chart_version     = "0.13.6"  # Chart version for Keycloak app 26.5.2
 keycloak_opt_hostname          = "keycloak-prod.workspace.icsdev.net"
 keycloak_opt_admin_username    = "admin"
 keycloak_opt_admin_password    = "changeme-keycloak"
