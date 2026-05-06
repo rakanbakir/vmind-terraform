@@ -119,11 +119,11 @@ keycloak_opt_memory_request   = "681Mi"
 keycloak_opt_replicas         = 1
 keycloak_opt_postgres_enabled = true
 # keycloak_opt_postgres_password   = ""  # managed by Vault at secret/keycloak/dev → postgres_password
-keycloak_opt_postgres_storage_size = "10Gi"
-keycloak_opt_persistence_size      = "10Gi"
-keycloak_opt_enable_metrics        = true
-keycloak_opt_enable_servicemonitor = false
-keycloak_opt_postgres_backup_enabled = true            
+keycloak_opt_postgres_storage_size   = "10Gi"
+keycloak_opt_persistence_size        = "10Gi"
+keycloak_opt_enable_metrics          = true
+keycloak_opt_enable_servicemonitor   = false
+keycloak_opt_postgres_backup_enabled = true
 # Vault Configuration
 vault_namespace             = "vault"
 vault_chart_version         = "0.31.0"

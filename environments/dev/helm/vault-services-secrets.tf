@@ -313,7 +313,7 @@ module "minio_vault" {
 locals {
   # Map of academy environments → their Vault property names for container
   academy_swift_envs = {
-    "dev"  = { namespace = "academy-platform-dev",  container_property = "swift_container_dev"  }
+    "dev"  = { namespace = "academy-platform-dev", container_property = "swift_container_dev" }
     "demo" = { namespace = "academy-platform-demo", container_property = "swift_container_demo" }
   }
 }
@@ -332,10 +332,10 @@ module "academy_swift_backup_vault" {
   eso_namespace       = var.external_secrets_operator_namespace
 
   secret_keys = [
-    { secret_key = "os_auth_url",                      property = "os_auth_url" },
-    { secret_key = "os_application_credential_id",     property = "os_application_credential_id" },
+    { secret_key = "os_auth_url", property = "os_auth_url" },
+    { secret_key = "os_application_credential_id", property = "os_application_credential_id" },
     { secret_key = "os_application_credential_secret", property = "os_application_credential_secret" },
-    { secret_key = "swift_container",                  property = each.value.container_property },
+    { secret_key = "swift_container", property = each.value.container_property },
   ]
 }
 
@@ -354,10 +354,10 @@ module "keycloak_swift_backup_vault" {
   eso_namespace       = var.external_secrets_operator_namespace
 
   secret_keys = [
-    { secret_key = "os_auth_url",                      property = "os_auth_url" },
-    { secret_key = "os_application_credential_id",     property = "os_application_credential_id" },
+    { secret_key = "os_auth_url", property = "os_auth_url" },
+    { secret_key = "os_application_credential_id", property = "os_application_credential_id" },
     { secret_key = "os_application_credential_secret", property = "os_application_credential_secret" },
-    { secret_key = "swift_container",                  property = "swift_container_keycloak" },
+    { secret_key = "swift_container", property = "swift_container_keycloak" },
   ]
 }
 
@@ -374,10 +374,10 @@ module "strapi_swift_backup_vault" {
   eso_namespace       = var.external_secrets_operator_namespace
 
   secret_keys = [
-    { secret_key = "os_auth_url",                      property = "os_auth_url" },
-    { secret_key = "os_application_credential_id",     property = "os_application_credential_id" },
+    { secret_key = "os_auth_url", property = "os_auth_url" },
+    { secret_key = "os_application_credential_id", property = "os_application_credential_id" },
     { secret_key = "os_application_credential_secret", property = "os_application_credential_secret" },
-    { secret_key = "swift_container",                  property = "swift_container_strapi" },
+    { secret_key = "swift_container", property = "swift_container_strapi" },
   ]
 }
 
@@ -394,10 +394,10 @@ module "sonarqube_swift_backup_vault" {
   eso_namespace       = var.external_secrets_operator_namespace
 
   secret_keys = [
-    { secret_key = "os_auth_url",                      property = "os_auth_url" },
-    { secret_key = "os_application_credential_id",     property = "os_application_credential_id" },
+    { secret_key = "os_auth_url", property = "os_auth_url" },
+    { secret_key = "os_application_credential_id", property = "os_application_credential_id" },
     { secret_key = "os_application_credential_secret", property = "os_application_credential_secret" },
-    { secret_key = "swift_container",                  property = "swift_container_sonarqube" },
+    { secret_key = "swift_container", property = "swift_container_sonarqube" },
   ]
 
   depends_on = [kubernetes_namespace.sonarqube]
