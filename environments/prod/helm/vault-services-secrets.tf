@@ -441,6 +441,46 @@ module "sonarqube_swift_backup_vault" {
   depends_on = [kubernetes_namespace.sonarqube, module.external_secrets_operator]
 }
 
+# ── Strapi credentials from Vault ─────────────────────────────────────────────
+# Vault path: secret/data/strapi/prod  Required keys:
+#   APP_KEYS                           – session middleware keys (comma-separated base64 values)
+#   API_TOKEN_SALT                     – salt for API token generation
+#   ADMIN_JWT_SECRET                   – JWT secret for admin panel
+#   TRANSFER_TOKEN_SALT                – salt for transfer token generation
+#   JWT_SECRET                         – JWT secret for API
+#   DATABASE_USERNAME                  – MySQL username
+#   DATABASE_PASSWORD                  – MySQL password
+#   STRAPI_ADMIN_CLIENT_PREVIEW_SECRET – preview secret
+#
+# NOTE: The strapi Helm chart owns the ClusterSecretStore (strapi-prod-vault-store)
+# and ExternalSecret resources. This module provisions the Vault policy + auth role
+# so ESO can authenticate. On a fresh cluster, apply this module before deploying
+# the Helm chart via ArgoCD.
+# module "strapi_vault" {
+#   source = "../../../modules/vault-service-secret"
+
+#   enabled             = var.deploy_external_secrets_operator
+#   service_name        = "strapi-prod"
+#   vault_path          = "strapi/prod"
+#   target_namespace    = "strapi-prod"
+#   target_secret_name  = "strapi-prod-vault-secrets"
+#   eso_service_account = "external-secrets-sa"
+#   eso_namespace       = var.external_secrets_operator_namespace
+
+#   secret_keys = [
+#     { secret_key = "APP_KEYS",                           property = "APP_KEYS" },
+#     { secret_key = "API_TOKEN_SALT",                     property = "API_TOKEN_SALT" },
+#     { secret_key = "ADMIN_JWT_SECRET",                   property = "ADMIN_JWT_SECRET" },
+#     { secret_key = "TRANSFER_TOKEN_SALT",                property = "TRANSFER_TOKEN_SALT" },
+#     { secret_key = "JWT_SECRET",                         property = "JWT_SECRET" },
+#     { secret_key = "DATABASE_USERNAME",                  property = "DATABASE_USERNAME" },
+#     { secret_key = "DATABASE_PASSWORD",                  property = "DATABASE_PASSWORD" },
+#     { secret_key = "STRAPI_ADMIN_CLIENT_PREVIEW_SECRET", property = "STRAPI_ADMIN_CLIENT_PREVIEW_SECRET" },
+#   ]
+
+#   depends_on = [module.external_secrets_operator]
+# }
+
 # ── SonarQube credentials from Vault ───────────────────────────────────────────
 module "sonarqube_vault" {
   source = "../../../modules/vault-service-secret"
