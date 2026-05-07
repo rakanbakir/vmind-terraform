@@ -80,8 +80,9 @@ gateway:
   enabled: true
   replicas: 1
   nginxConfig:
-    # RKE2/VKE uses CoreDNS at 10.43.0.10 — not the EKS "kube-dns.kube-system" hostname
-    resolver: 10.43.0.10
+    # CoreDNS service IP — set via coredns_resolver in terraform.tfvars
+    # MicroK8s: 10.152.183.10 | k3s/RKE2: 10.43.0.10 | EKS: 172.20.0.10
+    resolver: ${coredns_resolver}
   resources:
     requests:
       cpu: 10m

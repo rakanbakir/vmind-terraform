@@ -33,7 +33,7 @@ ingress:
     nginx.ingress.kubernetes.io/force-ssl-redirect: "true"
     nginx.ingress.kubernetes.io/ssl-redirect: "true"
     nginx.ingress.kubernetes.io/backend-protocol: "HTTP"
-    nginx.ingress.kubernetes.io/proxy-body-size: "0"        # unlimited upload size (needed for large files/videos)
+    nginx.ingress.kubernetes.io/proxy-body-size: "0"   # unlimited upload size (needed for large files/videos)
     nginx.ingress.kubernetes.io/proxy-read-timeout: "600"   # 10 min timeout for large uploads
     nginx.ingress.kubernetes.io/proxy-send-timeout: "600"
     kubernetes.io/ingress.allow-http: "false"
@@ -57,6 +57,9 @@ consoleIngress:
     nginx.ingress.kubernetes.io/force-ssl-redirect: "true"
     nginx.ingress.kubernetes.io/ssl-redirect: "true"
     nginx.ingress.kubernetes.io/backend-protocol: "HTTP"
+    nginx.ingress.kubernetes.io/proxy-body-size: "0"       # unlimited upload size via console
+    nginx.ingress.kubernetes.io/proxy-read-timeout: "600"
+    nginx.ingress.kubernetes.io/proxy-send-timeout: "600"
     kubernetes.io/ingress.allow-http: "false"
   hosts:
     - host: "${var_minio_console_hostname}"

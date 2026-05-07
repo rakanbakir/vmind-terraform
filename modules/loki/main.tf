@@ -25,6 +25,7 @@ resource "helm_release" "loki" {
       var_loki_cpu_limit      = var.loki_cpu_limit
       var_loki_memory_request = var.loki_memory_request
       var_loki_memory_limit   = var.loki_memory_limit
+      coredns_resolver        = var.coredns_resolver
     })
   ]
 }

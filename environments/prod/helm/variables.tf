@@ -757,6 +757,12 @@ variable "loki_memory_limit" {
   default     = "512Mi"
 }
 
+variable "coredns_resolver" {
+  type        = string
+  description = "CoreDNS service ClusterIP used by the Loki gateway nginx resolver. Varies by distribution: MicroK8s=10.152.183.10, k3s/RKE2=10.43.0.10, EKS=172.20.0.10"
+  default     = "10.152.183.10"
+}
+
 # ============================================================================
 # Redis Variables
 # ============================================================================

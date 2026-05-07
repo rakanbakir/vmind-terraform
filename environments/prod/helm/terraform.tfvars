@@ -21,7 +21,18 @@ argocd_hostname          = "argocd-prod.workspace.icsdev.net" # Update with your
 argocd_chart_version     = "7.3.4"
 enable_argocd_monitoring = true
 
-
+# Loki Log Aggregation + Promtail
+loki_deploy_loki            = true
+loki_deploy_promtail        = true
+loki_namespace              = "loki"
+loki_chart_version          = "6.18.0"
+loki_promtail_chart_version = "6.16.6"
+loki_storage_size           = "50Gi"
+loki_cpu_request            = "200m"
+loki_cpu_limit              = "500m"
+loki_memory_request         = "256Mi"
+loki_memory_limit           = "512Mi"
+coredns_resolver            = "10.152.183.10"  # MicroK8s CoreDNS — change to 10.43.0.10 for k3s/RKE2
 # Harbor Configuration
 harbor_enable_deployment = true # Enable Harbor deployment
 harbor_hostname          = "registry-prod.workspace.icsdev.net"
