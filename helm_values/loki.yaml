@@ -34,10 +34,11 @@ singleBinary:
     storageClassName: "${var_loki_storage_class}"
   resources:
     limits:
-      memory: "572Mi"
+      cpu: "${var_loki_cpu_limit}"
+      memory: "${var_loki_memory_limit}"
     requests:
-      cpu: "78m"
-      memory: "572Mi"
+      cpu: "${var_loki_cpu_request}"
+      memory: "${var_loki_memory_request}"
 
 # Explicitly disable simple scalable components
 write:

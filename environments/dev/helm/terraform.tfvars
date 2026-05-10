@@ -152,8 +152,8 @@ loki_namespace              = "loki"
 loki_chart_version          = "6.18.0"
 loki_promtail_chart_version = "6.16.6"
 loki_storage_size           = "50Gi"
-loki_cpu_request            = "50m"
-loki_cpu_limit              = "300m"
+loki_cpu_request            = "20m"
+loki_cpu_limit              = "100m"
 loki_memory_request         = "256Mi"
 loki_memory_limit           = "512Mi"
 
@@ -195,7 +195,7 @@ redis_enable_servicemonitor = false
 # ============================================================================
 # Admin password is managed by Vault at secret/sonarqube/dev → SONARQUBE_ADMIN_PASSWORD
 # Vault command: vault kv put secret/sonarqube/dev SONARQUBE_ADMIN_PASSWORD="<password>"
-deploy_sonarqube                      = true
+deploy_sonarqube                      = false
 sonarqube_namespace                   = "sonarqube"
 sonarqube_chart_version               = "2025.6.0"
 sonarqube_hostname                    = "sonarqube-dev.workspace.icsdev.net"
