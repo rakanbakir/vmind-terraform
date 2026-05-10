@@ -148,7 +148,7 @@ variable "default_timezone" {
 variable "storage_class" {
   type        = string
   description = "Kubernetes storage class for PersistentVolumes (e.g., gp3 for AWS EBS, cinder for OpenStack)"
-  default     = "gp3"
+  default     = "microk8s-hostpath" # prod runs on Contabo (MicroK8s)
 }
 
 # ============================================================================

@@ -142,7 +142,7 @@ variable "default_timezone" {
 variable "storage_class" {
   type        = string
   description = "Kubernetes storage class for PersistentVolumes (e.g., gp3 for AWS EBS, cinder for OpenStack)"
-  default     = "gp3"
+  default     = "cinder" # dev runs on VKE (OpenStack)
 }
 
 # ============================================================================

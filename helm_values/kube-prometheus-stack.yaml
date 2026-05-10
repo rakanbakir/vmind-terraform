@@ -26,7 +26,7 @@ prometheus:
     storageSpec:
       volumeClaimTemplate:
         spec:
-          storageClassName: "cinder"
+          storageClassName: "${var_storage_class}" # dev=cinder, prod=microk8s-hostpath — set via var.storage_class in each environment
           resources:
             requests:
               storage: "${var_kube_prometheus_stack_prometheus_storage_size}"
@@ -60,7 +60,7 @@ alertmanager:
     storage:
       volumeClaimTemplate:
         spec:
-          storageClassName: "cinder"
+          storageClassName: "${var_storage_class}" # dev=cinder, prod=microk8s-hostpath — set via var.storage_class in each environment
           resources:
             requests:
               storage: "${var_kube_prometheus_stack_alertmanager_storage_size}"
@@ -219,7 +219,7 @@ grafana:
   persistence:
     enabled: ${var_kube_prometheus_stack_grafana_persistence_enabled}
     type: "${var_kube_prometheus_stack_grafana_persistence_type}"
-    storageClassName: "cinder"
+    storageClassName: "${var_storage_class}" # dev=cinder, prod=microk8s-hostpath — set via var.storage_class in each environment
     accessModes:
       - ${var_kube_prometheus_stack_grafana_persistence_access_mode}
     size: "${var_kube_prometheus_stack_grafana_storage_size}"
