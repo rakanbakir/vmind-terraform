@@ -116,6 +116,10 @@ alertmanager:
 
 # Grafana configuration
 grafana:
+  # Disable init container that chowns /var/lib/grafana — data is already owned by 472:472
+  # and the chown fails on csv/png/pdf dirs on hostpath volumes with restricted permissions
+  initChownData:
+    enabled: false
   # Admin credentials are managed by Vault via External Secrets Operator
   # Secret: grafana-vault-credentials (created by ExternalSecret in vault-grafana-secrets.tf)
   admin:

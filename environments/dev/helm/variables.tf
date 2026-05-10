@@ -576,6 +576,13 @@ variable "vault_root_token" {
   sensitive   = true
 }
 
+variable "vault_ha_enabled" {
+  type        = bool
+  description = "Enable Vault HA mode with Raft storage"
+  default     = false
+}
+
+
 # ============================================================================
 # MinIO Variables
 # ============================================================================
