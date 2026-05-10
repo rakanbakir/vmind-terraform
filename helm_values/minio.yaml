@@ -74,10 +74,11 @@ consoleIngress:
 # Resource requests and limits
 resources:
   requests:
-    memory: "641Mi"
-    cpu: "22m"
+    memory: "${var_minio_memory_request}"
+    cpu: "${var_minio_cpu_request}"
   limits:
-    memory: "641Mi"
+    memory: "${var_minio_memory_limit}"
+    cpu: "${var_minio_cpu_limit}"
 
 # Persistence
 persistence:

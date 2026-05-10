@@ -14,6 +14,10 @@ resource "helm_release" "minio" {
       var_minio_hostname         = var.minio_hostname
       var_minio_console_hostname = var.minio_console_hostname
       cert_issuer                = var.cert_issuer
+      var_minio_cpu_request      = var.cpu_request
+      var_minio_cpu_limit        = var.cpu_limit
+      var_minio_memory_request   = var.memory_request
+      var_minio_memory_limit     = var.memory_limit
     }),
     yamlencode({
       auth = {

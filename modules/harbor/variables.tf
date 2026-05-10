@@ -80,6 +80,30 @@ variable "redis_storage_size" {
   default     = "2Gi"
 }
 
+variable "cpu_request" {
+  description = "CPU request for Harbor core"
+  type        = string
+  default     = "30m"
+}
+
+variable "cpu_limit" {
+  description = "CPU limit for Harbor core"
+  type        = string
+  default     = "500m"
+}
+
+variable "memory_request" {
+  description = "Memory request for Harbor core"
+  type        = string
+  default     = "112Mi"
+}
+
+variable "memory_limit" {
+  description = "Memory limit for Harbor core"
+  type        = string
+  default     = "256Mi"
+}
+
 variable "skip_namespace_creation" {
   description = "Set to true when the namespace is pre-created externally (e.g. by root module to allow ESO secrets before Helm install)"
   type        = bool

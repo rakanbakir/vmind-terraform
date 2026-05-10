@@ -231,6 +231,30 @@ variable "harbor_enable_ingress" {
   default     = true
 }
 
+variable "harbor_cpu_request" {
+  type        = string
+  description = "CPU request for Harbor core"
+  default     = "30m"
+}
+
+variable "harbor_cpu_limit" {
+  type        = string
+  description = "CPU limit for Harbor core"
+  default     = "500m"
+}
+
+variable "harbor_memory_request" {
+  type        = string
+  description = "Memory request for Harbor core"
+  default     = "112Mi"
+}
+
+variable "harbor_memory_limit" {
+  type        = string
+  description = "Memory limit for Harbor core"
+  default     = "256Mi"
+}
+
 # ============================================================================
 # Jenkins Variables
 # ============================================================================

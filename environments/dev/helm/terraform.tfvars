@@ -86,6 +86,10 @@ harbor_hostname          = "registry-dev.workspace.icsdev.net"
 # harbor_admin_password = ""  # managed by Vault at secret/harbor/dev → HARBOR_ADMIN_PASSWORD
 harbor_storage_size   = "80Gi"
 harbor_enable_ingress = true
+harbor_cpu_request    = "30m"
+harbor_cpu_limit      = "500m"
+harbor_memory_request = "112Mi"
+harbor_memory_limit   = "256Mi"
 
 # Jenkins Configuration
 jenkins_namespace         = "jenkins"

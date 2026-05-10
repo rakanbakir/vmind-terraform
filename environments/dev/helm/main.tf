@@ -118,6 +118,10 @@ module "harbor" {
   cert_issuer             = var.cert_issuer
   enable_ingress          = var.harbor_enable_ingress
   ingress_class           = "nginx"
+  cpu_request             = var.harbor_cpu_request
+  cpu_limit               = var.harbor_cpu_limit
+  memory_request          = var.harbor_memory_request
+  memory_limit            = var.harbor_memory_limit
   skip_namespace_creation = true
 
   # Ensure ESO pre-creates harbor-database secret with the correct Vault password

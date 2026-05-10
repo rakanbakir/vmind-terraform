@@ -80,10 +80,11 @@ core:
   replicas: 1
   resources:
     requests:
-      cpu: 30m
-      memory: 112Mi
+      cpu: "${var_cpu_request}"
+      memory: "${var_memory_request}"
     limits:
-      memory: 256Mi
+      cpu: "${var_cpu_limit}"
+      memory: "${var_memory_limit}"
   livenessProbe:
     initialDelaySeconds: 300
     periodSeconds: 10

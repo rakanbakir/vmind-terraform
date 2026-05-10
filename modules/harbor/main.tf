@@ -12,7 +12,13 @@ resource "helm_release" "harbor" {
   values = [
     templatefile(var.values_file, {
       var_harbor_hostname = var.harbor_hostname
-      cert_issuer     = var.cert_issuer,      var_storage_class   = var.storage_class    })
+      cert_issuer         = var.cert_issuer
+      var_storage_class   = var.storage_class
+      var_cpu_request     = var.cpu_request
+      var_cpu_limit       = var.cpu_limit
+      var_memory_request  = var.memory_request
+      var_memory_limit    = var.memory_limit
+    })
   ]
 
   depends_on = [
