@@ -160,7 +160,7 @@ loki_cpu_request            = "20m"
 loki_cpu_limit              = "100m"
 loki_memory_request         = "256Mi"
 loki_memory_limit           = "512Mi"
-
+coredns_resolver            = "10.43.0.10" 
 # MinIO Configuration (S3-compatible object storage)
 minio_namespace         = "minio"
 minio_enable_deployment = true

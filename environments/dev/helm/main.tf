@@ -261,6 +261,7 @@ module "loki" {
   loki_cpu_limit         = var.loki_cpu_limit
   loki_memory_request    = var.loki_memory_request
   loki_memory_limit      = var.loki_memory_limit
+  coredns_resolver       = var.coredns_resolver
 
   deploy_kube_prometheus_stack = true
   monitoring_dependency        = module.monitoring.kube_prometheus_stack_release
