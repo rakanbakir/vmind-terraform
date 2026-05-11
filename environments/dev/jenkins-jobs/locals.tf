@@ -15,19 +15,19 @@ locals {
   # Jenkins Jobs Configuration - Define all jobs here
   # ============================================================================
   jenkins_jobs = {
-    "magic-ai-dev-pipeline" = {
-      xml_file      = "magic-ai-cicd-job.xml"
-      configmap_key = "jenkins-job-template.xml"
-      description   = "Main CI/CD pipeline for Magic AI"
-      use_template  = true
-      template_vars = {
-        git_repository_url  = "https://bitbucket.org/icsjo/magic-ai.git"
-        git_branch          = "DEV-vmind"
-        jenkinsfile_path    = "JenkinsfileDEV"
-        environment         = "dev"
-        environment_choices = ["dev"]
-      }
-    }
+    # "magic-ai-dev-pipeline" = {
+    #   xml_file      = "magic-ai-cicd-job.xml"
+    #   configmap_key = "jenkins-job-template.xml"
+    #   description   = "Main CI/CD pipeline for Magic AI"
+    #   use_template  = true
+    #   template_vars = {
+    #     git_repository_url  = "https://bitbucket.org/icsjo/magic-ai.git"
+    #     git_branch          = "DEV-vmind"
+    #     jenkinsfile_path    = "JenkinsfileDEV"
+    #     environment         = "dev"
+    #     environment_choices = ["dev"]
+    #   }
+    # }
     "be-academy-dev-pipeline" = {
       xml_file      = "be-academy-cicd-job.xml"
       configmap_key = "jenkins-job-template.xml"
@@ -150,53 +150,53 @@ locals {
         aws_region          = "eu-central-1"
       }
     }
-    "magic-ai-logs-fetcher" = {
-      xml_file      = "magic-ai-logs-fetcher-job.xml"
-      configmap_key = "magicai-logs-job.xml"
-      description   = "Fetch logs from Magic AI pods"
-      use_template  = true
-      template_vars = {
-        target_namespace = local.target_namespace # Dynamically set based on environment
-        pod_name_pattern = local.pod_name_pattern # Dynamically set based on environment
-      }
-    }
-    "magic-ai-seeder" = {
-      xml_file      = "magic-ai-seeder-job.xml"
-      configmap_key = "magicai-seeder-job.xml"
-      description   = "Run Laravel database seeders"
-      use_template  = true
-      template_vars = {
-        target_namespace = local.target_namespace # Dynamically set based on environment
-        pod_name_pattern = local.pod_name_pattern # Dynamically set based on environment
-      }
-    }
-    "magic-ai-migrations" = {
-      xml_file      = "magic-ai-migrations-job.xml"
-      configmap_key = "magicai-migrations-job.xml"
-      description   = "Run Laravel database migrations"
-      use_template  = true
-      template_vars = {
-        target_namespace = local.target_namespace # Dynamically set based on environment
-        pod_name_pattern = local.pod_name_pattern # Dynamically set based on environment
-      }
-    }
-    "magic-ai-cache-clear" = {
-      xml_file      = "magic-ai-cache-clear-job.xml"
-      configmap_key = "magicai-cache-clear-job.xml"
-      description   = "Clear all Laravel caches"
-      use_template  = true
-      template_vars = {
-        target_namespace = local.target_namespace # Dynamically set based on environment
-        pod_name_pattern = local.pod_name_pattern # Dynamically set based on environment
-      }
-    }
-    "redis-cache-clear" = {
-      xml_file      = "redis-cache-clear-job.xml"
-      configmap_key = "redis-cache-clear-job.xml"
-      description   = "Clear Redis cache databases with keys"
-      use_template  = false
-      template_vars = {}
-    }
+    # "magic-ai-logs-fetcher" = {
+    #   xml_file      = "magic-ai-logs-fetcher-job.xml"
+    #   configmap_key = "magicai-logs-job.xml"
+    #   description   = "Fetch logs from Magic AI pods"
+    #   use_template  = true
+    #   template_vars = {
+    #     target_namespace = local.target_namespace # Dynamically set based on environment
+    #     pod_name_pattern = local.pod_name_pattern # Dynamically set based on environment
+    #   }
+    # }
+    # "magic-ai-seeder" = {
+    #   xml_file      = "magic-ai-seeder-job.xml"
+    #   configmap_key = "magicai-seeder-job.xml"
+    #   description   = "Run Laravel database seeders"
+    #   use_template  = true
+    #   template_vars = {
+    #     target_namespace = local.target_namespace # Dynamically set based on environment
+    #     pod_name_pattern = local.pod_name_pattern # Dynamically set based on environment
+    #   }
+    # }
+    # "magic-ai-migrations" = {
+    #   xml_file      = "magic-ai-migrations-job.xml"
+    #   configmap_key = "magicai-migrations-job.xml"
+    #   description   = "Run Laravel database migrations"
+    #   use_template  = true
+    #   template_vars = {
+    #     target_namespace = local.target_namespace # Dynamically set based on environment
+    #     pod_name_pattern = local.pod_name_pattern # Dynamically set based on environment
+    #   }
+    # }
+    # "magic-ai-cache-clear" = {
+    #   xml_file      = "magic-ai-cache-clear-job.xml"
+    #   configmap_key = "magicai-cache-clear-job.xml"
+    #   description   = "Clear all Laravel caches"
+    #   use_template  = true
+    #   template_vars = {
+    #     target_namespace = local.target_namespace # Dynamically set based on environment
+    #     pod_name_pattern = local.pod_name_pattern # Dynamically set based on environment
+    #   }
+    # }
+    # "redis-cache-clear" = {
+    #   xml_file      = "redis-cache-clear-job.xml"
+    #   configmap_key = "redis-cache-clear-job.xml"
+    #   description   = "Clear Redis cache databases with keys"
+    #   use_template  = false
+    #   template_vars = {}
+    # }
     "strapi-dev-pipeline" = {
       xml_file      = "strapi-cicd-job.xml"
       configmap_key = "jenkins-job-template.xml"
