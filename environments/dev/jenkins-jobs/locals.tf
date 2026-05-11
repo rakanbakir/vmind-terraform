@@ -47,11 +47,18 @@ locals {
       description   = "BE CI/CD pipeline for EDUHUB Platform"
       use_template  = true
       template_vars = {
-        git_repository_url  = "https://bitbucket.org/icsjo/eduhub-backend.git"
-        git_branch          = "DEV"
-        jenkinsfile_path    = "JenkinsfileDEV"
-        environment         = "dev"
-        environment_choices = ["dev"]
+        git_repository_url             = "https://bitbucket.org/icsjo/eduhub-backend.git"
+        git_branch                     = "DEV"
+        jenkinsfile_path               = "JenkinsfileDEV"
+        environment                    = "dev"
+        environment_choices            = ["dev"]
+        target_namespace               = "eduhub-dev"
+        next_public_app_url            = "https://be-eduhub-dev.workspace.icsdev.net"
+        next_public_file_url           = "https://minio-dev.workspace.icsdev.net/icsjo-dev-be-eduhub-assets"
+        next_public_keycloak_url       = "https://keycloak-dev.workspace.icsdev.net"
+        next_public_keycloak_realm     = "eduhub-dev"
+        next_public_keycloak_client_id = "eduhub-dev-id"
+        next_public_redirect_uri       = "https://be-eduhub-dev.workspace.icsdev.net/auth/callback"
       }
     }
     "fe-academy-dev-pipeline" = {
@@ -75,7 +82,7 @@ locals {
       }
     }
     "fe-eduhub-dev-pipeline" = {
-      xml_file      = "fe-eduhub-cicd-job.xml"
+      xml_file      = "fe-eduhub-dev-cicd-job.xml"
       configmap_key = "jenkins-job-template.xml"
       description   = "FE CI/CD pipeline for EDUHUB Platform"
       use_template  = true
