@@ -77,6 +77,8 @@ memcachedIndexWrites:
   enabled: false
 
 # Gateway
+
+# Note : TODO - change ip to service dns
 gateway:
   enabled: true
   replicas: 1

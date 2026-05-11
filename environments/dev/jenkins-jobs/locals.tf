@@ -22,7 +22,7 @@ locals {
       use_template  = true
       template_vars = {
         git_repository_url  = "https://bitbucket.org/icsjo/magic-ai.git"
-        git_branch          = "DEV-vmind"
+        git_branch          = "DEV"
         jenkinsfile_path    = "JenkinsfileDEV"
         environment         = "dev"
         environment_choices = ["dev"]
@@ -35,7 +35,7 @@ locals {
       use_template  = true
       template_vars = {
         git_repository_url  = "https://bitbucket.org/icsjo/be_academy_platform.git"
-        git_branch          = "DEV-vmind"
+        git_branch          = "DEV"
         jenkinsfile_path    = "JenkinsfileDEV"
         environment         = "dev"
         environment_choices = ["dev"]
@@ -68,7 +68,7 @@ locals {
       use_template  = true
       template_vars = {
         git_repository_url             = "https://bitbucket.org/icsjo/fe-academy.git"
-        git_branch                     = "DEV-vmind"
+        git_branch                     = "DEV"
         jenkinsfile_path               = "JenkinsfileDEV"
         environment                    = "dev"
         environment_choices            = ["dev"]
@@ -108,7 +108,7 @@ locals {
       use_template  = true
       template_vars = {
         git_repository_url             = "https://bitbucket.org/icsjo/fe-academy.git"
-        git_branch                     = "DEMO-vmind"
+        git_branch                     = "DEMO"
         jenkinsfile_path               = "JenkinsfileDEMO"
         environment                    = "demo"
         environment_choices            = ["demo"]
@@ -128,7 +128,7 @@ locals {
       use_template  = true
       template_vars = {
         git_repository_url  = "https://bitbucket.org/icsjo/be_academy_platform.git"
-        git_branch          = "DEMO-vmind"
+        git_branch          = "DEMO"
         jenkinsfile_path    = "JenkinsfileDEMO"
         environment         = "demo"
         environment_choices = ["demo"]
@@ -142,7 +142,7 @@ locals {
       use_template  = true
       template_vars = {
         git_repository_url  = "https://bitbucket.org/icsjo/landing_page_academy_platform.git"
-        git_branch          = "DEV-vmind"
+        git_branch          = "DEV"
         jenkinsfile_path    = "JenkinsfileDEV"
         environment         = "dev"
         environment_choices = ["dev"]
@@ -204,7 +204,7 @@ locals {
       use_template  = true
       template_vars = {
         git_repository_url  = "https://bitbucket.org/icsjo/strapi.git"
-        git_branch          = "DEV-vmind"
+        git_branch          = "DEV"
         jenkinsfile_path    = "JenkinsfileDEV"
         environment         = "dev"
         environment_choices = ["dev"]
