@@ -1,6 +1,6 @@
 <?xml version='1.1' encoding='UTF-8'?>
 <flow-definition plugin="workflow-job@2.40">
-  <description>FE Academy Platform CI/CD Pipeline - ${environment} (Pipeline script from SCM)</description>
+  <description>FE EDUHUB CI/CD Pipeline - ${environment} (Pipeline script from SCM)</description>
   <keepDependencies>false</keepDependencies>
   <properties>
     <org.jenkinsci.plugins.workflow.job.properties.DisableConcurrentBuildsJobProperty/>
@@ -39,41 +39,6 @@
           <description>Force deployment even if tests fail</description>
           <defaultValue>false</defaultValue>
         </hudson.model.BooleanParameterDefinition>
-        <hudson.model.StringParameterDefinition>
-          <name>TARGET_NAMESPACE</name>
-          <description>Target Kubernetes namespace for deployment</description>
-          <defaultValue>${target_namespace}</defaultValue>
-        </hudson.model.StringParameterDefinition>
-        <hudson.model.StringParameterDefinition>
-          <name>NEXT_PUBLIC_APP_URL</name>
-          <description>API URL for the frontend</description>
-          <defaultValue>${next_public_app_url}</defaultValue>
-        </hudson.model.StringParameterDefinition>
-        <hudson.model.StringParameterDefinition>
-          <name>NEXT_PUBLIC_FILE_URL</name>
-          <description>File URL for the frontend</description>
-          <defaultValue>${next_public_file_url}</defaultValue>
-        </hudson.model.StringParameterDefinition>
-        <hudson.model.StringParameterDefinition>
-          <name>NEXT_PUBLIC_KEYCLOAK_URL</name>
-          <description>Keycloak server URL</description>
-          <defaultValue>${next_public_keycloak_url}</defaultValue>
-        </hudson.model.StringParameterDefinition>
-        <hudson.model.StringParameterDefinition>
-          <name>NEXT_PUBLIC_KEYCLOAK_REALM</name>
-          <description>Keycloak realm name</description>
-          <defaultValue>${next_public_keycloak_realm}</defaultValue>
-        </hudson.model.StringParameterDefinition>
-        <hudson.model.StringParameterDefinition>
-          <name>NEXT_PUBLIC_KEYCLOAK_CLIENT_ID</name>
-          <description>Keycloak client ID</description>
-          <defaultValue>${next_public_keycloak_client_id}</defaultValue>
-        </hudson.model.StringParameterDefinition>
-        <hudson.model.StringParameterDefinition>
-          <name>NEXT_PUBLIC_REDIRECT_URI</name>
-          <description>OAuth redirect URI</description>
-          <defaultValue>${next_public_redirect_uri}</defaultValue>
-        </hudson.model.StringParameterDefinition>
       </parameterDefinitions>
     </hudson.model.ParametersDefinitionProperty>
   </properties>

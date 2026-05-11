@@ -41,14 +41,14 @@ locals {
         environment_choices = ["dev"]
       }
     }
-    "be-ics-academy-dev-pipeline" = {
-      xml_file      = "be-ics-academy-cicd-job.xml"
+    "be-eduhub-dev-pipeline" = {
+      xml_file      = "be-eduhub-dev-cicd-job.xml"
       configmap_key = "jenkins-job-template.xml"
-      description   = "BE CI/CD pipeline for ICS Academy Platform"
+      description   = "BE CI/CD pipeline for EDUHUB Platform"
       use_template  = true
       template_vars = {
-        git_repository_url  = "https://bitbucket.org/icsjo/be-ics-academy.git"
-        git_branch          = "DEV-vmind"
+        git_repository_url  = "https://bitbucket.org/icsjo/eduhub-backend.git"
+        git_branch          = "DEV"
         jenkinsfile_path    = "JenkinsfileDEV"
         environment         = "dev"
         environment_choices = ["dev"]
@@ -74,24 +74,24 @@ locals {
         next_public_redirect_uri       = "https://fe-academy-dev.workspace.icsdev.net/auth/callback"
       }
     }
-    "fe-ics-academy-dev-pipeline" = {
-      xml_file      = "fe-ics-academy-cicd-job.xml"
+    "fe-eduhub-dev-pipeline" = {
+      xml_file      = "fe-eduhub-cicd-job.xml"
       configmap_key = "jenkins-job-template.xml"
-      description   = "Main CI/CD pipeline for FE Academy Platform"
+      description   = "FE CI/CD pipeline for EDUHUB Platform"
       use_template  = true
       template_vars = {
-        git_repository_url             = "https://bitbucket.org/icsjo/fe-ics-academy.git"
-        git_branch                     = "DEV-vmind"
+        git_repository_url             = "https://bitbucket.org/icsjo/eduhub-frontend.git"
+        git_branch                     = "DEV"
         jenkinsfile_path               = "JenkinsfileDEV"
         environment                    = "dev"
         environment_choices            = ["dev"]
-        target_namespace               = "ics-academy-dev"
-        next_public_app_url            = "https://be-ics-academy-dev.workspace.icsdev.net"
-        next_public_file_url           = "https://minio-dev.workspace.icsdev.net/icsjo-dev-fe-ics-academy-assets"
+        target_namespace               = "eduhub-dev"
+        next_public_app_url            = "https://be-eduhub-dev.workspace.icsdev.net"
+        next_public_file_url           = "https://minio-dev.workspace.icsdev.net/icsjo-dev-fe-eduhub-assets"
         next_public_keycloak_url       = "https://keycloak-dev.workspace.icsdev.net"
-        next_public_keycloak_realm     = "academy-ics-dev"
-        next_public_keycloak_client_id = "frontend-app"
-        next_public_redirect_uri       = "https://fe-ics-academy-dev.workspace.icsdev.net/auth/callback"
+        next_public_keycloak_realm     = "eduhub-dev"
+        next_public_keycloak_client_id = "eduhub-dev-id"
+        next_public_redirect_uri       = "https://fe-eduhub-dev.workspace.icsdev.net/auth/callback"
       }
     }
     "fe-academy-demo-pipeline" = {
