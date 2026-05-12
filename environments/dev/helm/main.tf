@@ -327,6 +327,9 @@ module "vault" {
   vault_hostname        = var.vault_hostname
   vault_ha_enabled      = var.vault_ha_enabled
 
+  # Backup
+  vault_backup_enabled  = var.vault_backup_enabled
+
 }
 
 # ============================================================================

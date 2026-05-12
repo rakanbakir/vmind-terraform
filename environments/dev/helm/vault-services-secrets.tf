@@ -422,4 +422,26 @@ module "sonarqube_vault" {
   depends_on = [kubernetes_namespace.sonarqube]
 }
 
+# ── Vault Swift backup credentials → vault namespace ──────────────────────────
+# Vault path: secret/data/swift-backup  keys: os_auth_url, os_application_credential_id,
+#   os_application_credential_secret, swift_container_vault
+module "vault_swift_backup_vault" {
+  source = "../../../modules/vault-service-secret"
 
+  enabled             = var.deploy_external_secrets_operator && var.vault_backup_enabled
+  service_name        = "vault-swift-backup-${var.environment}"
+  vault_path          = "swift-backup"
+  target_namespace    = var.vault_namespace
+  target_secret_name  = "openstack-swift-credentials"
+  eso_service_account = "external-secrets-sa"
+  eso_namespace       = var.external_secrets_operator_namespace
+
+  secret_keys = [
+    { secret_key = "os_auth_url",                      property = "os_auth_url" },
+    { secret_key = "os_application_credential_id",     property = "os_application_credential_id" },
+    { secret_key = "os_application_credential_secret", property = "os_application_credential_secret" },
+    { secret_key = "swift_container",                  property = "swift_container_vault" },
+  ]
+
+  depends_on = [module.vault]
+}
