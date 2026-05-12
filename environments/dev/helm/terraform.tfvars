@@ -144,6 +144,7 @@ vault_storage_class         = "csi-cinder-sc-retain" # OpenStack Cinder storage 
 vault_enable_ingress        = true
 vault_hostname              = "vault-dev.workspace.icsdev.net"
 vault_ha_enabled            = true
+vault_backup_enabled = true
 
 # OpenCost
 opencost_enable_ingress = false
@@ -222,24 +223,4 @@ sonarqube_postgresql_memory_limit     = "256Mi"
 sonarqube_postgresql_persistence_size = "2Gi"
 sonarqube_postgres_backup_enabled     = true
 
-# ── Vault backup ──────────────────────────────────────────────────────────────
-# Before enabling: create the vault-snapshot-token secret manually:
-#   vault policy write vault-snapshot - <<EOF
-#   path "sys/storage/raft/snapshot" { capabilities = ["read"] }
-#   EOF
-#   TOKEN=$(vault token create -policy=vault-snapshot -period=768h -format=json | jq -r .auth.client_token)
-#   kubectl -n vault create secret generic vault-snapshot-token --from-literal=token=$TOKEN
-vault_backup_enabled = true
 
-# NOTE:
-# # 1. Create a Vault policy + token
-# vault policy write vault-snapshot - <<EOF
-# path "sys/storage/raft/snapshot" { capabilities = ["read"] }
-# EOF
-# TOKEN=$(vault token create -policy=vault-snapshot -period=768h -format=json | jq -r .auth.client_token)
-
-# # 2. Store it in Kubernetes
-# kubectl -n vault create secret generic vault-snapshot-token --from-literal=token=$TOKEN
-
-# # 3. Add swift_container_vault key to Swift Vault path (if not already there)
-# vault kv patch secret/swift-backup swift_container_vault=<your-swift-container>
