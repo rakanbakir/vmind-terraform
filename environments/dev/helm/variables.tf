@@ -606,6 +606,12 @@ variable "vault_ha_enabled" {
   default     = false
 }
 
+variable "vault_backup_enabled" {
+  type        = bool
+  description = "Enable Vault Raft snapshot CronJob that uploads to OpenStack Swift"
+  default     = false
+}
+
 
 # ============================================================================
 # MinIO Variables

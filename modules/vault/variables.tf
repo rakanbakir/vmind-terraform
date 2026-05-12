@@ -124,6 +124,21 @@ variable "vault_ha_enabled" {
   default     = false
 }
 
+# ============================================================================
+# Vault Backup Variables
+# ============================================================================
+variable "vault_backup_enabled" {
+  type        = bool
+  description = "Enable Vault Raft snapshot CronJob that uploads to OpenStack Swift"
+  default     = false
+}
+
+variable "vault_backup_schedule" {
+  type        = string
+  description = "Cron schedule for the snapshot backup job (default: daily at 03:00 Jordan time)"
+  default     = "0 3 * * *"
+}
+
 variable "vault_enable_ingress" {
   type        = bool
   description = "Enable Ingress for Vault"

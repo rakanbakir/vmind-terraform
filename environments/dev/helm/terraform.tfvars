@@ -144,6 +144,7 @@ vault_storage_class         = "csi-cinder-sc-retain" # OpenStack Cinder storage 
 vault_enable_ingress        = true
 vault_hostname              = "vault-dev.workspace.icsdev.net"
 vault_ha_enabled            = true
+vault_backup_enabled = true
 
 # OpenCost
 opencost_enable_ingress = false
@@ -221,3 +222,5 @@ sonarqube_postgresql_cpu_limit        = "200m"
 sonarqube_postgresql_memory_limit     = "256Mi"
 sonarqube_postgresql_persistence_size = "2Gi"
 sonarqube_postgres_backup_enabled     = true
+
+
