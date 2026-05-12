@@ -328,7 +328,7 @@ module "vault" {
   vault_ha_enabled      = var.vault_ha_enabled
 
   # Backup
-  vault_backup_enabled  = var.vault_backup_enabled
+  vault_backup_enabled = var.vault_backup_enabled
 
 }
 
