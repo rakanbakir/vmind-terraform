@@ -148,6 +148,10 @@ vault_ha_enabled            = true
 # OpenCost
 opencost_enable_ingress = false
 opencost_hostname       = "opencost-dev.workspace.icsdev.net"
+opencost_memory_request = "100Mi"
+opencost_memory_limit   = "100Mi"
+opencost_cpu_request    = "10m"
+opencost_cpu_limit      = "100m"
 
 # Loki Log Aggregation + Promtail
 loki_deploy_loki            = true

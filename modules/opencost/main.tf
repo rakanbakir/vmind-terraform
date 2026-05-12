@@ -49,6 +49,10 @@ resource "helm_release" "opencost" {
       enable_ingress = var.opencost_enable_ingress
       hostname       = var.opencost_hostname
       environment    = var.environment
+      memory_request = var.opencost_memory_request
+      memory_limit   = var.opencost_memory_limit
+      cpu_request    = var.opencost_cpu_request
+      cpu_limit      = var.opencost_cpu_limit
     })
   ]
 

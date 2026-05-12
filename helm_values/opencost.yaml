@@ -50,19 +50,20 @@ opencost:
     internal:
       enabled: false
 
+  resources:
+    limits:
+      cpu: "${cpu_limit}"
+      memory: "${memory_limit}"
+    requests:
+      cpu: "${cpu_request}"
+      memory: "${memory_request}"
+
   metrics:
     serviceMonitor:
       enabled: true
       namespace: "${namespace}"
       additionalLabels:
         release: kube-prometheus-stack
-
-resources:
-  limits:
-    memory: "100Mi"
-  requests:
-    cpu: "10m"
-    memory: "100Mi"
 
 nodeSelector:
   kubernetes.io/os: linux

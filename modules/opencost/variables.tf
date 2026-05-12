@@ -44,6 +44,30 @@ variable "opencost_hostname" {
   default     = ""
 }
 
+variable "opencost_memory_request" {
+  description = "Memory request for OpenCost"
+  type        = string
+  default     = "100Mi"
+}
+
+variable "opencost_memory_limit" {
+  description = "Memory limit for OpenCost"
+  type        = string
+  default     = "100Mi"
+}
+
+variable "opencost_cpu_request" {
+  description = "CPU request for OpenCost"
+  type        = string
+  default     = "10m"
+}
+
+variable "opencost_cpu_limit" {
+  description = "CPU limit for OpenCost"
+  type        = string
+  default     = "100m"
+}
+
 variable "region" {
   description = "Region (optional, not used for VKE)"
   type        = string
