@@ -674,7 +674,7 @@ defaultRules:
     KubeProxyDown: true
     # Disable TargetDown due to stale targets from terminated nodes in managed node groups
     TargetDown: true
-    # KubeAPIDown: true
+    KubeAPIDown: false
     # NodeRAIDDegraded: true
 
 # Additional Prometheus Rules loaded from external files
@@ -1307,3 +1307,12 @@ kubeEtcd:
 # Disable kube-proxy scraping — VKE managed cluster does not deploy kube-proxy pods
 kubeProxy:
   enabled: false
+
+# Enable kube-apiserver scraping for VKE
+kubeApiServer:
+  enabled: true
+  serviceMonitor:
+    selector:
+      matchLabels:
+        component: apiserver
+        provider: kubernetes
