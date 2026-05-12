@@ -50,13 +50,23 @@ opencost:
     internal:
       enabled: false
 
-  resources:
-    limits:
-      cpu: "${cpu_limit}"
-      memory: "${memory_limit}"
-    requests:
-      cpu: "${cpu_request}"
-      memory: "${memory_request}"
+  exporter:
+    resources:
+      limits:
+        cpu: "${cpu_limit}"
+        memory: "${memory_limit}"
+      requests:
+        cpu: "${cpu_request}"
+        memory: "${memory_request}"
+
+  ui:
+    resources:
+      limits:
+        cpu: "${cpu_limit}"
+        memory: "${memory_limit}"
+      requests:
+        cpu: "${cpu_request}"
+        memory: "${memory_request}"
 
   metrics:
     serviceMonitor:
