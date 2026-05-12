@@ -59,8 +59,10 @@ redis:
 controller:
   resources:
     requests:
-      cpu: 87m
-      memory: 1366Mi
+      cpu: 151m
+      memory: 824Mi
+    limits:
+      memory: 824Mi
 
 applicationSet:
   controller:
