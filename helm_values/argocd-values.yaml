@@ -41,8 +41,10 @@ server:
 repoServer:
   resources:
     requests:
-      cpu: 10m
-      memory: 706Mi
+      cpu: 12m
+      memory: 197Mi
+    limits:
+      memory: 197Mi
 
 dex:
   resources:
