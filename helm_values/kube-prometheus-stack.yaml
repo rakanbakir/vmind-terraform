@@ -1,5 +1,5 @@
-# Chart:              kube-prometheus-stack-80.10.0
-# Prometheus Operator: v0.87.1
+# Chart:              kube-prometheus-stack-85.0.1
+# Prometheus Operator: v0.90.1
 # Namespace:           monitoring
 # Status:              Deployed
 
@@ -15,7 +15,20 @@ crds:
 # Prometheus Operator configuration
 prometheusOperator:
   image:
-    tag: v0.87.1
+    tag: v0.90.1
+  resources:
+    requests:
+      cpu: 151m
+      memory: 100Mi
+    limits:
+      memory: 100Mi
+  configReloader:
+    resources:
+      requests:
+        cpu: 10m
+        memory: 100Mi
+      limits:
+        memory: 100Mi
 
 # Prometheus configuration
 prometheus:
@@ -67,6 +80,8 @@ alertmanager:
     resources:
       requests:
         cpu: 10m
+        memory: 100Mi
+      limits:
         memory: 100Mi
   config:
     global:
@@ -155,8 +170,10 @@ grafana:
           # topologyKey: kubernetes.io/hostname
   resources:
     requests:
-      cpu: 72m
-      memory: 226Mi
+      cpu: 36m
+      memory: 469Mi
+    limits:
+      memory: 469Mi
   ingress:
     enabled: true
     ingressClassName: "nginx"
@@ -252,6 +269,8 @@ grafana:
     resources:
       requests:
         cpu: 10m
+        memory: 100Mi
+      limits:
         memory: 100Mi
 
   
@@ -416,6 +435,11 @@ grafana:
       folderAnnotation: grafana_folder
       provider:
         foldersFromFilesStructure: true
+      resources:
+        requests:
+          memory: 331Mi
+        limits:
+          memory: 331Mi
     # alerts:
     #   enabled: true
     #   label: grafana_alert
@@ -429,6 +453,11 @@ grafana:
       isDefaultDatasource: true
       name: Prometheus
       uid: prometheus
+      resources:
+        requests:
+          memory: 321Mi
+        limits:
+          memory: 321Mi
       annotations: {}
       httpMethod: POST
       createPrometheusReplicasDatasources: false
@@ -628,6 +657,8 @@ nodeExporter:
     requests:
       cpu: 10m
       memory: 100Mi
+    limits:
+      memory: 100Mi
   livenessProbe:
     httpGet:
       path: /
@@ -660,7 +691,9 @@ kubeStateMetrics:
   resources:
     requests:
       cpu: 10m
-      memory: 100Mi
+      memory: 196Mi
+    limits:
+      memory: 196Mi
 
 # Default rules configuration
 defaultRules:
