@@ -6,7 +6,7 @@ set -euo pipefail
 # Destination: https://vault-dev.workspace.icsdev.net
 # ============================================================================
 
-DEST_VAULT="https://vault-prod.workspace.icsdev.net"
+DEST_VAULT="https://vault-dev.workspace.icsdev.net"
 DEST_TOKEN="" # Replace with actual token
 EXPORT_DIR="./vault-export"
 

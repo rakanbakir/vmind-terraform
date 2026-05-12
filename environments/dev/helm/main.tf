@@ -325,6 +325,8 @@ module "vault" {
   enable_servicemonitor = var.vault_enable_servicemonitor
   vault_enable_ingress  = var.vault_enable_ingress
   vault_hostname        = var.vault_hostname
+  vault_ha_enabled      = var.vault_ha_enabled
+
 }
 
 # ============================================================================

@@ -143,7 +143,7 @@ vault_enable_servicemonitor = false
 vault_storage_class         = "csi-cinder-sc-retain" # OpenStack Cinder storage class with Retain policy (safer)
 vault_enable_ingress        = true
 vault_hostname              = "vault-dev.workspace.icsdev.net"
-vault_ha_enabled            = false
+vault_ha_enabled            = true
 
 # OpenCost
 opencost_enable_ingress = false
