@@ -71,6 +71,26 @@ memcachedFrontend:
     requests:
       cpu: 10m
       memory: 100Mi
+
+chunksCache:
+  enabled: true
+  allocatedMemory: 1633
+  resources:
+    limits:
+      memory: 1633Mi
+    requests:
+      cpu: 10m
+      memory: 1633Mi
+
+resultsCache:
+  enabled: true
+  allocatedMemory: 100
+  resources:
+    limits:
+      memory: 100Mi
+    requests:
+      cpu: 10m
+      memory: 100Mi
 memcachedIndexQueries:
   enabled: false
 memcachedIndexWrites:
