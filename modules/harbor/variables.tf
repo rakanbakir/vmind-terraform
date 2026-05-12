@@ -21,12 +21,6 @@ variable "harbor_hostname" {
   default     = "registry-dev.workspace.icsdev.net"
 }
 
-variable "admin_password" {
-  description = "Harbor admin password"
-  type        = string
-  sensitive   = true
-}
-
 variable "environment" {
   description = "Environment name (dev, prod)"
   type        = string

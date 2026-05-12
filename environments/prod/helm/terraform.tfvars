@@ -36,7 +36,8 @@ coredns_resolver            = "10.152.183.10"  # MicroK8s CoreDNS — change to 
 # Harbor Configuration
 harbor_enable_deployment = true # Enable Harbor deployment
 harbor_hostname          = "registry-prod.workspace.icsdev.net"
-harbor_admin_password    = "changeme-harbor"
+# harbor admin password is managed entirely by ESO → Vault secret/harbor/prod → K8s secret harbor-vault-credentials
+# No harbor_admin_password variable needed here — the harbor module does not use it
 harbor_storage_size      = "20Gi" # Reduced
 
 # Jenkins Configuration
@@ -74,7 +75,7 @@ keycloak_opt_storage_class     = "microk8s-hostpath"
 minio_enable_deployment = true # Enable MinIO deployment
 minio_hostname          = "minio-prod.workspace.icsdev.net"
 minio_console_hostname  = "minio-console-prod.workspace.icsdev.net"
-minio_root_user         = "minioadmin"
+minio_root_user         = "admin"
 minio_root_password     = "changeme-minio"
 
 # SonarQube Configuration

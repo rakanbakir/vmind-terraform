@@ -93,7 +93,6 @@ module "harbor" {
   values_file             = "../../../helm_values/harbor.yaml"
   chart_version           = var.harbor_chart_version
   harbor_hostname         = var.harbor_hostname
-  admin_password          = var.harbor_admin_password
   environment             = var.environment
   storage_class           = var.storage_class
   storage_size            = var.harbor_storage_size
@@ -102,8 +101,8 @@ module "harbor" {
   ingress_class           = "nginx"
   skip_namespace_creation = true
 
-  # Ensure namespace exists before Harbor module resources are created
-  depends_on = [kubernetes_namespace.harbor]
+  # Ensure ESO has pre-created harbor-database secret before Harbor Helm install
+  depends_on = [module.harbor_database_vault, kubernetes_namespace.harbor]
 }
 
 # Jenkins module for CI/CD
@@ -164,8 +163,11 @@ module "keycloak_opt" {
   cert_issuer                = var.cert_issuer
   postgres_backup_enabled    = var.keycloak_opt_postgres_backup_enabled
 }
+data "vault_kv_secret_v2" "minio" {
+  mount = "secret"
+  name  = "minio/${var.environment}"
+}
 
-# MinIO module for S3-compatible object storage
 module "minio" {
   source = "../../../modules/minio"
   count  = var.minio_enable_deployment ? 1 : 0
@@ -173,8 +175,8 @@ module "minio" {
   namespace              = var.minio_namespace
   values_file            = "../../../helm_values/minio.yaml"
   chart_version          = var.minio_chart_version
-  root_user              = var.minio_root_user
-  root_password          = var.minio_root_password
+  root_user              = "admin"
+  root_password          = data.vault_kv_secret_v2.minio.data["root_password"]
   environment            = var.environment
   storage_class          = var.storage_class
   storage_size           = var.minio_storage_size

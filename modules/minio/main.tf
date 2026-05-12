@@ -20,10 +20,6 @@ resource "helm_release" "minio" {
       var_minio_memory_limit     = var.memory_limit
     }),
     yamlencode({
-      auth = {
-        rootUser     = var.root_user
-        rootPassword = var.root_password
-      }
       persistence = {
         storageClass = var.storage_class
       }
@@ -43,6 +39,16 @@ resource "helm_release" "minio" {
       }
     })
   ]
+
+  set_sensitive {
+    name  = "auth.rootUser"
+    value = var.root_user
+  }
+
+  set_sensitive {
+    name  = "auth.rootPassword"
+    value = var.root_password
+  }
 
   set {
     name  = "ingress.hosts[0].host"
