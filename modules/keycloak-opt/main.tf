@@ -10,14 +10,12 @@ resource "helm_release" "keycloak_opt" {
   values = [
     templatefile(var.values_file, {
       admin_username           = var.admin_username
-      admin_password           = var.admin_password
       hostname                 = var.hostname
       production_mode          = var.production_mode
       service_type             = var.service_type
       enable_ingress           = var.enable_ingress
       storage_class            = var.storage_class
       postgres_enabled         = var.postgres_enabled
-      postgres_password        = var.postgres_password
       postgres_storage_size    = var.postgres_storage_size
       persistence_size         = var.persistence_size
       cpu_limit                = var.cpu_limit

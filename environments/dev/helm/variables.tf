@@ -294,20 +294,6 @@ variable "jenkins_hostname" {
   default     = "jenkins-dev.workspace.icsdev.net"
 }
 
-variable "jenkins_admin_username" {
-  type        = string
-  description = "Jenkins admin username"
-  default     = "admin"
-  sensitive   = true
-}
-
-variable "jenkins_admin_password" {
-  type        = string
-  description = "Jenkins admin password — managed by Vault at secret/jenkins/dev → admin_password"
-  sensitive   = true
-  default     = ""
-}
-
 variable "jenkins_cpu_limit" {
   type        = string
   description = "Jenkins CPU limit"
@@ -409,13 +395,6 @@ variable "keycloak_opt_admin_username" {
   default     = "admin"
 }
 
-variable "keycloak_opt_admin_password" {
-  type        = string
-  description = "Keycloak admin password — deprecated, now sourced from Vault (secret/keycloak/<env>)"
-  sensitive   = true
-  default     = ""
-}
-
 variable "keycloak_opt_production_mode" {
   type        = bool
   description = "Enable production mode for Keycloak"
@@ -473,13 +452,6 @@ variable "keycloak_opt_postgres_enabled" {
   type        = bool
   description = "Enable PostgreSQL for Keycloak"
   default     = true
-}
-
-variable "keycloak_opt_postgres_password" {
-  type        = string
-  description = "PostgreSQL password for Keycloak — deprecated, now sourced from Vault (secret/keycloak/<env>)"
-  sensitive   = true
-  default     = ""
 }
 
 variable "keycloak_opt_postgres_storage_size" {
@@ -632,12 +604,6 @@ variable "minio_chart_version" {
   type        = string
   description = "MinIO Helm chart version"
   default     = "0.11.0"
-}
-
-variable "minio_root_user" {
-  type        = string
-  description = "MinIO root username"
-  default     = "admin"
 }
 
 variable "minio_storage_size" {

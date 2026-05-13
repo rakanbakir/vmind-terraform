@@ -11,7 +11,10 @@ global:
 # Keycloak configuration
 keycloak:
   adminUser: "${admin_username}"
-  adminPassword: "${admin_password}"
+  # Admin password is managed by ESO → Vault keycloak/${environment} → K8s secret keycloak-vault-credentials
+  existingSecret: "keycloak-vault-credentials"
+  secretKeys:
+    adminPasswordKey: "admin_password"
   hostname: "${hostname}"
   hostnameStrict: false
   httpEnabled: true
@@ -30,7 +33,9 @@ postgres:
   auth:
     database: "keycloak"
     username: "keycloak"
-    password: "${postgres_password}"
+    # Postgres password is managed by ESO → Vault keycloak/${environment} → K8s secret keycloak-vault-credentials
+    existingSecret: "keycloak-vault-credentials"
+    # uses chart default secretKeys.passwordKey: "postgres-password"
   persistence:
     enabled: true
     size: "${postgres_storage_size}"

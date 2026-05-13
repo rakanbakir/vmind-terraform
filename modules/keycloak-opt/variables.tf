@@ -28,12 +28,6 @@ variable "admin_username" {
   default     = "admin"
 }
 
-variable "admin_password" {
-  type        = string
-  description = "Keycloak admin password"
-  sensitive   = true
-}
-
 variable "production_mode" {
   type        = bool
   description = "Enable production mode"
@@ -97,13 +91,6 @@ variable "postgres_enabled" {
   type        = bool
   description = "Enable PostgreSQL"
   default     = true
-}
-
-variable "postgres_password" {
-  type        = string
-  description = "PostgreSQL password"
-  sensitive   = true
-  default     = ""
 }
 
 variable "postgres_storage_size" {

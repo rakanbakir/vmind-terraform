@@ -74,7 +74,7 @@ storage_class                  = "csi-cinder-sc-retain" # OpenStack Cinder stora
 argocd_namespace         = "argocd"
 argocd_enable_deployment = true
 argocd_hostname          = "argocd-dev.workspace.icsdev.net"
-argocd_admin_password    = "changeme-argocd" # Change this securely in production
+argocd_admin_password    = "changeme-argocd" # used only for initial bootstrap; ESO (argocd_vault) keeps argocd-secret synced from Vault
 argocd_chart_version     = "7.3.4"
 enable_argocd_monitoring = true
 
@@ -98,7 +98,7 @@ jenkins_enable_deployment = true
 jenkins_service_type      = "ClusterIP"
 jenkins_enable_ingress    = true
 jenkins_hostname          = "jenkins-dev.workspace.icsdev.net"
-jenkins_admin_username    = "admin"
+# jenkins credentials managed by ESO → Vault secret/jenkins/dev → jenkins-vault-credentials
 # jenkins_admin_password = ""  # managed by Vault at secret/jenkins/dev → admin_password
 jenkins_cpu_limit             = "1000m"
 jenkins_cpu_request           = "200m"
@@ -170,8 +170,7 @@ coredns_resolver            = "10.43.0.10"
 minio_namespace         = "minio"
 minio_enable_deployment = true
 minio_chart_version     = "0.11.0"
-minio_root_user         = "admin"
-# minio root_password is managed by Vault at secret/minio/dev → root_password
+# minio credentials managed by ESO → Vault secret/minio/dev → minio-vault-credentials\n# minio_root_user     = \"\"  # sourced from minio-vault-credentials\n# minio root_password is managed by Vault at secret/minio/dev → root_password
 minio_storage_size           = "10Gi"
 minio_enable_ingress         = true
 minio_enable_console_ingress = true

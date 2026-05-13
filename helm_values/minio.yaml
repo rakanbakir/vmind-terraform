@@ -5,8 +5,11 @@
 # https://artifacthub.io/packages/helm/cloudpirates-minio/minio
 # ============================================================================
 
-# Auth is set via Terraform sensitive variables (not stored here)
-# auth.rootUser and auth.rootPassword are passed through Terraform set/set_sensitive
+# Auth is managed by ESO → Vault minio/${environment} → K8s secret minio-vault-credentials
+auth:
+  existingSecret: "minio-vault-credentials"
+  existingSecretUserKey: "user"
+  existingSecretPasswordKey: "password"
 
 # MinIO configuration
 config:

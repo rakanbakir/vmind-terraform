@@ -45,19 +45,6 @@ variable "jenkins_hostname" {
   type        = string
 }
 
-variable "jenkins_admin_username" {
-  description = "Jenkins admin username"
-  type        = string
-  default     = "admin"
-  sensitive   = true
-}
-
-variable "jenkins_admin_password" {
-  description = "Jenkins admin password"
-  type        = string
-  sensitive   = true
-}
-
 variable "jenkins_cpu_limit" {
   description = "Jenkins CPU limit"
   type        = string

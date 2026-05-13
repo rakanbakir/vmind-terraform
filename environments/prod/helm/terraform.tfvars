@@ -54,8 +54,8 @@ jenkins_enable_deployment = true
 jenkins_service_type      = "ClusterIP"
 jenkins_enable_ingress    = true
 jenkins_hostname          = "jenkins-prod.workspace.icsdev.net"
-jenkins_admin_username    = "admin"
-# jenkins_admin_password = ""  # managed by Vault at secret/jenkins/dev → admin_password
+# jenkins credentials managed by ESO → Vault secret/jenkins/prod → jenkins-vault-credentials
+# jenkins_admin_password = ""  # managed by Vault at secret/jenkins/prod → admin_password
 jenkins_cpu_limit             = "2000m"
 jenkins_cpu_request           = "1000m"
 jenkins_memory_limit          = "2Gi"
@@ -67,16 +67,18 @@ jenkins_enable_servicemonitor = true
 keycloak_opt_chart_version     = "0.13.6"  # Chart version for Keycloak app 26.5.2
 keycloak_opt_hostname          = "keycloak-prod.workspace.icsdev.net"
 keycloak_opt_admin_username    = "admin"
-keycloak_opt_admin_password    = "changeme-keycloak"
-keycloak_opt_postgres_password = "changeme-postgres"
+# keycloak admin + postgres passwords managed by ESO → Vault secret/keycloak/prod
+# keycloak_opt_admin_password    = ""  # sourced from keycloak-vault-credentials
+# keycloak_opt_postgres_password = ""  # sourced from keycloak-vault-credentials
 keycloak_opt_storage_class     = "microk8s-hostpath"
 
 # MinIO Configuration
 minio_enable_deployment = true # Enable MinIO deployment
 minio_hostname          = "minio-prod.workspace.icsdev.net"
 minio_console_hostname  = "minio-console-prod.workspace.icsdev.net"
-minio_root_user         = "admin"
-minio_root_password     = "changeme-minio"
+# minio credentials managed by ESO → Vault secret/minio/prod → minio-vault-credentials
+# minio_root_user     = ""  # sourced from minio-vault-credentials
+# minio_root_password = ""  # sourced from minio-vault-credentials
 
 # SonarQube Configuration
 deploy_sonarqube              = false # Disable for now

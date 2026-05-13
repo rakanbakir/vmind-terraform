@@ -125,12 +125,8 @@ module "harbor" {
 }
 
 # Jenkins module for CI/CD
-# Admin password is read directly from Vault at apply time
-data "vault_kv_secret_v2" "jenkins" {
-  mount = "secret"
-  name  = "jenkins/${var.environment}"
-}
-
+# Admin credentials are managed by ESO → Vault jenkins/${environment} → jenkins-vault-credentials
+# jenkins.yaml uses existingSecret: jenkins-vault-credentials (no credentials in Terraform)
 module "jenkins" {
   source                      = "../../../modules/jenkins"
   count                       = var.jenkins_enable_deployment ? 1 : 0
@@ -140,8 +136,6 @@ module "jenkins" {
   jenkins_service_type        = var.jenkins_service_type
   jenkins_enable_ingress      = var.jenkins_enable_ingress
   jenkins_hostname            = var.jenkins_hostname
-  jenkins_admin_username      = var.jenkins_admin_username
-  jenkins_admin_password      = data.vault_kv_secret_v2.jenkins.data["admin_password"]
   jenkins_cpu_limit           = var.jenkins_cpu_limit
   jenkins_cpu_request         = var.jenkins_cpu_request
   jenkins_memory_limit        = var.jenkins_memory_limit
@@ -172,12 +166,8 @@ module "external_secrets_operator" {
   helm_values_path  = "${path.module}/../../../helm_values/external-secrets-operator.yaml"
 }
 # Keycloak-Opt module for identity management
-# Passwords are read directly from Vault at apply time
-data "vault_kv_secret_v2" "keycloak" {
-  mount = "secret"
-  name  = "keycloak/${var.environment}"
-}
-
+# Admin + postgres passwords managed by ESO → Vault keycloak/${environment} → keycloak-vault-credentials
+# Chart uses keycloak.existingSecret and postgres.auth.existingSecret
 module "keycloak_opt" {
   source = "../../../modules/keycloak-opt"
 
@@ -185,7 +175,6 @@ module "keycloak_opt" {
   values_file                = "../../../helm_values/keycloak-opt.yaml"
   keycloak_opt_chart_version = var.keycloak_opt_chart_version
   admin_username             = var.keycloak_opt_admin_username
-  admin_password             = data.vault_kv_secret_v2.keycloak.data["admin_password"]
   production_mode            = var.keycloak_opt_production_mode
   service_type               = var.keycloak_opt_service_type
   enable_ingress             = var.keycloak_opt_enable_ingress
@@ -198,21 +187,18 @@ module "keycloak_opt" {
   replicas                   = var.keycloak_opt_replicas
   storage_class              = var.storage_class
   postgres_enabled           = var.keycloak_opt_postgres_enabled
-  postgres_password          = data.vault_kv_secret_v2.keycloak.data["postgres_password"]
   postgres_storage_size      = var.keycloak_opt_postgres_storage_size
   persistence_size           = var.keycloak_opt_persistence_size
   enable_metrics             = var.keycloak_opt_enable_metrics
   enable_servicemonitor      = var.keycloak_opt_enable_servicemonitor
   postgres_backup_enabled    = var.keycloak_opt_postgres_backup_enabled
+
+  depends_on = [module.keycloak_vault]
 }
 
 # MinIO module for S3-compatible object storage
-# Credentials are read directly from Vault at apply time
-data "vault_kv_secret_v2" "minio" {
-  mount = "secret"
-  name  = "minio/${var.environment}"
-}
-
+# Credentials managed by ESO → Vault minio/${environment} → minio-vault-credentials
+# Chart uses auth.existingSecret: minio-vault-credentials
 module "minio" {
   source = "../../../modules/minio"
   count  = var.minio_enable_deployment ? 1 : 0
@@ -220,8 +206,6 @@ module "minio" {
   namespace              = var.minio_namespace
   values_file            = "../../../helm_values/minio.yaml"
   chart_version          = var.minio_chart_version
-  root_user              = var.minio_root_user
-  root_password          = data.vault_kv_secret_v2.minio.data["root_password"]
   environment            = var.environment
   storage_class          = var.storage_class
   storage_size           = var.minio_storage_size
@@ -236,6 +220,8 @@ module "minio" {
   memory_request         = var.minio_memory_request
   memory_limit           = var.minio_memory_limit
   default_buckets        = var.minio_default_buckets
+
+  depends_on = [module.minio_app_vault]
 }
 
 # Loki log aggregation + Promtail log shipper

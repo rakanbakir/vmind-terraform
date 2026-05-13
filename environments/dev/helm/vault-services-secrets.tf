@@ -197,8 +197,8 @@ module "keycloak_vault" {
   eso_namespace       = var.external_secrets_operator_namespace
 
   secret_keys = [
-    { secret_key = "admin_password", property = "admin_password" },
-    { secret_key = "postgres_password", property = "postgres_password" },
+    { secret_key = "admin_password",   property = "admin_password" },
+    { secret_key = "postgres-password", property = "postgres_password" },
   ]
 }
 
@@ -297,6 +297,28 @@ module "minio_vault" {
   ]
 
   depends_on = [module.minio]
+}
+
+# ── MinIO credentials → minio namespace (Helm chart auth) ────────────────────
+# Vault path: secret/data/minio/${environment}  keys: access_key, root_password
+# Chart reads: auth.existingSecret=minio-vault-credentials, keys user + password
+module "minio_app_vault" {
+  source = "../../../modules/vault-service-secret"
+
+  enabled             = var.deploy_external_secrets_operator && var.minio_enable_deployment
+  service_name        = "minio-app-${var.environment}"
+  vault_path          = "minio/${var.environment}"
+  target_namespace    = var.minio_namespace
+  target_secret_name  = "minio-vault-credentials"
+  eso_service_account = "external-secrets-sa"
+  eso_namespace       = var.external_secrets_operator_namespace
+
+  secret_keys = [
+    { secret_key = "user",     property = "access_key" },
+    { secret_key = "password", property = "root_password" },
+  ]
+
+  depends_on = [module.external_secrets_operator]
 }
 
 # ── be-academy Swift backup credentials → academy-platform-<env> namespace ────────

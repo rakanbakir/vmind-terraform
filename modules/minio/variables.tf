@@ -15,18 +15,6 @@ variable "chart_version" {
   default     = "0.11.0"
 }
 
-variable "root_user" {
-  description = "MinIO root username"
-  type        = string
-  default     = "admin"
-}
-
-variable "root_password" {
-  description = "MinIO root password"
-  type        = string
-  sensitive   = true
-}
-
 variable "environment" {
   description = "Environment name (dev, prod)"
   type        = string
