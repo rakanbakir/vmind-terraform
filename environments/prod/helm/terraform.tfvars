@@ -97,11 +97,10 @@ vault_cpu_limit             = "1000m"
 vault_cpu_request           = "500m"
 vault_memory_limit          = "1Gi"
 vault_memory_request        = "512Mi"
-vault_ha_replicas           = 1 # Set to 3 or more for HA in production
+vault_ha_replicas           = 3 # Set to 3 or more for HA in production
 vault_service_type          = "ClusterIP"
 vault_enable_servicemonitor = false
 vault_ha_enabled            = true
-# Other defaults
 deploy_opencost                = false
 deploy_blackbox_exporter       = false
 deploy_prometheus_msteams      = true

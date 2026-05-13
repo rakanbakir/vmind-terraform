@@ -27,7 +27,20 @@ csi:
 # ============================================================================
 server:
   enabled: true
-  
+%{ if environment != "prod" ~}
+  affinity:
+    podAntiAffinity:
+      requiredDuringSchedulingIgnoredDuringExecution:
+        - labelSelector:
+            matchExpressions:
+              - key: app.kubernetes.io/name
+                operator: In
+                values:
+                  - vault
+          topologyKey: kubernetes.io/hostname
+%{ else ~}
+  affinity: {}
+%{ endif ~}
   # Image configuration
   image:
     repository: "hashicorp/vault"
