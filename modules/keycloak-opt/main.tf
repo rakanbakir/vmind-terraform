@@ -88,6 +88,8 @@ resource "kubernetes_manifest" "keycloak_postgres_backup_cronjob" {
     spec = {
       schedule          = "0 2 * * *"
       concurrencyPolicy = "Forbid"
+      failedJobsHistoryLimit  = 3
+
       jobTemplate = {
         spec = {
           backoffLimit            = 2
@@ -130,7 +132,7 @@ resource "kubernetes_manifest" "keycloak_postgres_backup_cronjob" {
                 EOT
                 ]
                 env = [
-                  { name = "PGPASSWORD", valueFrom = { secretKeyRef = { name = "keycloak-vault-credentials", key = "postgres_password" } } },
+                  { name = "PGPASSWORD", valueFrom = { secretKeyRef = { name = "keycloak-vault-credentials", key = "postgres-password" } } },
                   { name = "PGOPTIONS", value = "-c statement_timeout=0 -c lock_timeout=0" },
                   { name = "OS_AUTH_URL", valueFrom = { secretKeyRef = { name = "openstack-swift-credentials", key = "os_auth_url" } } },
                   { name = "OS_APPLICATION_CREDENTIAL_ID", valueFrom = { secretKeyRef = { name = "openstack-swift-credentials", key = "os_application_credential_id" } } },

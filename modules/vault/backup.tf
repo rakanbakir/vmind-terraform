@@ -60,8 +60,8 @@ resource "kubernetes_cron_job_v1" "vault_snapshot" {
   spec {
     schedule                      = var.vault_backup_schedule
     concurrency_policy            = "Forbid"
-    successful_jobs_history_limit = 3
     failed_jobs_history_limit     = 3
+    successful_jobs_history_limit = 3
 
     job_template {
       metadata {

@@ -71,6 +71,7 @@ resource "kubernetes_manifest" "sonarqube_postgres_backup_cronjob" {
     spec = {
       schedule          = var.postgres_backup_schedule
       concurrencyPolicy = "Forbid"
+      failedJobsHistoryLimit  = 3
       jobTemplate = {
         spec = {
           backoffLimit          = 2
