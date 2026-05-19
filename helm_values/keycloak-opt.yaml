@@ -74,6 +74,12 @@ ingress:
     nginx.ingress.kubernetes.io/proxy-buffers-number: "4"
     nginx.ingress.kubernetes.io/backend-protocol: "HTTP"
     nginx.ingress.kubernetes.io/healthcheck-path: "/health/ready"
+    nginx.ingress.kubernetes.io/affinity: "cookie"
+    nginx.ingress.kubernetes.io/affinity-mode: "persistent"
+    nginx.ingress.kubernetes.io/session-cookie-name: "KC_ROUTE"
+    nginx.ingress.kubernetes.io/session-cookie-path: "/"
+    nginx.ingress.kubernetes.io/session-cookie-secure: "false"
+    nginx.ingress.kubernetes.io/session-cookie-samesite: "Lax"
   tls:
     - secretName: "keycloak-opt-${environment}-tls"
       hosts:
@@ -137,6 +143,18 @@ extraEnvVars:
     value: "frame-src 'self' https://${hostname}; frame-ancestors 'self' https://${hostname}; object-src 'none';"
   - name: KC_SPI_BROWSER_HEADER_X_FRAME_OPTIONS
     value: "SAMEORIGIN"
+  - name: KC_PROXY_HEADERS
+    value: "xforwarded"
+  # Distributed Infinispan cache — required when replicaCount > 1
+  - name: KC_CACHE
+    value: "ispn"
+  # kubernetes stack uses DNS_PING for automatic pod discovery in k8s
+  - name: KC_CACHE_STACK
+    value: "kubernetes"
+  # Namespace for JGroups DNS_PING pod discovery
+  - name: JAVA_OPTS_APPEND
+    value: "-Djgroups.dns.query=keycloak-opt-headless.keycloak-opt.svc.cluster.local"
+
 
 # TLS Configuration (disabled - using ingress TLS instead)
 tls:
@@ -208,7 +226,7 @@ extraInitContainers:
       - |
         echo "Installing tar..."
         yum install -y tar gzip
-        MINIO_ENDPOINT="https://minio-dev.workspace.icsdev.net"
+        MINIO_ENDPOINT="https://minio-${environment}.workspace.icsdev.net"
         BUCKET="s3://icsjo-${environment}-keycloak-themes"
         echo "Listing all themes in $BUCKET (MinIO)..."
         THEMES=$(aws s3 ls "$BUCKET/" --endpoint-url "$MINIO_ENDPOINT" --no-verify-ssl | awk '{print $4}' | grep '\.tar\.gz$')

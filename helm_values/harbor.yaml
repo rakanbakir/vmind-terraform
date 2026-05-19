@@ -107,11 +107,11 @@ registry:
       requests:
         cpu: 10m
         memory: 100Mi
-  persistence:
-    enabled: true
-    resourceName: registry
-    size: 200Gi
-    storageClass: "${var_storage_class}"
+  # persistence:
+  #   enabled: true
+  #   resourceName: registry
+  #   size: 200Gi
+  #   storageClass: "${var_storage_class}"
 
 # Jobservice for garbage collection and hooks
 jobservice:
@@ -139,7 +139,7 @@ trivy:
       cpu: 10m
       memory: 112Mi
     limits:
-      memory: 112Mi
+      memory: 1Gi
 
 # Portal UI
 portal:
