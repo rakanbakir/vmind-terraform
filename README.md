@@ -1,146 +1,80 @@
-# VKE Terraform Configuration
+# vmind-terraform
 
-This repository contains Terraform configurations to provision supporting infrastructure for VoltaMind Kubernetes Engine (VKE) clusters on OpenStack, and deploy ArgoCD on existing Kubernetes clusters.
+Terraform infrastructure for VoltaMind VKE clusters on OpenStack, deploying Helm-managed applications on Kubernetes with Vault-backed secrets via External Secrets Operator.
+
+See [`AGENTS.md`](AGENTS.md) for operational instructions (workspace order, backend setup, known issues).
 
 ## Structure
 
 ```
-terraform/
-├── environments/
-│   └── dev/
-│       ├── main.tf
-│       ├── outputs.tf
-│       ├── providers.tf
-│       ├── variables.tf
-│       ├── version.tf
-│       └── terraform.tfvars
-├── modules/
-│   ├── infra/
-│   │   ├── main.tf
-│   │   ├── variables.tf
-│   │   ├── outputs.tf
-│   │   └── version.tf
-│   └── argocd/
-│       ├── main.tf
-│       ├── variables.tf
-│       ├── outputs.tf
-│       └── version.tf
-├── helm_values/
-│   └── argocd-values.yaml
-├── vke-dev-cluster.yaml
-└── README.md
+environments/
+├── dev/
+│   ├── global/          # Networking + VKE cluster (apply first)
+│   ├── helm/            # All Helm apps via ArgoCD
+│   └── jenkins-jobs/    # Jenkins pipeline jobs
+└── prod/
+    ├── helm/            # Helm apps (Contabo cluster, local backend)
+    └── jenkins-jobs/    # Jenkins pipeline jobs
+modules/                 # 20 Terraform modules (one per app)
+helm_values/             # Helm values YAML files per app
 ```
 
 ## Modules
 
-### Infra Module
+| Module | Description |
+|---|---|
+| `argocd` | ArgoCD via Helm with ServiceMonitors and ingress |
+| `blackbox-exporter` | Prometheus Blackbox Exporter for endpoint probing |
+| `cert-manager` | cert-manager via Helm with CRD install and ServiceMonitor |
+| `cluster` | OpenStack VKE (Magnum) cluster provisioning (legacy/comment-only) |
+| `dev-db-access` | Kubernetes RBAC for developer port-forward to database pods |
+| `eso` | External Secrets Operator via Helm with namespace |
+| `harbor` | Harbor container registry via Helm with dedicated RBAC |
+| `infra` | OpenStack networking: VPC, router, public/private subnets (stale — uses old provider) |
+| `jenkins` | Jenkins via Helm with PVC, agent RBAC, AWS creds, ServiceMonitor |
+| `jenkins-jobs` | ECR repos, pipeline triggers, and app Helm releases per job |
+| `keycloak-opt` | Keycloak via Helm (with PostgreSQL backup CronJob to Swift) |
+| `loki` | Loki + Promtail for log aggregation with ServiceMonitors |
+| `minio` | MinIO object storage via Helm with cert-manager TLS |
+| `monitoring` | kube-prometheus-stack (Prometheus, Alertmanager, Grafana) with dashboards |
+| `nginx-lb` | LoadBalancer Service for nginx-ingress with lifecycle ignore |
+| `opencost` | OpenCost cost monitoring via Helm |
+| `redis` | Bitnami Redis via Helm with ESO-managed password |
+| `sonarqube` | SonarQube via Helm with PostgreSQL backup CronJob to Swift |
+| `vault` | HashiCorp Vault via Helm with HA, auto-unseal, ingress |
+| `vault-service-secret` | Vault policy + ESO ClusterSecretStore + ExternalSecret for syncing secrets |
 
-Creates the basic networking infrastructure required for VKE clusters:
-- VPC (OpenStack network)
-- Router with external gateway and SNAT enabled for outbound internet access
-- Public and private subnets with DNS nameservers configured
-- Router interfaces connecting subnets to the router
+Modules `infra/` and `cluster/` are **stale** — they pin old provider versions. The actual deployment uses different code.
 
-This infrastructure ensures compatibility with VoltaMind's VKE UI for manual cluster creation.
-
-### ArgoCD Module
-
-Deploys ArgoCD on an existing Kubernetes cluster using Helm:
-- Helm release for ArgoCD with configurable version and values file
-- Supports custom values for server service type, ingress, etc.
-- Configured to work with manual VKE clusters via kubeconfig
+See [`doc/MODULES.md`](doc/MODULES.md) for detailed descriptions with dependencies.
 
 ## Prerequisites
 
-- Terraform >= 0.14.0
-- OpenStack provider >= 1.53.0
-- Kubernetes provider >= 2.0.0
-- Helm provider >= 2.12.0
-- Access to VoltaMind OpenStack cloud
-- Existing VKE cluster with kubeconfig (for ArgoCD deployment)
-- Appropriate permissions for creating networks, routers, and subnets
+- Source credentials before any Terraform command:
+  ```bash
+  source environments/dev/vmind-creds.env
+  ```
+- Terraform >= 1.13.0
+- OpenStack access (VoltaMind cloud) for the `dev/global` workspace
+- Kubernetes cluster access via kubeconfig:
+  - **dev**: `~/.kube/vke-cluster-dev-kubeconfig.yaml`
+  - **prod**: `~/.kube/contabo-kubeconfig.yaml`
+- Vault root token for `terraform plan/apply`
 
 ## Usage
 
-### Development Environment
-
-1. Navigate to the dev environment:
-   ```bash
-   cd environments/dev
-   ```
-
-2. Initialize Terraform:
-   ```bash
-   terraform init
-   ```
-
-3. Validate the configuration:
-   ```bash
-   terraform validate
-   ```
-
-4. Review the plan:
-   ```bash
-   terraform plan -var='vault_root_token=hvs.xxxxx'
-   ```
-
-5. Apply the configuration:
-   ```bash
-   terraform apply -var='vault_root_token=hvs.xxxxx'
-   ```
-
-6. To destroy resources:
-   ```bash
-   terraform destroy -var='vault_root_token=hvs.xxxxx'
-   ```
-
-## Configuration
-
-### Variables
-
-Key variables in `terraform.tfvars`:
-- `environment`: Environment name (dev)
-- `public_subnet_cidr`: CIDR for public subnet (e.g., "10.0.1.0/24")
-- `private_subnet_cidr`: CIDR for private subnet (e.g., "10.0.10.0/24")
-- `external_network`: UUID of external network
-- `dns_nameservers`: List of DNS servers (e.g., ["1.1.1.1"])
-- OpenStack credentials: user_name, password, auth_url, user_domain_name, project_name
-- Kubernetes connection (for ArgoCD): k8s_host, k8s_client_certificate, k8s_client_key, k8s_cluster_ca_certificate
-
-### Outputs
-
-- `Network_ID`: ID of the created network
-- `Router_ID`: ID of the created router
-- `Public_Subnet_ID`: ID of the public subnet
-- `Private_Subnet_ID`: ID of the private subnet
-- `Username`: Default username for instances (ubuntu)
-
-## ArgoCD Deployment
-
-The ArgoCD module deploys ArgoCD on an existing VKE cluster:
-
-1. Ensure `vke-dev-cluster.yaml` contains the kubeconfig for your cluster
-2. Update `terraform.tfvars` with the base64-encoded Kubernetes certificates from the kubeconfig
-3. The module uses Helm to install ArgoCD with values from `helm_values/argocd-values.yaml`
-4. Access ArgoCD via port-forwarding or ingress (if enabled)
-
-### Accessing ArgoCD
-
-After deployment:
 ```bash
-# Port forward to access ArgoCD server
-kubectl port-forward svc/argocd-server -n argocd 8080:443
-
-# Get initial admin password
-kubectl get secret argocd-initial-admin-secret -n argocd -o jsonpath="{.data.password}" | base64 -d
+source environments/dev/vmind-creds.env
+cd environments/dev/global   # or helm / jenkins-jobs
+terraform init
+terraform validate
+terraform plan -var='vault_root_token=hvs.xxxxx'
+terraform apply -var='vault_root_token=hvs.xxxxx'
 ```
 
-## Notes
+Workspaces must be applied in order: **global → helm → jenkins-jobs**.
 
-- The infrastructure is designed to be compatible with VoltaMind's VKE UI for manual cluster creation
-- Subnets are attached to a SNAT-enabled router for outbound internet access
-- DNS nameservers are configurable per environment
-- ArgoCD is deployed with ClusterIP service by default; modify `helm_values/argocd-values.yaml` for LoadBalancer or Ingress
+See [`AGENTS.md`](AGENTS.md) for full workspace details, backend gotchas, and known issues.
 
 ---
 
